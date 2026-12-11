@@ -8,7 +8,7 @@
 
   <title>Apsis | Sovereign Zero-LLVM Systems &amp; Intelligence Programming Language</title>
   <meta name="description" content="Apsis is a statically typed, zero-GC, zero-LLVM programming language uniting bare-metal silicon control (Periapsis) with shape-checked tensors, autodiff, 3D Pose frames, epistemic AI safety, and quantum circuits (Apoapsis).">
-  <meta name="keywords" content="Apsis programming language, apsislang, zero-LLVM compiler, mutable value semantics, SI units type system, 3D Pose frames, epistemic AI safety, Claim type, linear types, Qubit, OpenQASM 3, PTX Metal SPIR-V WGSL, freestanding systems language, autodiff">
+  <meta name="keywords" content="Apsis programming language, apsislang, aerospace flight software language, robotics programming language, zero-LLVM compiler, mutable value semantics, SI units type system, 3D Pose frames, epistemic AI safety, Claim type, linear types, Qubit, OpenQASM 3, PTX Metal SPIR-V WGSL, freestanding systems language, autodiff, CCSDS, DO-178C, ISO 26262, NASA Class A">
   <meta name="author" content="Apsis Language Project">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
@@ -134,6 +134,7 @@
       <nav aria-label="Primary" class="primary-nav">
         <ul role="list">
           <li><a href="#quartet">Quartet</a></li>
+          <li><a href="#industries">Industries</a></li>
           <li><a href="#explorer">Code</a></li>
           <li><a href="#targets">Targets</a></li>
           <li><a href="#architecture">Architecture</a></li>
@@ -366,6 +367,93 @@
       </div>
     </section>
 
+    <!-- MISSION-CRITICAL INDUSTRIES & DOMAINS -->
+    <section id="industries" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-kicker">BUILT FOR HARD PHYSICS &amp; HIGH STAKES</p>
+          <h2>One language across every frontier industry.</h2>
+          <p class="section-sub">
+            From radiation-hardened flight computers and humanoid actuators to GPU training clusters and neural implants—every domain below is backed by runnable golden examples in the compiler repo.
+          </p>
+        </div>
+
+        <div class="industries-grid">
+          <article class="industry-card reveal">
+            <span class="pill pill-amber">Aerospace &amp; Spaceflight</span>
+            <h3>Orbital Flight Software &amp; Avionics</h3>
+            <p>
+              Zero-heap <code>@profile(nasa_class_a)</code>, <code>ecss_cat_b</code>, and <code>do178c_a</code> profiles with
+              <code>std.orbit</code> (vis-viva, Hohmann transfers, B-dot detumbling, CCSDS 133.0-B-2 packets, CRC-16) and radiation-hardened TMR voting.
+            </p>
+            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/33_satellite_orbit_ccsds.apsis" target="_blank" rel="noopener noreferrer">
+              Inspect <code>33_satellite_orbit_ccsds.apsis</code> &rarr;
+            </a>
+          </article>
+
+          <article class="industry-card reveal">
+            <span class="pill pill-cyan">Robotics &amp; Autonomy</span>
+            <h3>Autonomous Vehicles &amp; Humanoids</h3>
+            <p>
+              Chain-canceling 3D <code>Pose[Camera&nbsp;&rarr;&nbsp;Body&nbsp;&rarr;&nbsp;World]</code> frames eliminate inverted-transform crashes;
+              counterfactual MPC rollouts, <code>std.world</code> contact physics, and <code>@profile(iso26262_d)</code> automotive safety.
+            </p>
+            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/04_drone_mpc.apsis" target="_blank" rel="noopener noreferrer">
+              Inspect <code>04_drone_mpc.apsis</code> &rarr;
+            </a>
+          </article>
+
+          <article class="industry-card reveal">
+            <span class="pill pill-violet">Frontier AI &amp; GPUs</span>
+            <h3>Tensor Training &amp; Epistemic Inference</h3>
+            <p>
+              Compile-time shape-checked <code>Tensor</code>s, stateless 1st/2nd-order <code>grad</code>, <code>@shard(tp, dp)</code>,
+              sub-byte <code>i4</code>/<code>i2</code> quantization, direct NVIDIA PTX 8.0 / Metal / SPIR-V kernels, and <code>Claim[T]</code> safety gates.
+            </p>
+            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/08_gpu_shader_kernel.apsis" target="_blank" rel="noopener noreferrer">
+              Inspect <code>08_gpu_shader_kernel.apsis</code> &rarr;
+            </a>
+          </article>
+
+          <article class="industry-card reveal">
+            <span class="pill pill-emerald">Medical, BCI &amp; Energy</span>
+            <h3>Implants, Rail &amp; Industrial Control</h3>
+            <p>
+              <code>@profile(iec62304_c)</code> medical, <code>en50128_sil4</code> rail, and <code>iec61508_sil4</code> factory profiles with
+              thermal <code>@envelope(watts, max_temp)</code> bounds, Hamming(7,4) ECC, PID loops, and real-time <code>std.dsp</code> filtering.
+            </p>
+            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/31_safety_medical_rail_space.apsis" target="_blank" rel="noopener noreferrer">
+              Inspect <code>31_safety_medical_rail_space.apsis</code> &rarr;
+            </a>
+          </article>
+
+          <article class="industry-card reveal">
+            <span class="pill pill-amber">Silicon &amp; Kernels</span>
+            <h3>Bare-Metal Firmware, OS &amp; Wire Codecs</h3>
+            <p>
+              <code>@profile(freestanding)</code> with 0&nbsp;KB OS runtime, bit-exact <code>@layout</code> MMIO registers,
+              lock-free SPSC rings, EDF RTOS scheduling, zero-heap <code>~Arena</code>s, and <code>std.net</code> packet framing.
+            </p>
+            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/38_baremetal_arm64_sync_arena_io.apsis" target="_blank" rel="noopener noreferrer">
+              Inspect <code>38_baremetal_arm64_sync_arena_io.apsis</code> &rarr;
+            </a>
+          </article>
+
+          <article class="industry-card reveal">
+            <span class="pill pill-violet">Security, ZK &amp; Quantum</span>
+            <h3>Post-Quantum Crypto, TEEs &amp; QPUs</h3>
+            <p>
+              Constant-time <code>Secret[T]</code> isolation, NIST FIPS 203 ML-KEM NTT, <code>@enclave</code> TEEs,
+              BN254 R1CS zero-knowledge circuits, and linear <code>~Qubit</code> OpenQASM 3.0 hardware emission.
+            </p>
+            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/14_pqc_and_envelopes.apsis" target="_blank" rel="noopener noreferrer">
+              Inspect <code>14_pqc_and_envelopes.apsis</code> &rarr;
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- INTERACTIVE CODE & COMPILER EXPLORER -->
     <section id="explorer" class="section section-tinted">
       <div class="container">
@@ -384,6 +472,7 @@
             <button type="button" role="tab" id="tab-pose" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="pose">03 &middot; 3D Pose &amp; Units</button>
             <button type="button" role="tab" id="tab-gpu" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="gpu">04 &middot; Autodiff &amp; GPU</button>
             <button type="button" role="tab" id="tab-quantum" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="quantum">05 &middot; Quantum &amp; Proofs</button>
+            <button type="button" role="tab" id="tab-orbit" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="orbit">06 &middot; Orbital Flight &amp; CCSDS</button>
           </div>
 
           <div id="panel-code" role="tabpanel" aria-labelledby="tab-mmio" class="explorer-grid">
