@@ -415,7 +415,7 @@ body.motion-paused .pulse-dot {
   background: rgba(7, 12, 27, 0.9);
   border: 1px solid var(--border-subtle);
   max-width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .quickstart-pill .prompt {
@@ -423,6 +423,7 @@ body.motion-paused .pulse-dot {
   color: var(--amber-soft);
   font-weight: 700;
   user-select: none;
+  flex-shrink: 0;
 }
 
 .quickstart-pill code {
@@ -431,6 +432,9 @@ body.motion-paused .pulse-dot {
   color: #e2e8f0;
   white-space: nowrap;
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .copy-btn {
@@ -766,6 +770,8 @@ body.motion-paused .orbit-probe {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
   padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
   background: rgba(15, 23, 42, 0.55);
