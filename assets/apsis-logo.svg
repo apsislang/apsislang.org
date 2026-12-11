@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Apsis programming language orbital logo">
+  <defs>
+    <radialGradient id="apsis-bg" cx="50%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#111b36" />
+      <stop offset="65%" stop-color="#070b18" />
+      <stop offset="100%" stop-color="#03050c" />
+    </radialGradient>
+    <linearGradient id="orbit-grad" x1="12%" y1="84%" x2="88%" y2="16%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a78bfa" />
+    </linearGradient>
+    <linearGradient id="chevron-grad" x1="50%" y1="12%" x2="50%" y2="90%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="55%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="peri-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="45%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="apo-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ede9fe" />
+      <stop offset="45%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Deep space badge -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#apsis-bg)" stroke="#1e293b" stroke-width="2" />
+
+  <!-- Subtle outer telemetry ring -->
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 5" />
+
+  <!-- Back half of tilted elliptical orbit -->
+  <ellipse cx="64" cy="64" rx="46" ry="20" transform="rotate(-28 64 64)" fill="none" stroke="url(#orbit-grad)" stroke-width="3.2" stroke-opacity="0.35" />
+
+  <!-- Stylized 'A' apex delta frame -->
+  <path d="M64 22 L95 96 L83.5 96 L64 49 L44.5 96 L33 96 Z" fill="url(#chevron-grad)" />
+  <!-- Horizontal orbital crossbar -->
+  <path d="M47 76 L81 76" stroke="#03050c" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M49 76 L79 76" stroke="url(#orbit-grad)" stroke-width="2.6" stroke-linecap="round" />
+
+  <!-- Front luminous orbital arc (Periapsis to Apoapsis) -->
+  <path d="M 23.4 85.6 A 46 20 -28 0 0 104.6 42.4" fill="none" stroke="url(#orbit-grad)" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Focal core star -->
+  <circle cx="64" cy="64" r="10" fill="url(#core-glow)" />
+  <circle cx="64" cy="64" r="3.4" fill="#ffffff" />
+
+  <!-- Periapsis node (bottom-left: bare silicon / amber) -->
+  <circle cx="24" cy="85" r="10" fill="url(#peri-glow)" />
+  <circle cx="24" cy="85" r="4.2" fill="#fbbf24" stroke="#fffbeb" stroke-width="1.2" />
+
+  <!-- Apoapsis node (top-right: frontier intelligence / violet-cyan) -->
+  <circle cx="104" cy="43" r="11" fill="url(#apo-glow)" />
+  <circle cx="104" cy="43" r="4.5" fill="#c4b5fd" stroke="#ffffff" stroke-width="1.2" />
+</svg>

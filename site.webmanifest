@@ -1,0 +1,17 @@
+{
+  "name": "Apsis Programming Language",
+  "short_name": "Apsis",
+  "description": "Sovereign zero-GC, zero-LLVM systems and intelligence programming language — Periapsis to Apoapsis.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#03050c",
+  "theme_color": "#03050c",
+  "icons": [
+    {
+      "src": "/assets/apsis-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

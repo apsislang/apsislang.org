@@ -1,0 +1,23 @@
+# Apsis Programming Language (apsislang.org)
+
+> Apsis is a statically typed, zero-garbage-collection, zero-LLVM systems and intelligence programming language uniting bare-metal silicon control (Periapsis) with compile-time shape-checked tensors, autodiff, 3D spatial frames, epistemic AI safety, and quantum circuits (Apoapsis).
+
+## Core Links
+- Website: https://apsislang.org
+- Compiler Repository: https://github.com/apsislang/apsis
+- Language Specification: https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md
+- Compiler Architecture: https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md
+- Formal Grammar (EBNF): https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf
+- License: Apache-2.0 WITH LLVM-exception
+
+## The Apsis Quartet (Static Guarantees)
+1. Value Exclusivity: Mutable Value Semantics (`let`, `inout`, `take`), deterministic region/DMA `Arena`s, and colorless structured concurrency (`~Task`/`~Chan`) with zero GC and zero `'a` lifetime annotations.
+2. Static Physics & Geometry: Sub-millisecond Tier-1 algebraic solver for SI `unit`s, chain-canceling 3D `Pose[From -> To]` coordinate frames, symbolic `Tensor` shapes, refinement subtypes (`in lo..=hi`), and bit-exact `@layout` hardware registers.
+3. Epistemic Provenance & Capabilities: `Untrusted[T]` taint tracking, `Claim[T]` -> `.verify(...)` epistemic gates, constant-time `Secret[T]` isolation, and algebraic `with !Effect` capability rows with `handle ... with` deterministic replay.
+4. Linear Conservation & Envelopes: Substructural `~Budget`, `~Qubit`, `~Arena`, and `@envelope(wcet, max_heap, watts)` physical contracts + certification profiles (`freestanding`, `do178c_a`, `iso26262_d`, `ecss_cat_b`, `nasa_class_a`, `iec62304_c`, `en50128_sil4`, `iec61508_sil4`).
+
+## Zero-LLVM Multi-Target Codegen
+Pure Rust (`std`-only, zero external crates, zero LLVM/Clang/NVCC/ld):
+- CPU: `macos-arm64`, `ios-arm64`, `linux-arm64`, `android-arm64`, `freestanding-arm64`, `linux-x86_64`, `windows-x86_64`, `linux-riscv64`, `freestanding-riscv64`, `wasm32`
+- GPU: NVIDIA `PTX 8.0`, Apple `Metal`, Vulkan `SPIR-V 1.6`, WebGPU `WGSL`
+- Quantum & ZK: `OpenQASM 3.0`, BN254 `R1CS` arithmetic circuits

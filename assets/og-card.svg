@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Apsis — Sovereign Systems and Intelligence Programming Language">
+  <defs>
+    <radialGradient id="og-bg" cx="72%" cy="32%" r="75%">
+      <stop offset="0%" stop-color="#172554" stop-opacity="0.7" />
+      <stop offset="45%" stop-color="#070c1b" />
+      <stop offset="100%" stop-color="#03050c" />
+    </radialGradient>
+    <linearGradient id="og-orbit" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="48%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a78bfa" />
+    </linearGradient>
+    <linearGradient id="og-title" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#c4b5fd" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#03050c" />
+  <rect width="1200" height="630" fill="url(#og-bg)" />
+
+  <!-- Subtle starfield -->
+  <g fill="#e2e8f0" opacity="0.55">
+    <circle cx="110" cy="84" r="1.4" /><circle cx="290" cy="52" r="1" /><circle cx="480" cy="96" r="1.6" />
+    <circle cx="720" cy="64" r="1.2" /><circle cx="940" cy="112" r="1.8" /><circle cx="1120" cy="78" r="1.2" />
+    <circle cx="160" cy="540" r="1.2" /><circle cx="520" cy="560" r="1.4" /><circle cx="1080" cy="520" r="1.6" />
+    <circle cx="860" cy="490" r="1" /><circle cx="640" cy="190" r="1.1" /><circle cx="1010" cy="240" r="1.5" />
+  </g>
+
+  <!-- Large orbital graphic on right -->
+  <g transform="translate(885, 315)">
+    <circle r="215" fill="none" stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="4 8" />
+    <ellipse rx="230" ry="96" transform="rotate(-28)" fill="none" stroke="url(#og-orbit)" stroke-width="5" stroke-opacity="0.3" />
+    <path d="M -203 108 A 230 96 -28 0 0 203 -108" fill="none" stroke="url(#og-orbit)" stroke-width="7" stroke-linecap="round" />
+    <!-- Apex A -->
+    <path d="M0 -132 L100 105 L64 105 L0 -46 L-64 105 L-100 105 Z" fill="#e0f2fe" opacity="0.94" />
+    <path d="M-46 42 L46 42" stroke="url(#og-orbit)" stroke-width="8" stroke-linecap="round" />
+    <circle cx="0" cy="0" r="10" fill="#ffffff" />
+    <!-- Periapsis -->
+    <circle cx="-200" cy="106" r="12" fill="#fbbf24" stroke="#fffbeb" stroke-width="3" />
+    <!-- Apoapsis -->
+    <circle cx="200" cy="-106" r="13" fill="#c4b5fd" stroke="#ffffff" stroke-width="3" />
+  </g>
+
+  <!-- Left typography -->
+  <text x="72" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="4" fill="#38bdf8">APSISLANG.ORG • ZERO-LLVM • ZERO-GC</text>
+  <text x="72" y="242" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="94" font-weight="800" letter-spacing="8" fill="url(#og-title)">APSIS</text>
+  <text x="72" y="310" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="600" fill="#e2e8f0">Sovereign Systems &amp; Intelligence</text>
+  <text x="72" y="350" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="600" fill="#94a3b8">Programming Language</text>
+
+  <!-- Feature pills -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#e2e8f0">
+    <rect x="72" y="408" width="218" height="40" rx="20" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.45" />
+    <text x="96" y="434">Value Exclusivity</text>
+
+    <rect x="304" y="408" width="224" height="40" rx="20" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.45" />
+    <text x="328" y="434">SI Units &amp; Pose[A→B]</text>
+
+    <rect x="72" y="462" width="226" height="40" rx="20" fill="#0f172a" stroke="#a78bfa" stroke-opacity="0.45" />
+    <text x="96" y="488">Claim[T] Safety</text>
+
+    <rect x="312" y="462" width="246" height="40" rx="20" fill="#0f172a" stroke="#34d399" stroke-opacity="0.45" />
+    <text x="336" y="488">CPU · GPU · QPU · Wasm</text>
+  </g>
+
+  <text x="72" y="566" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#64748b">github.com/apsislang/apsis • Apache-2.0 WITH LLVM-exception</text>
+</svg>

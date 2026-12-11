@@ -1,0 +1,332 @@
+// Apsis Language Website — Zero-Dependency Interactive Module
+
+const REGIMES = {
+  periapsis:
+    '<strong>Periapsis (Bare Silicon):</strong> <code>@profile(freestanding)</code>, bit-exact <code>@layout(bits: 32)</code> MMIO registers, O(1) region <code>~Arena</code>s, and static <code>@envelope(wcet, max_heap: 0_B, watts)</code> bounds.',
+  core:
+    '<strong>ApsisIR Core:</strong> 16-byte flat <code>@soa</code> IR ops, reverse-mode 1st/2nd-order autodiff, pure leaf inlining, store-to-load forwarding, DSE, CSE, and direct Mach-O / ELF64 / PE32+ / Wasm32 / GPU emission.',
+  apoapsis:
+    '<strong>Apoapsis (Frontier Intelligence):</strong> Shape-checked <code>Tensor</code> algebra, chain-canceling 3D <code>Pose[A &rarr; B]</code> frames, epistemic <code>Claim[T]</code> safety gates, and linear <code>~Qubit</code> quantum circuits.'
+};
+
+const EXAMPLES = {
+  mmio: {
+    filename: 'examples/01_uart_mmio.apsis',
+    badge: '0.3 ms · freestanding-arm64',
+    note: 'Bit-exact @layout structs pack into a single 64-bit register word across ARM64, x86_64, RISC-V, Wasm32, and GPU with 0 bytes of heap allocation.',
+    code: `@profile(freestanding)
+@layout(bits: 32, endian: Little, align: 4)
+type UartControlReg = {
+    enable:   u1  @ 0..1,
+    baud_div: u16 @ 1..17,
+    parity:   u2  @ 17..19,
+    reserved: u13 @ 19..32 = 0,
+}
+
+@envelope(wcet: 25_us, max_heap: 0_B)
+fn configure_uart(div: u16) -> UartControlReg {
+    return UartControlReg {
+        enable: 1,
+        baud_div: div,
+        parity: 2,
+        reserved: 0,
+    }
+}`,
+    output: `$ apsis check examples/01_uart_mmio.apsis
+✓ Layout verified: UartControlReg (32 bits, 0 overlap, align 4)
+✓ Profile verified: @profile(freestanding) (0 OS runtime bytes)
+✓ Envelope verified: wcet <= 25_us, max_heap == 0_B
+
+$ apsis run examples/01_uart_mmio.apsis --target all
+  ✓ vm                   -> 262401 (0.04 ms)
+  ✓ linux-x86_64         -> 262401 (0.00 ms)
+  ✓ windows-x86_64       -> 262401 (0.00 ms)
+  ✓ freestanding-arm64   -> 262401 (0.00 ms)
+  ✓ freestanding-riscv64 -> 262401 (0.00 ms)
+✓ Bit-exact agreement across all 5 targets`
+  },
+  epistemic: {
+    filename: 'examples/02_epistemic_triage.apsis',
+    badge: '0.5 ms · Epistemic Gate',
+    note: 'Passing an unverified Claim[T] or Untrusted[Str] into !Actuator, !DB, or !Net is rejected at compile time with E0402/E0403.',
+    code: `fn triage_alert(
+    raw: Untrusted[Str],
+    inout budget: ~Budget[Tokens: 800, Time: 40_ms],
+) -> i64 with !Infer, !Actuator {
+    clean := raw.sanitize_prompt_input()
+    proposal: Claim[i64] = infer_priority(clean, inout budget)
+
+    // Epistemic Gate Law: Claim[T] must pass .verify_or before !Actuator
+    safe_level := proposal.verify_or(
+        |lvl| lvl >= 1 && lvl <= 5,
+        fallback: 2,
+    )
+    dispatch_actuator(safe_level)
+    return safe_level
+}`,
+    output: `$ apsis check examples/02_epistemic_triage.apsis
+✓ Taint isolation: Untrusted[Str] sanitized before !Infer
+✓ Linearity verified: ~Budget consumed/threaded with 0 leaks
+✓ Epistemic gate verified: Claim[i64] -> .verify_or -> !Actuator
+✓ Effect row exact: with !Infer, !Actuator
+
+// If .verify_or(...) is omitted:
+error[E0402]: Epistemic Gate violation: cannot pass unverified \`Claim[i64]\`
+              into effectful \`!Actuator\` capability \`dispatch_actuator\``
+  },
+  pose: {
+    filename: 'examples/04_drone_mpc.apsis',
+    badge: '0.6 ms · Tier-1 Geometry',
+    note: 'Coordinate frames form a groupoid in the Tier-1 solver: Pose[Body -> World] * Pose[Camera -> Body] cancels to Pose[Camera -> World] in < 1 ms.',
+    code: `import std.units
+import std.space
+
+fn camera_to_world(
+    t_body_world: Pose[Body -> World, m],
+    t_cam_body:   Pose[Camera -> Body, m],
+    p_cam:        Point3[Camera, m],
+) -> Point3[World, m] {
+    // Chain-canceling frame composition at compile time:
+    t_cam_world: Pose[Camera -> World, m] = t_body_world * t_cam_body
+    return t_cam_world * p_cam
+}
+
+fn safe_descent(alt: f64[m], dt: f64[s]) -> f64[m/s]
+    requires alt > 10.0_m
+    ensures |rate| rate <= 0.0_m/s && rate >= -50.0_m/s
+{
+    return clamp(-(alt * 0.15 / dt), -50.0_m/s, 0.0_m/s)
+}`,
+    output: `$ apsis check examples/04_drone_mpc.apsis
+✓ Tier-1 Frame Solver: Pose[Body->World] * Pose[Camera->Body] => Pose[Camera->World]
+✓ Tier-1 SI Units: m / s == m/s (Abelian exponent vector match)
+✓ apsis-smt Interval Prover: ensures |rate| rate in [-50.0, 0.0] PROVED
+
+// If arguments are accidentally swapped:
+error[E0203]: Frame mismatch: cannot compose \`Pose[Camera -> Body]\`
+              with \`Pose[Body -> World]\` (inner frames Body != World)`
+  },
+  gpu: {
+    filename: 'examples/08_gpu_shader_kernel.apsis',
+    badge: 'PTX · Metal · SPIR-V · WGSL',
+    note: 'Pure functions differentiate automatically into grad_* and grad2_* kernels and emit directly to NVIDIA PTX 8.0, Apple Metal, Vulkan SPIR-V 1.6, and WebGPU WGSL.',
+    code: `fn spring_energy(k: f64, x: f64, rest: f64) -> f64 {
+    dx := x - rest
+    return 0.5 * k * dx * dx
+}
+
+@shader(workgroup: 64)
+fn spring_force_kernel(k: f64, x: f64, rest: f64) -> f64 {
+    // Compiler-synthesized reverse-mode gradient (zero .zero_grad() bugs)
+    return -grad_spring_energy(k, x, rest)
+}`,
+    output: `$ apsis build examples/08_gpu_shader_kernel.apsis --target metal -o spring.metal
+✓ Synthesized reverse-mode ApsisIR: grad_spring_energy (6 ops after CSE/DSE)
+✓ Emitted Apple Metal kernel: spring.metal (xcrun metal validated)
+
+$ apsis build examples/08_gpu_shader_kernel.apsis --target ptx   -o spring.ptx
+$ apsis build examples/08_gpu_shader_kernel.apsis --target spirv -o spring.spv
+$ apsis build examples/08_gpu_shader_kernel.apsis --target wgsl  -o spring.wgsl
+✓ All 4 GPU targets emitted with zero LLVM / zero NVCC`
+  },
+  quantum: {
+    filename: 'examples/40_match_guards_loop_invariants_ghost_blocks.apsis',
+    badge: 'Zero-Op Ghost + QASM 3',
+    note: 'ghost { ... } proof blocks and ghost fn lemmas verify statically and erase to 0 machine instructions; linear ~Qubit circuits emit OpenQASM 3.0.',
+    code: `fn triangular_sum(n: i64) -> i64
+    requires n >= 0 && n <= 20
+{
+    mut acc: i64 = 0
+    mut i: i64 = 0
+    ghost {
+        ghost_assert(acc == 0) // 100% zero-op erased from IR & binary
+    }
+    while i < n invariant acc >= 0 && i <= n decreases n - i {
+        i += 1
+        acc += i
+    }
+    return acc
+}`,
+    output: `$ apsis check examples/40_match_guards_loop_invariants_ghost_blocks.apsis
+✓ Ghost isolation verified (E0505 clean): 0 runtime ops emitted
+✓ Loop invariant verified (entry + inductive step): acc >= 0 && i <= n
+✓ Termination variant verified: decreases n - i
+
+$ apsis run examples/40_match_guards_loop_invariants_ghost_blocks.apsis --target all
+  ✓ vm / linux-x86_64 / windows-x86_64 / arm64 / riscv64 -> 82 (3.9 ms)`
+  }
+};
+
+function escapeHtml(str) {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function highlightApsis(src) {
+  const escaped = escapeHtml(src);
+  return escaped
+    .split('\n')
+    .map((line) => {
+      const commentIdx = line.indexOf('//');
+      let codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+      const commentPart =
+        commentIdx >= 0 ? `<span class="tok-cm">${line.slice(commentIdx)}</span>` : '';
+
+      codePart = codePart
+        .replace(/"([^"]*)"/g, '<span class="tok-str">"$1"</span>')
+        .replace(/@[a-zA-Z_][a-zA-Z0-9_]*/g, '<span class="tok-attr">$&</span>')
+        .replace(/![A-Z][a-zA-Z0-9_]*/g, '<span class="tok-eff">$&</span>')
+        .replace(
+          /\b(fn|type|enum|trait|impl|import|return|if|else|while|for|in|match|mut|inout|take|with|requires|ensures|invariant|decreases|ghost|const|defer|break|continue)\b/g,
+          '<span class="tok-kw">$1</span>'
+        )
+        .replace(
+          /\b(i64|i32|u16|u13|u2|u1|f64|f32|bool|Str|Claim|Untrusted|Secret|Pose|Point3|Budget|Qubit|Arena|UartControlReg|Body|World|Camera)\b/g,
+          '<span class="tok-ty">$1</span>'
+        )
+        .replace(/\b(\d+(?:\.\d+)?(?:_[a-zA-Z/]+)?)\b/g, '<span class="tok-num">$1</span>');
+
+      return codePart + commentPart;
+    })
+    .join('\n');
+}
+
+// 1. Orbital regime selector
+const regimeButtons = document.querySelectorAll('.orbit-node-btn');
+const orbitReadout = document.getElementById('orbit-readout');
+
+for (const btn of regimeButtons) {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.regime;
+    for (const b of regimeButtons) {
+      b.classList.toggle('is-active', b === btn);
+    }
+    if (orbitReadout && REGIMES[key]) {
+      orbitReadout.innerHTML = REGIMES[key];
+    }
+  });
+}
+
+// 2. WCAG 2.2.2 Pause/Play motion toggle
+const motionToggle = document.getElementById('motion-toggle');
+const motionToggleLabel = document.getElementById('motion-toggle-label');
+let motionPaused = false;
+
+if (motionToggle && motionToggleLabel) {
+  motionToggle.addEventListener('click', () => {
+    motionPaused = !motionPaused;
+    document.body.classList.toggle('motion-paused', motionPaused);
+    motionToggleLabel.textContent = motionPaused ? 'Resume Orbit' : 'Pause Orbit';
+    motionToggle.setAttribute(
+      'aria-label',
+      motionPaused ? 'Resume orbital animations' : 'Pause orbital animations'
+    );
+  });
+}
+
+// 3. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
+const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+const codeDisplay = document.getElementById('code-display');
+const outputDisplay = document.getElementById('output-display');
+const codeFilename = document.getElementById('code-filename');
+const codeBadge = document.getElementById('code-badge');
+const exampleNote = document.getElementById('example-note');
+const panelCode = document.getElementById('panel-code');
+let activeExampleKey = 'mmio';
+
+function renderExample(key) {
+  const ex = EXAMPLES[key];
+  if (!ex) return;
+  activeExampleKey = key;
+  if (codeDisplay) codeDisplay.innerHTML = highlightApsis(ex.code);
+  if (outputDisplay) outputDisplay.textContent = ex.output;
+  if (codeFilename) codeFilename.textContent = ex.filename;
+  if (codeBadge) codeBadge.textContent = ex.badge;
+  if (exampleNote) exampleNote.textContent = ex.note;
+
+  for (const btn of tabButtons) {
+    const selected = btn.dataset.example === key;
+    btn.classList.toggle('is-active', selected);
+    btn.setAttribute('aria-selected', String(selected));
+    btn.tabIndex = selected ? 0 : -1;
+    if (selected && panelCode) {
+      panelCode.setAttribute('aria-labelledby', btn.id);
+    }
+  }
+}
+
+for (let i = 0; i < tabButtons.length; i++) {
+  const btn = tabButtons[i];
+  btn.addEventListener('click', () => renderExample(btn.dataset.example));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextIdx =
+        e.key === 'ArrowRight'
+          ? (i + 1) % tabButtons.length
+          : (i - 1 + tabButtons.length) % tabButtons.length;
+      tabButtons[nextIdx].focus();
+      renderExample(tabButtons[nextIdx].dataset.example);
+    }
+  });
+}
+
+renderExample('mmio');
+
+// 4. Copy buttons (quickstart + active code sample)
+const copyStatus = document.getElementById('copy-status');
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const orig = btn.textContent;
+    btn.textContent = 'Copied';
+    if (copyStatus) copyStatus.textContent = 'Copied to clipboard.';
+    setTimeout(() => {
+      btn.textContent = orig;
+    }, 1600);
+  } catch {
+    btn.textContent = 'Failed';
+  }
+}
+
+for (const btn of document.querySelectorAll('[data-copy-target]')) {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.copyTarget);
+    if (target) copyText(target.textContent.trim(), btn);
+  });
+}
+
+const copyCodeBtn = document.getElementById('copy-code-btn');
+if (copyCodeBtn) {
+  copyCodeBtn.addEventListener('click', () => {
+    const ex = EXAMPLES[activeExampleKey];
+    if (ex) copyText(ex.code, copyCodeBtn);
+  });
+}
+
+// 5. Progressive-enhancement IntersectionObserver fallback for browsers without CSS scroll-driven view()
+if (
+  !CSS.supports('(animation-timeline: view()) and (animation-range: entry)') &&
+  window.matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+  'IntersectionObserver' in window
+) {
+  const targets = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('io-visible');
+          io.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12 }
+  );
+  for (const el of targets) {
+    el.classList.add('io-hidden');
+    io.observe(el);
+  }
+}
