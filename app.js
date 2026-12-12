@@ -191,6 +191,43 @@ $ apsis run examples/33_satellite_orbit_ccsds.apsis --target all
   ✓ freestanding-arm64   -> 18585 (0.00 ms)
   ✓ freestanding-riscv64 -> 18585 (0.00 ms)
 ✓ Bit-exact agreement across all 5 targets`
+  },
+  comptime: {
+    filename: 'examples/47_selfhost_stage2_and_simd.apsis',
+    badge: 'CTFE · Linear-Scan ARM64 · std.simd',
+    note: 'const fn and comptime blocks fold at compile time via ApsisIR CTFE; hot locals allocate to ARM64 x19..x26 registers with exact-dominance LICM and bit-exact 5-ISA agreement.',
+    code: `import std.simd
+
+const fn arm64_movz(rd: i64, imm16: i64) -> i64 {
+    return 0xD2800000 | ((imm16 & 0xFFFF) << 5) | (rd & 31)
+}
+
+fn classify_band(temp: i64) -> i64 {
+    return match temp {
+        -50..0 => 1,
+        0 | 100 => 2,
+        1..100 => 3,
+        101..=500 => 4,
+        _ => 5,
+    }
+}
+
+fn main() -> i64 {
+    // Folded to a single compile-time constant via CTFE:
+    enc := comptime { arm64_movz(0, 42) }
+    v := vec4_fma_scalar(vec4(1.0, 2.0, 3.0, 4.0), 2.0, 0.5)
+    return f64_to_i64(vec4_sum(vec4_scale(v, 2.0))) + classify_band(25)
+}`,
+    output: `$ apsis run examples/47_selfhost_stage2_and_simd.apsis --native
+✓ Executed natively on macos-arm64 (native Mach-O) (33292 bytes) -> exit 91
+
+$ apsis run examples/47_selfhost_stage2_and_simd.apsis --target all
+  ✓ vm                   -> 91 (0.16 ms)
+  ✓ linux-x86_64         -> 91 (0.00 ms)
+  ✓ windows-x86_64       -> 91 (0.00 ms)
+  ✓ freestanding-arm64   -> 91 (0.00 ms)
+  ✓ freestanding-riscv64 -> 91 (0.00 ms)
+✓ Bit-exact agreement across all 5 targets: 91`
   }
 };
 

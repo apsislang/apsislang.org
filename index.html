@@ -102,7 +102,7 @@
               "name": "What is the current implementation status of Apsis?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Apsis is an active Stage-0 prototype written in 100% pure Rust (std-only) with 43 verified golden examples, 109 compiler and codegen tests, built-in ARM64/x86_64/RISC-V emulators, Wasm32 V8 execution, GPU kernel validation, and OpenQASM 3 / R1CS emission. Full self-hosting (Stage 1/2) is planned."
+                "text": "Apsis is an active Stage-0 prototype written in 100% pure Rust (std-only) with 47 verified golden examples, 112 compiler/codegen/WASM tests, native host execution (`apsis run --native`), ARM64 linear-scan register allocation, CTFE (`const fn`/`comptime`), LICM, inter-procedural SMT & array bounds proofs, built-in ARM64/x86_64/RISC-V emulators, Wasm32 execution, GPU kernel validation, and OpenQASM 3 / R1CS emission."
               }
             }
           ]
@@ -277,7 +277,7 @@
           </div>
           <div class="stat-item reveal">
             <dt>Verified Golden Examples</dt>
-            <dd class="stat-val text-amber">43</dd>
+            <dd class="stat-val text-amber">47</dd>
           </div>
           <div class="stat-item reveal">
             <dt>5-ISA Differential Verify</dt>
@@ -469,6 +469,7 @@
             <button type="button" role="tab" id="tab-gpu" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="gpu">04 &middot; Autodiff &amp; GPU</button>
             <button type="button" role="tab" id="tab-quantum" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="quantum">05 &middot; Quantum &amp; Proofs</button>
             <button type="button" role="tab" id="tab-orbit" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="orbit">06 &middot; Orbital Flight &amp; CCSDS</button>
+            <button type="button" role="tab" id="tab-comptime" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="comptime">07 &middot; Comptime &amp; Self-Host</button>
           </div>
 
           <div id="panel-code" role="tabpanel" aria-labelledby="tab-mmio" class="explorer-grid">
@@ -611,7 +612,7 @@
               Apsis is an active <strong>Stage-0 prototype</strong> in 100% pure Rust (zero external crates).
               The frontend, MVS/linearity/epistemic/unit/frame checkers, <code>apsis-smt</code> interval prover,
               16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms, VM + <code>.apsislog</code> flight replay,
-              and 16 native/GPU/QPU/ZK backends are implemented and tested across 43 golden examples and 109 unit/codegen tests.
+              and 16 native/GPU/QPU/ZK backends are implemented and tested across 47 golden examples and 112 unit/codegen/WASM tests — including native host execution (<code>apsis run --native</code>), ARM64 linear-scan register allocation, CTFE (<code>const fn</code>/<code>comptime</code>), LICM, inter-procedural SMT, and a VS Code extension.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and multi-threaded OS-thread spawning in standalone zero-libc binaries remain on the roadmap.
             </p>
           </details>
@@ -621,7 +622,7 @@
             <p>
               LLVM + MLIR + Clang + Z3 represent millions of lines of external C++ built around C's pointer-aliasing model.
               Because Apsis enforces Mutable Value Semantics (provably non-aliasing by construction), the compiler stays small,
-              fast (~24&nbsp;ms to check all 43 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
+              fast (~27&nbsp;ms to check all 47 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
             </p>
           </details>
 
@@ -638,7 +639,7 @@
             <summary>How can I try Apsis or contribute?</summary>
             <p>
               Clone <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">github.com/apsislang/apsis</a>
-              and run <code>cargo test</code> or <code>cargo run -p apsis-cli -- run examples/43_tuple_returns_char_octal_and_dse.apsis --target all</code>.
+              and run <code>cargo test</code>, <code>apsis run examples/45_native_println_strings.apsis --native</code>, or <code>apsis run examples/47_selfhost_stage2_and_simd.apsis --target all</code>. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md" target="_blank" rel="noopener noreferrer">Tour of Apsis</a>.
               Apsis is licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
             </p>
           </details>
@@ -651,7 +652,7 @@
       <div class="container cta-inner reveal">
         <img src="/assets/apsis-logo.svg" alt="" width="56" height="56" loading="lazy">
         <h2>Ready to leave the Eight-Language Tax behind?</h2>
-        <p>Clone the zero-dependency Rust seed compiler and verify all 43 golden examples in under 25 milliseconds.</p>
+        <p>Clone the zero-dependency Rust seed compiler and verify all 47 golden examples in under 30 milliseconds.</p>
         <div class="hero-cta">
           <a href="https://github.com/apsislang/apsis" class="btn-primary btn-lg" target="_blank" rel="noopener noreferrer">Star &amp; Fork on GitHub</a>
           <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" class="btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">Compiler Architecture</a>
