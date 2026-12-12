@@ -12,13 +12,14 @@
     </linearGradient>
   </defs>
   <g transform="translate(4,4) scale(0.625)">
-    <rect x="4" y="4" width="120" height="120" rx="28" fill="#070b18" stroke="#1e293b" stroke-width="2" />
-    <ellipse cx="64" cy="64" rx="46" ry="20" transform="rotate(-28 64 64)" fill="none" stroke="url(#wm-orbit)" stroke-width="3.2" stroke-opacity="0.35" />
-    <path d="M64 22 L95 96 L83.5 96 L64 49 L44.5 96 L33 96 Z" fill="#e0f2fe" />
-    <path d="M 23.4 85.6 A 46 20 -28 0 0 104.6 42.4" fill="none" stroke="url(#wm-orbit)" stroke-width="4.2" stroke-linecap="round" />
-    <circle cx="64" cy="64" r="3.6" fill="#ffffff" />
-    <circle cx="24" cy="85" r="4.5" fill="#fbbf24" />
-    <circle cx="104" cy="43" r="4.8" fill="#c4b5fd" />
+    <rect x="1" y="1" width="126" height="126" rx="28" fill="#070b18" stroke="#1e293b" stroke-width="2" />
+    <circle cx="64" cy="64" r="56" fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 5" />
+    <ellipse cx="64" cy="64" rx="52" ry="22.5" transform="rotate(-27 64 64)" fill="none" stroke="url(#wm-orbit)" stroke-width="3.2" stroke-opacity="0.35" />
+    <path d="M64 16 L100 108 L86.5 108 L64 48 L41.5 108 L28 108 Z" fill="#e0f2fe" />
+    <path d="M 17.67 87.61 A 52 22.5 -27 0 0 110.33 40.39" fill="none" stroke="url(#wm-orbit)" stroke-width="4.4" stroke-linecap="round" />
+    <circle cx="64" cy="66" r="4.1" fill="#ffffff" />
+    <circle cx="17.67" cy="87.61" r="5.1" fill="#fbbf24" stroke="#fffbeb" stroke-width="1.35" />
+    <circle cx="110.33" cy="40.39" r="5.4" fill="#c4b5fd" stroke="#ffffff" stroke-width="1.35" />
   </g>
   <text x="102" y="56" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="42" font-weight="800" letter-spacing="8" fill="url(#wm-text)">APSIS</text>
   <text x="104" y="74" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="2.8" fill="#94a3b8">PERIAPSIS TO APOAPSIS</text>
