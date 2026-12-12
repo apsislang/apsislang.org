@@ -139,9 +139,9 @@
         <ul role="list">
           <li><a href="#quartet">Quartet</a></li>
           <li><a href="#industries">Industries</a></li>
-          <li><a href="#explorer">Code</a></li>
           <li><a href="#targets">Targets</a></li>
-          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/playground/">Playground</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
       </nav>
@@ -176,12 +176,12 @@
           </p>
 
           <div class="hero-cta">
-            <a href="https://github.com/apsislang/apsis" class="btn-primary btn-lg" target="_blank" rel="noopener noreferrer">
-              Explore Compiler on GitHub
+            <a href="/playground/" class="btn-primary btn-lg">
+              Open Web Playground
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
-            <a href="#explorer" class="btn-secondary btn-lg">Inspect Live Examples</a>
-            <a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" class="btn-ghost btn-lg" target="_blank" rel="noopener noreferrer">Read Spec</a>
+            <a href="/docs/" class="btn-secondary btn-lg">Read Docs</a>
+            <a href="https://github.com/apsislang/apsis" class="btn-ghost btn-lg" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
 
           <div class="quickstart-pill" role="region" aria-label="Quickstart terminal command">
@@ -281,7 +281,7 @@
           </div>
           <div class="stat-item reveal">
             <dt>Verified Golden Examples</dt>
-            <dd class="stat-val text-amber">47</dd>
+            <dd class="stat-val text-amber">48</dd>
           </div>
           <div class="stat-item reveal">
             <dt>5-ISA Differential Verify</dt>
@@ -616,7 +616,7 @@
               Apsis is an active <strong>Stage-0 prototype</strong> in 100% pure Rust (zero external crates).
               The frontend, MVS/linearity/epistemic/unit/frame checkers, <code>apsis-smt</code> interval prover,
               16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms, VM + <code>.apsislog</code> flight replay,
-              and 16 native/GPU/QPU/ZK backends are implemented and tested across 47 golden examples and 112 unit/codegen/WASM tests — including native host execution (<code>apsis run --native</code>), ARM64 linear-scan register allocation, CTFE (<code>const fn</code>/<code>comptime</code>), LICM, inter-procedural SMT, and a VS Code extension.
+              and 16 native/GPU/QPU/ZK backends are implemented and tested across 48 golden examples and 113 unit/codegen/WASM tests — including native host execution (<code>apsis run --native</code>), SPARK AoRTE divide-by-zero &amp; <code>@depends</code> proofs, JADE-inspired linear <code>~Tx</code> transactions, ARM64 linear-scan register allocation, CTFE (<code>const fn</code>/<code>comptime</code>), LICM, and a VS Code extension.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and multi-threaded OS-thread spawning in standalone zero-libc binaries remain on the roadmap.
             </p>
           </details>
@@ -626,7 +626,7 @@
             <p>
               LLVM + MLIR + Clang + Z3 represent millions of lines of external C++ built around C's pointer-aliasing model.
               Because Apsis enforces Mutable Value Semantics (provably non-aliasing by construction), the compiler stays small,
-              fast (~27&nbsp;ms to check all 47 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
+              fast (~29&nbsp;ms to check all 48 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
             </p>
           </details>
 
@@ -656,7 +656,7 @@
       <div class="container cta-inner reveal">
         <img src="/assets/apsis-logo.svg" alt="" width="56" height="56" loading="lazy">
         <h2>Ready to leave the Eight-Language Tax behind?</h2>
-        <p>Clone the zero-dependency Rust seed compiler and verify all 47 golden examples in under 30 milliseconds.</p>
+        <p>Clone the zero-dependency Rust seed compiler and verify all 48 golden examples in under 30 milliseconds.</p>
         <div class="hero-cta">
           <a href="https://github.com/apsislang/apsis" class="btn-primary btn-lg" target="_blank" rel="noopener noreferrer">Star &amp; Fork on GitHub</a>
           <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" class="btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">Compiler Architecture</a>

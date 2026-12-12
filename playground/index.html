@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" prefix="og: http://ogp.me/ns#">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apsis Playground | Write, Verify &amp; Run Apsis in Your Browser</title>
+  <meta name="description" content="Interactive Apsis programming language playground: test SPARK AoRTE divide-by-zero proofs, @depends flow checks, linear ~Tx transactions, comptime CTFE, and epistemic Claim[T] safety gates live in your browser.">
+  <meta name="theme-color" content="#040712">
+  <link rel="canonical" href="https://apsislang.org/playground/">
+  <link rel="icon" type="image/svg+xml" href="/assets/apsis-logo.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://apsislang.org/playground/">
+  <meta property="og:title" content="Apsis Interactive Web Playground">
+  <meta property="og:description" content="Edit, statically verify (SMT, AoRTE, @depends, linear ~Tx), and run Apsis code directly in your browser.">
+  <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .pg-shell {
+      padding: 2.5rem 0 5rem;
+    }
+    .pg-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .pg-top h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      margin: 0;
+    }
+    .pg-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .pg-select {
+      background: rgba(12, 18, 36, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .pg-btn {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .pg-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .pg-btn-run {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030712;
+      border: none;
+    }
+    .pg-btn-run:hover {
+      background: linear-gradient(135deg, #7dd3fc, #a5b4fc);
+      transform: translateY(-1px);
+    }
+    .pg-btn-danger {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+    .pg-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 1.25rem;
+      min-height: 540px;
+    }
+    .pg-pane {
+      display: flex;
+      flex-direction: column;
+      background: rgba(8, 13, 27, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .pg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.7);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .pg-badge {
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+    }
+    .pg-badge.err {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+    }
+    .pg-badge.ok {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+    .pg-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 480px;
+      background: #050914;
+      color: #e2e8f0;
+      border: 0;
+      padding: 1.1rem 1.2rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      tab-size: 4;
+    }
+    .pg-output {
+      flex: 1;
+      margin: 0;
+      padding: 1.1rem 1.2rem;
+      background: #040711;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+    .pg-hint {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    @media (max-width: 960px) {
+      .pg-grid {
+        grid-template-columns: 1fr;
+      }
+      .pg-editor {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="nebula nebula-cyan"></div>
+    <div class="nebula nebula-violet"></div>
+    <div class="starfield"></div>
+    <div class="orbital-grid"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="Apsis Home">
+        <img src="/assets/apsis-logo.svg" alt="" width="36" height="36">
+        <span class="brand-name">APSIS</span>
+        <span class="brand-badge">PLAYGROUND</span>
+      </a>
+      <nav aria-label="Primary" class="primary-nav">
+        <ul role="list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs/">Docs</a></li>
+          <li><a href="/playground/" aria-current="page" style="color: var(--cyan);">Playground</a></li>
+          <li><a href="/#targets">Targets</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="https://github.com/apsislang/apsis" class="btn-primary btn-sm" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container pg-shell">
+    <div class="pg-top">
+      <div>
+        <h1>Apsis Interactive Playground</h1>
+      </div>
+      <div class="pg-controls">
+        <label for="pg-preset" class="sr-only">Choose example preset</label>
+        <select id="pg-preset" class="pg-select">
+          <option value="spark">SPARK AoRTE, @depends &amp; Linear ~Tx</option>
+          <option value="comptime">Comptime CTFE, Or/Range Match &amp; SIMD</option>
+          <option value="mmio">Bare-Metal @layout MMIO &amp; WCET</option>
+          <option value="epistemic">Epistemic AI Gate (Claim[T])</option>
+          <option value="pose">SI Units &amp; 3D Pose[A -&gt; B]</option>
+        </select>
+        <button type="button" id="pg-run" class="pg-btn pg-btn-run">&#9654; Verify &amp; Run</button>
+        <button type="button" id="pg-break" class="pg-btn pg-btn-danger">Inject Bug</button>
+        <button type="button" id="pg-share" class="pg-btn">Copy Link</button>
+      </div>
+    </div>
+
+    <div class="pg-grid">
+      <div class="pg-pane">
+        <div class="pg-bar">
+          <span id="pg-filename">main.apsis</span>
+          <span id="pg-engine" class="pg-badge">Apsis Verifier Ready</span>
+        </div>
+        <textarea id="pg-editor" class="pg-editor" spellcheck="false" aria-label="Apsis source code editor"></textarea>
+      </div>
+
+      <div class="pg-pane">
+        <div class="pg-bar">
+          <span>Diagnostics, Proofs &amp; Execution Output</span>
+          <span id="pg-status" class="pg-badge ok">Ready</span>
+        </div>
+        <pre id="pg-output" class="pg-output"></pre>
+      </div>
+    </div>
+
+    <div class="pg-hint">
+      <span>Tip: Press <code>Ctrl/Cmd + Enter</code> to Verify &amp; Run, or click <strong>Inject Bug</strong> to see <code>E0509</code> / <code>E0510</code> / <code>E0402</code> / linear <code>~Tx</code> static errors live.</span>
+      <span>For native 16-target builds: <code>apsis run main.apsis --native</code> or <code>--target all</code> &middot; <a href="/docs/">Read Docs</a></span>
+    </div>
+  </main>
+
+  <script src="/playground/playground.js" defer></script>
+</body>
+</html>
