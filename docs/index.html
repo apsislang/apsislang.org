@@ -3,127 +3,294 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apsis Documentation | Tour, Formal Verification, SMT, Units &amp; CLI</title>
-  <meta name="description" content="Official Apsis language documentation: syntax tour, Mutable Value Semantics, SI units, 3D Pose frames, SPARK AoRTE &amp; @depends proofs, linear ~Tx transactions, comptime CTFE, and 16 native/GPU/QPU/ZK targets.">
+  <title>Apsis Reference Documentation | Stdlib (28 Modules), Types, Error Codes, CLI &amp; Crates</title>
+  <meta name="description" content="Complete, compiler-generated Apsis developer reference: all 28 std.* modules and 187+ functions, built-in types &amp; linear resources, attributes, diagnostic codes (E0001–E0611), CLI commands, 16 targets, and Rust compiler crates.">
   <meta name="theme-color" content="#040712">
   <link rel="canonical" href="https://apsislang.org/docs/">
   <link rel="icon" type="image/svg+xml" href="/assets/apsis-logo.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://apsislang.org/docs/">
-  <meta property="og:title" content="Apsis Language Documentation &amp; Tour">
-  <meta property="og:description" content="Learn Apsis: zero-GC, zero-LLVM systems &amp; intelligence language with static units, 3D frames, SPARK AoRTE proofs, linear ~Tx, and 16 targets.">
+  <meta property="og:title" content="Apsis Developer Reference Documentation">
+  <meta property="og:description" content="Searchable API reference generated directly from apsis-core: 28 std.* modules, 187 functions, built-in types, SMT/SPARK error codes, CLI, 16 targets, and crates.">
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    .docs-layout {
+    .ref-layout {
       display: grid;
-      grid-template-columns: 250px minmax(0, 1fr);
-      gap: 2.5rem;
-      padding: 3.5rem 0 6rem;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 2rem;
+      padding: 2.5rem 0 6rem;
       align-items: start;
     }
-    .docs-sidebar {
+    .ref-sidebar {
       position: sticky;
-      top: 5.5rem;
-      background: rgba(12, 18, 36, 0.72);
+      top: 5rem;
+      max-height: calc(100vh - 6.5rem);
+      overflow-y: auto;
+      background: rgba(10, 15, 30, 0.8);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 1.25rem;
+      padding: 1.15rem;
       backdrop-filter: blur(12px);
     }
-    .docs-sidebar h2 {
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      margin: 0 0 0.85rem;
+    .ref-search-wrap {
+      position: relative;
+      margin-bottom: 1rem;
     }
-    .docs-nav {
+    .ref-search {
+      width: 100%;
+      box-sizing: border-box;
+      background: #050914;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 0.58rem 2.3rem 0.58rem 0.8rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .ref-search:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+    }
+    .ref-kbd {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+      pointer-events: none;
+    }
+    .ref-nav-group {
+      margin-bottom: 1rem;
+    }
+    .ref-nav-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin: 0.5rem 0 0.4rem 0.5rem;
+      font-weight: 700;
+    }
+    .ref-nav-list {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
+      gap: 0.18rem;
     }
-    .docs-nav a {
-      display: block;
-      padding: 0.45rem 0.7rem;
+    .ref-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      background: transparent;
+      border: 0;
       border-radius: 8px;
+      padding: 0.42rem 0.6rem;
       color: var(--muted);
-      text-decoration: none;
-      font-size: 0.92rem;
-      transition: background 0.15s, color 0.15s;
+      font-size: 0.86rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
     }
-    .docs-nav a:hover {
-      background: rgba(56, 189, 248, 0.1);
-      color: var(--text);
-    }
-    .docs-content {
-      min-width: 0;
-    }
-    .docs-section {
-      background: rgba(10, 15, 30, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 2rem 2.2rem;
-      margin-bottom: 1.75rem;
-      scroll-margin-top: 5.5rem;
-    }
-    .docs-section h1 {
-      font-size: clamp(2rem, 3.6vw, 2.8rem);
-      margin: 0 0 0.75rem;
-      line-height: 1.15;
-    }
-    .docs-section h2 {
-      font-size: 1.45rem;
-      margin: 0 0 0.75rem;
+    .ref-nav-btn:hover, .ref-nav-btn.is-active {
+      background: rgba(56, 189, 248, 0.12);
       color: #f8fafc;
     }
-    .docs-section p, .docs-section li {
+    .ref-nav-btn.is-active {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .ref-count {
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      color: #64748b;
+    }
+    .ref-main {
+      min-width: 0;
+    }
+    .ref-card {
+      background: rgba(10, 15, 30, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .ref-card h1 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      margin: 0 0 0.5rem;
+    }
+    .ref-card h2 {
+      font-size: 1.35rem;
+      margin: 0 0 0.5rem;
+      color: #f8fafc;
+    }
+    .ref-card h3 {
+      font-size: 1.02rem;
+      margin: 1.4rem 0 0.6rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+    }
+    .ref-lead {
       color: var(--muted);
-      line-height: 1.7;
+      line-height: 1.65;
+      margin: 0 0 1rem;
     }
-    .docs-section pre {
-      background: #050914;
-      border: 1px solid rgba(148, 163, 184, 0.18);
+    .ref-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.85rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+    .ref-stat {
+      background: rgba(5, 9, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 12px;
-      padding: 1.1rem 1.25rem;
-      overflow-x: auto;
-      font-size: 0.88rem;
-      line-height: 1.55;
-      color: #e2e8f0;
-      margin: 1rem 0;
+      padding: 0.85rem 1rem;
     }
-    .docs-table {
+    .ref-stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f8fafc;
+      font-family: ui-monospace, monospace;
+    }
+    .ref-stat-lbl {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+    .ref-import-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: #050914;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.86rem;
+      color: #7dd3fc;
+      margin: 0.8rem 0 1.25rem;
+    }
+    .ref-item {
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(5, 9, 20, 0.75);
+      border-radius: 12px;
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 0.65rem;
+    }
+    .ref-sig {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+    .ref-sig .kw { color: #c084fc; }
+    .ref-sig .fn { color: #38bdf8; font-weight: 600; }
+    .ref-sig .ty { color: #fbbf24; }
+    .ref-sig .ef { color: #34d399; }
+    .ref-meta {
+      margin-top: 0.45rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .ref-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      margin-right: 0.35rem;
+      margin-top: 0.3rem;
+    }
+    .ref-pill.err {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+    }
+    .ref-pill.ok {
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+    }
+    .ref-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 1rem 0;
-      font-size: 0.9rem;
+      font-size: 0.87rem;
+      margin-top: 0.5rem;
     }
-    .docs-table th, .docs-table td {
+    .ref-table th, .ref-table td {
       text-align: left;
-      padding: 0.7rem 0.85rem;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+      vertical-align: top;
     }
-    .docs-table th {
+    .ref-table th {
       color: var(--cyan);
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
-    .docs-table td code {
+    .ref-table code {
       color: #e0f2fe;
+      font-size: 0.83rem;
     }
-    @media (max-width: 900px) {
-      .docs-layout {
+    .ref-grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .ref-mod-card {
+      text-align: left;
+      background: rgba(5, 9, 20, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 0.95rem 1.05rem;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .ref-mod-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+    .ref-mod-card strong {
+      display: block;
+      color: #38bdf8;
+      font-family: ui-monospace, monospace;
+      font-size: 0.92rem;
+      margin-bottom: 0.3rem;
+    }
+    .ref-mod-card p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    @media (max-width: 960px) {
+      .ref-layout {
         grid-template-columns: 1fr;
       }
-      .docs-sidebar {
+      .ref-sidebar {
         position: static;
+        max-height: none;
       }
     }
   </style>
@@ -141,196 +308,48 @@
       <a href="/" class="brand" aria-label="Apsis Home">
         <img src="/assets/apsis-logo.svg" alt="" width="36" height="36">
         <span class="brand-name">APSIS</span>
-        <span class="brand-badge">DOCS</span>
+        <span class="brand-badge">REFERENCE</span>
       </a>
       <nav aria-label="Primary" class="primary-nav">
         <ul role="list">
           <li><a href="/">Home</a></li>
+          <li><a href="/tour/">Tour</a></li>
           <li><a href="/docs/" aria-current="page" style="color: var(--cyan);">Docs</a></li>
           <li><a href="/playground/">Playground</a></li>
-          <li><a href="/#targets">Targets</a></li>
         </ul>
       </nav>
       <div class="header-actions">
-        <a href="/playground/" class="btn-primary btn-sm">Try Playground</a>
+        <a href="/playground/" class="btn-primary btn-sm">Open Playground</a>
       </div>
     </div>
   </header>
 
-  <main class="container docs-layout">
-    <aside class="docs-sidebar" aria-label="Documentation sections">
-      <h2>Tour of Apsis</h2>
-      <ul class="docs-nav">
-        <li><a href="#quickstart">1. Quickstart &amp; CLI</a></li>
-        <li><a href="#basics">2. Syntax, Tuples &amp; Args</a></li>
-        <li><a href="#comptime">3. Comptime &amp; const fn</a></li>
-        <li><a href="#patterns">4. Exhaustive Match &amp; Patterns</a></li>
-        <li><a href="#spark">5. SPARK AoRTE, SMT &amp; @depends</a></li>
-        <li><a href="#tx">6. Linear ~Tx Transactions</a></li>
-        <li><a href="#physics">7. Units, Frames &amp; Epistemic AI</a></li>
-        <li><a href="#targets">8. 16 Targets &amp; Stdlib</a></li>
-      </ul>
+  <main class="container ref-layout">
+    <aside class="ref-sidebar" aria-label="Reference navigation">
+      <div class="ref-search-wrap">
+        <label for="ref-search" class="sr-only">Search Apsis docs</label>
+        <input id="ref-search" class="ref-search" type="search" placeholder="Search std.*, types, E0509..." autocomplete="off">
+        <span class="ref-kbd">/</span>
+      </div>
+
+      <div class="ref-nav-group">
+        <div class="ref-nav-title">Reference</div>
+        <ul class="ref-nav-list">
+          <li><button type="button" class="ref-nav-btn is-active" data-view="overview">Overview &amp; Index</button></li>
+          <li><button type="button" class="ref-nav-btn" data-view="builtins">Built-in Types &amp; Attributes</button></li>
+          <li><button type="button" class="ref-nav-btn" data-view="errors">Error Codes (E0001–E0611)</button></li>
+          <li><button type="button" class="ref-nav-btn" data-view="cli">CLI &amp; 16 Targets</button></li>
+          <li><button type="button" class="ref-nav-btn" data-view="crates">Compiler Crates</button></li>
+        </ul>
+      </div>
+
+      <div id="ref-std-nav"></div>
     </aside>
 
-    <div class="docs-content">
-      <section id="quickstart" class="docs-section">
-        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> APSIS LANGUAGE REFERENCE &middot; 48 GOLDEN EXAMPLES</p>
-        <h1>Tour of Apsis</h1>
-        <p>
-          <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 16 CPU, GPU, WebAssembly, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
-        </p>
-<pre><code># Clone &amp; verify all 48 golden examples (~29 ms)
-git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
-cargo run -p apsis-cli -- check examples --lock
-cargo run -p apsis-cli -- test examples
-
-# Compile &amp; execute natively on your host CPU (Mach-O ARM64 / ELF64 / PE32+)
-cargo run -p apsis-cli -- run examples/45_native_println_strings.apsis --native
-
-# Bit-exact differential verification across 5 ISAs (VM, x86_64, PE32+, ARM64, RV64)
-cargo run -p apsis-cli -- run examples/48_spark_aorte_depends_and_tx.apsis --target all</code></pre>
-      </section>
-
-      <section id="basics" class="docs-section">
-        <h2>2. Syntax, SROA Tuples, Named &amp; Default Arguments</h2>
-        <p>
-          Apsis uses semicolon-free syntax, <code>:=</code> type-inferred bindings, zero-cost Scalar-Replaced (SROA) structs and tuples, default parameter values, named/reordered call arguments (<code>E0312</code>/<code>E0313</code>), and polymorphic <code>println</code>.
-        </p>
-<pre><code>fn impulse(force: i64, duration: i64 = 10, scale: i64 = 1) -> i64 {
-    return force * duration * scale
-}
-
-fn minmax(a: i64, b: i64) -> (i64, i64) {
-    if a &lt;= b { return (a, b) }
-    return (b, a)
-}
-
-fn main() -> i64 with !IO {
-    (lo, hi) := minmax(42, 7)
-    val := impulse(scale: 2, force: hi) // duration defaults to 10
-    println("Impulse computed:")
-    println(val + lo)
-    return 0
-}</code></pre>
-      </section>
-
-      <section id="comptime" class="docs-section">
-        <h2>3. Compile-Time Execution (<code>const fn</code> &amp; <code>comptime</code>)</h2>
-        <p>
-          Pure <code>const fn</code> functions (statically enforced effect-free via <code>E0314</code>) and <code>comptime { ... }</code> blocks execute at compile time through the <code>ApsisIR</code> CTFE pass and fold directly into native machine constants.
-        </p>
-<pre><code>const fn factorial(n: i64) -> i64 {
-    if n &lt;= 1 { return 1 }
-    return n * factorial(n - 1)
-}
-
-const fn arm64_movz(rd: i64, imm16: i64) -> i64 {
-    return 0xD2800000 | ((imm16 &amp; 0xFFFF) &lt;&lt; 5) | (rd &amp; 31)
-}
-
-fn main() -> i64 {
-    f5 := comptime { factorial(5) }         // folded to 120
-    insn := comptime { arm64_movz(0, 42) }  // folded to 0xD2800540
-    return f5 + (insn &amp; 0xFF)
-}</code></pre>
-      </section>
-
-      <section id="patterns" class="docs-section">
-        <h2>4. Exhaustive <code>match</code>, Guards, Or-Patterns &amp; Ranges</h2>
-        <p>
-          <code>match</code> expressions verify exhaustiveness across enums, <code>Result</code>, and <code>Option</code> (<code>E0310</code>), supporting <code>if</code> guards, Or-patterns (<code>a | b</code>), signed literals, and half-open/inclusive ranges (<code>0..100</code>, <code>101..=500</code>).
-        </p>
-<pre><code>enum FlightPhase { PreLaunch, Ascent, Orbit, Reentry }
-
-fn classify(temp: i64, phase: FlightPhase) -> i64 {
-    band := match temp {
-        -50..0 =&gt; 1,
-        0 | 100 =&gt; 2,
-        1..100 =&gt; 3,
-        101..=500 =&gt; 4,
-        _ =&gt; 5,
-    }
-    power := match phase {
-        FlightPhase.PreLaunch | FlightPhase.Orbit =&gt; 10,
-        FlightPhase.Ascent | FlightPhase.Reentry =&gt; 90,
-    }
-    return band + power
-}</code></pre>
-      </section>
-
-      <section id="spark" class="docs-section">
-        <h2>5. AdaCore SPARK-Inspired Formal Verification &amp; AoRTE</h2>
-        <p>
-          The built-in zero-dependency <code>apsis-smt</code> engine combines symbolic difference logic with sound interval abstract interpretation to prove safety without external Z3/Why3 provers:
-        </p>
-        <table class="docs-table">
-          <thead><tr><th>Code</th><th>Static Proof</th><th>What It Prevents</th></tr></thead>
-          <tbody>
-            <tr><td><code>E0501</code></td><td><code>requires</code> / <code>ensures</code> + <code>old(x)</code></td><td>Violated function pre/postconditions</td></tr>
-            <tr><td><code>E0503</code> / <code>E0504</code></td><td>Refinement subtypes &amp; type <code>invariant</code></td><td>Out-of-range scalars (<code>i64 in 0..=100</code>)</td></tr>
-            <tr><td><code>E0506</code></td><td><code>while ... invariant</code> &amp; <code>ghost { ... }</code></td><td>Broken loop invariants (zero runtime cost)</td></tr>
-            <tr><td><code>E0507</code></td><td>Inter-procedural call-site <code>requires</code></td><td>Calling a function outside its verified domain</td></tr>
-            <tr><td><code>E0508</code></td><td>Static array bounds proof</td><td>Out-of-bounds array reads/writes</td></tr>
-            <tr><td><code>E0509</code></td><td>SPARK AoRTE divide-by-zero proof</td><td>Guaranteed integer division/modulo by zero</td></tr>
-            <tr><td><code>E0510</code></td><td>SPARK <code>@depends(...)</code> information flow</td><td>Return value leaking undeclared input parameters</td></tr>
-          </tbody>
-        </table>
-<pre><code>@depends(thrust, mass)
-fn safe_accel(thrust: i64, mass: i64, telemetry_id: i64) -> i64
-    requires thrust &gt;= 0 &amp;&amp; mass &gt; 0
-    ensures |a| a &gt;= 0 &amp;&amp; a &lt;= old(thrust)
-{
-    _ := telemetry_id
-    return thrust / mass
-}</code></pre>
-      </section>
-
-      <section id="tx" class="docs-section">
-        <h2>6. JADE-Inspired Linear Scoped Transactions (<code>~Tx</code> &amp; <code>std.tx</code>)</h2>
-        <p>
-          Rather than a hidden global OODB runtime, Apsis models transactions as zero-cost linear handles (<code>~Tx</code>). Every <code>tx_begin()</code> handle <em>must</em> be consumed by <code>tx_commit(take tx)</code> or <code>tx_rollback(take tx)</code> along every control-flow path—forgetting to close a transaction is a compile-time error.
-        </p>
-<pre><code>import std.tx
-
-fn apply_transfer(bal: i64, delta: i64, read_ver: i64, cur_ver: i64) -> i64 {
-    tx := tx_begin()
-    ok := tx_isolation_ok(read_ver, cur_ver)
-    next_bal := tx_stage_delta(bal, delta, ok)
-    if ok != 0 {
-        _ := tx_commit(take tx)
-        return next_bal
-    } else {
-        _ := tx_rollback(take tx)
-        return bal
-    }
-}</code></pre>
-      </section>
-
-      <section id="physics" class="docs-section">
-        <h2>7. Physical Units, 3D Frames, Epistemic AI &amp; Constant-Time Crypto</h2>
-        <ul>
-          <li><strong>SI Units:</strong> <code>unit m</code>, <code>unit s</code> — incompatible dimensions rejected statically (<code>E0101</code>).</li>
-          <li><strong>3D Frames:</strong> <code>Pose[Body -&gt; World] * Pose[Camera -&gt; Body]</code> cancels inner frames statically (<code>E0203</code>).</li>
-          <li><strong>Epistemic Gates:</strong> <code>Claim[T]</code> cannot enter <code>!Actuator</code>/<code>!DB</code>/<code>!Net</code> without <code>.verify_or(pred, fallback)</code> (<code>E0402</code>).</li>
-          <li><strong>Constant-Time Secrets:</strong> <code>Secret[T]</code> blocks secret branches, indexing, and <code>!IO</code> leaks (<code>E0406</code>).</li>
-        </ul>
-      </section>
-
-      <section id="targets" class="docs-section">
-        <h2>8. 16 Compilation Targets &amp; Standard Library</h2>
-        <p>
-          <strong>Optimizer &amp; Codegen:</strong> CTFE, leaf inlining, power-of-2 strength reduction, exact-dominance LICM, store-to-load forwarding, CSE, DSE, jump-threading, and Poletto–Sarkar linear-scan register allocation (ARM64 <code>x19..=x26</code>).
-        </p>
-        <p>
-          <strong>16 Targets:</strong> <code>macos-arm64</code>, <code>ios-arm64</code>, <code>linux-arm64</code>, <code>android-arm64</code>, <code>freestanding-arm64</code>, <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>linux-riscv64</code>, <code>freestanding-riscv64</code>, <code>wasm32</code>, <code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code>, <code>qasm3</code>, <code>r1cs</code>.
-        </p>
-        <p>
-          <strong>20+ Embedded <code>std.*</code> Modules:</strong> <code>std.units</code>, <code>std.space</code>, <code>std.simd</code>, <code>std.tx</code>, <code>std.orbit</code>, <code>std.safety</code>, <code>std.control</code>, <code>std.crypto</code>, <code>std.quantum</code>, <code>std.os</code>, <code>std.optim</code>, <code>std.world</code>, <code>std.dsp</code>, <code>std.net</code>, <code>std.db</code>, <code>std.arrow</code>, <code>std.io</code>, <code>std.sync</code>, <code>std.arena</code>, <code>std.fin</code>, <code>std.bio</code>, <code>std.chem</code>, <code>std.dist</code>, <code>std.nn</code>, <code>std.ui</code>, <code>std.core</code>.
-        </p>
-        <p>
-          Full specification on GitHub: <a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">SPECIFICATION.md</a> &middot; <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md</a> &middot; <a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">VS Code Extension</a>.
-        </p>
-      </section>
+    <div id="ref-main" class="ref-main" aria-live="polite">
+      <div class="ref-card">
+        <p class="ref-lead">Loading compiler-generated Apsis reference index...</p>
+      </div>
     </div>
   </main>
 
@@ -338,15 +357,18 @@ fn apply_transfer(bal: i64, delta: i64, read_ver: i64, cur_ver: i64) -> i64 {
     <div class="container footer-inner">
       <div class="footer-brand">
         <img src="/assets/apsis-wordmark.svg" alt="Apsis" width="160" height="40">
-        <p>Apache-2.0 WITH LLVM-exception &middot; Zero-LLVM Sovereign Toolchain</p>
+        <p>Auto-generated from <code>apsis doc --std-json</code> &middot; Zero External Dependencies</p>
       </div>
       <div class="footer-links">
         <a href="/">Home</a>
+        <a href="/tour/">Tour</a>
         <a href="/docs/">Docs</a>
         <a href="/playground/">Playground</a>
         <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
+
+  <script src="/docs/docs.js" defer></script>
 </body>
 </html>
