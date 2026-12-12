@@ -246,24 +246,7 @@ for (const btn of regimeButtons) {
   });
 }
 
-// 2. WCAG 2.2.2 Pause/Play motion toggle
-const motionToggle = document.getElementById('motion-toggle');
-const motionToggleLabel = document.getElementById('motion-toggle-label');
-let motionPaused = false;
-
-if (motionToggle && motionToggleLabel) {
-  motionToggle.addEventListener('click', () => {
-    motionPaused = !motionPaused;
-    document.body.classList.toggle('motion-paused', motionPaused);
-    motionToggleLabel.textContent = motionPaused ? 'Resume Orbit' : 'Pause Orbit';
-    motionToggle.setAttribute(
-      'aria-label',
-      motionPaused ? 'Resume orbital animations' : 'Pause orbital animations'
-    );
-  });
-}
-
-// 3. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
+// 2. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
 const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
 const codeDisplay = document.getElementById('code-display');
 const outputDisplay = document.getElementById('output-display');
