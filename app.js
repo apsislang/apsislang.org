@@ -1,13 +1,4 @@
-// Apsis Language Website — Zero-Dependency Interactive Module
-
-const REGIMES = {
-  periapsis:
-    '<strong>Periapsis (Bare Silicon):</strong> <code>@profile(freestanding)</code>, bit-exact <code>@layout(bits: 32)</code> MMIO registers, O(1) region <code>~Arena</code>s, and static <code>@envelope(wcet, max_heap: 0_B, watts)</code> bounds.',
-  core:
-    '<strong>ApsisIR Core:</strong> 16-byte flat <code>@soa</code> IR ops, reverse-mode 1st/2nd-order autodiff, pure leaf inlining, store-to-load forwarding, DSE, CSE, and direct Mach-O / ELF64 / PE32+ / Wasm32 / GPU emission.',
-  apoapsis:
-    '<strong>Apoapsis (Frontier Intelligence):</strong> Shape-checked <code>Tensor</code> algebra, chain-canceling 3D <code>Pose[A &rarr; B]</code> frames, epistemic <code>Claim[T]</code> safety gates, and linear <code>~Qubit</code> quantum circuits.'
-};
+// Apsis Language Website — Interactive Code Explorer & Copy Utilities
 
 const EXAMPLES = {
   mmio: {
@@ -267,23 +258,92 @@ function highlightApsis(src) {
     .join('\n');
 }
 
-// 1. Orbital regime selector
-const regimeButtons = document.querySelectorAll('.orbit-node-btn');
-const orbitReadout = document.getElementById('orbit-readout');
+// 0. Interactive Apple Silicon Benchmark comparison
+const BENCHMARKS = {
+  arena32: {
+    apsis: 42.3,
+    rust: 43.4,
+    clang: 49.4,
+    delta: 'Faster than both rustc -O & clang++ -O3',
+    note: '1-instruction LDUR/STUR scoped ~Arena access + Poletto-Sarkar linear-scan register allocation + 4x dynamic loop unrolling.'
+  },
+  verified: {
+    apsis: 27.9,
+    rust: 27.4,
+    clang: 159.8,
+    delta: '5.73x faster than clang++ -O3 · matches rustc -O',
+    note: 'SMT interval proofs eliminate array bounds checks at compile time; zero-LLVM ARM64 emits tight MADD + register-promoted loops.'
+  },
+  arena: {
+    apsis: 21.6,
+    rust: 16.0,
+    clang: 65.0,
+    delta: '3.01x faster than clang++ -O3',
+    note: 'Linear ~Arena region eliminates heap allocator overhead and bounds checks with direct ARM64 base+offset addressing.'
+  },
+  hash: {
+    apsis: 198.6,
+    rust: 193.3,
+    clang: 191.5,
+    delta: '96–97% of LLVM -O3 (with 0 lines of LLVM)',
+    note: 'Bitwise shifts, immediate folding, and leaf caller-saved register allocation match LLVM -O3 within ~3%.'
+  }
+};
 
-for (const btn of regimeButtons) {
-  btn.addEventListener('click', () => {
-    const key = btn.dataset.regime;
-    for (const b of regimeButtons) {
-      b.classList.toggle('is-active', b === btn);
+const benchTabs = Array.from(document.querySelectorAll('.bench-tab'));
+const benchPanel = document.getElementById('bench-panel');
+const bValApsis = document.getElementById('bench-val-apsis');
+const bValRust = document.getElementById('bench-val-rust');
+const bValClang = document.getElementById('bench-val-clang');
+const bBarApsis = document.getElementById('bench-bar-apsis');
+const bBarRust = document.getElementById('bench-bar-rust');
+const bBarClang = document.getElementById('bench-bar-clang');
+const bDelta = document.getElementById('bench-delta');
+const bNote = document.getElementById('bench-note');
+
+function renderBench(key) {
+  const b = BENCHMARKS[key];
+  if (!b) return;
+  const maxMs = Math.max(b.apsis, b.rust, b.clang);
+  if (bValApsis) bValApsis.textContent = `${b.apsis.toFixed(1)} ms`;
+  if (bValRust) bValRust.textContent = `${b.rust.toFixed(1)} ms`;
+  if (bValClang) bValClang.textContent = `${b.clang.toFixed(1)} ms`;
+  if (bBarApsis) bBarApsis.style.setProperty('--scale', (b.apsis / maxMs).toFixed(4));
+  if (bBarRust) bBarRust.style.setProperty('--scale', (b.rust / maxMs).toFixed(4));
+  if (bBarClang) bBarClang.style.setProperty('--scale', (b.clang / maxMs).toFixed(4));
+  if (bDelta) bDelta.textContent = b.delta;
+  if (bNote) bNote.textContent = b.note;
+
+  for (const tab of benchTabs) {
+    const selected = tab.dataset.bench === key;
+    tab.classList.toggle('is-active', selected);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    if (selected && benchPanel) {
+      benchPanel.setAttribute('aria-labelledby', tab.id);
     }
-    if (orbitReadout && REGIMES[key]) {
-      orbitReadout.innerHTML = REGIMES[key];
+  }
+}
+
+for (let i = 0; i < benchTabs.length; i++) {
+  const tab = benchTabs[i];
+  tab.addEventListener('click', () => renderBench(tab.dataset.bench));
+  tab.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const next =
+        e.key === 'ArrowRight'
+          ? (i + 1) % benchTabs.length
+          : (i - 1 + benchTabs.length) % benchTabs.length;
+      benchTabs[next].focus();
+      renderBench(benchTabs[next].dataset.bench);
     }
   });
 }
 
-// 2. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
+renderBench('arena32');
+
+// 1. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
 const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
 const codeDisplay = document.getElementById('code-display');
 const outputDisplay = document.getElementById('output-display');
@@ -302,6 +362,11 @@ function renderExample(key) {
   if (codeFilename) codeFilename.textContent = ex.filename;
   if (codeBadge) codeBadge.textContent = ex.badge;
   if (exampleNote) exampleNote.textContent = ex.note;
+  if (panelCode) {
+    panelCode.classList.remove('is-switching');
+    void panelCode.offsetWidth;
+    panelCode.classList.add('is-switching');
+  }
 
   for (const btn of tabButtons) {
     const selected = btn.dataset.example === key;
@@ -362,28 +427,4 @@ if (copyCodeBtn) {
     const ex = EXAMPLES[activeExampleKey];
     if (ex) copyText(ex.code, copyCodeBtn);
   });
-}
-
-// 5. Progressive-enhancement IntersectionObserver fallback for browsers without CSS scroll-driven view()
-if (
-  !CSS.supports('(animation-timeline: view()) and (animation-range: entry)') &&
-  window.matchMedia('(prefers-reduced-motion: no-preference)').matches &&
-  'IntersectionObserver' in window
-) {
-  const targets = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('io-visible');
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.12 }
-  );
-  for (const el of targets) {
-    el.classList.add('io-hidden');
-    io.observe(el);
-  }
 }

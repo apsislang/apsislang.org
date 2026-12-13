@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#03050c">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
 
-  <title>Apsis | Sovereign Zero-LLVM Systems &amp; Intelligence Programming Language</title>
-  <meta name="description" content="Apsis is a statically typed, zero-GC, zero-LLVM programming language uniting bare-metal silicon control (Periapsis) with shape-checked tensors, autodiff, 3D Pose frames, epistemic AI safety, and quantum circuits (Apoapsis).">
-  <meta name="keywords" content="Apsis programming language, apsislang, aerospace flight software language, robotics programming language, zero-LLVM compiler, mutable value semantics, SI units type system, 3D Pose frames, epistemic AI safety, Claim type, linear types, Qubit, OpenQASM 3, PTX Metal SPIR-V WGSL, freestanding systems language, autodiff, CCSDS, DO-178C, ISO 26262, NASA Class A">
+  <title>Apsis Programming Language</title>
+  <meta name="description" content="Apsis is a statically typed, zero-GC, zero-LLVM systems programming language written in pure Rust, combining Mutable Value Semantics, SI units, 3D Pose frames, tensor shapes, epistemic Claim[T] safety, and direct native/GPU/Wasm/QPU codegen.">
+  <meta name="keywords" content="Apsis programming language, apsislang, zero-LLVM compiler, mutable value semantics, SI units type system, 3D Pose frames, epistemic AI safety, Claim type, linear types, Qubit, OpenQASM 3, PTX Metal SPIR-V WGSL, freestanding systems language, autodiff">
   <meta name="author" content="Apsis Language Project">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
@@ -22,24 +21,23 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Apsis">
   <meta property="og:url" content="https://apsislang.org/">
-  <meta name="title" property="og:title" content="Apsis | Sovereign Zero-LLVM Systems &amp; Intelligence Programming Language">
-  <meta property="og:description" content="One conserved mathematical type system from bare-metal @layout MMIO &amp; WCET envelopes to compile-time tensors, autodiff, 3D Pose[A->B], Claim[T] AI safety, and quantum circuits — with zero LLVM or C++.">
+  <meta name="title" property="og:title" content="Apsis Programming Language">
+  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 16 CPU/GPU/Wasm/QPU targets.">
   <meta name="image" property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:secure_url" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Apsis programming language orbital logo and core capabilities">
+  <meta property="og:image:alt" content="Apsis programming language">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Apsis | Zero-LLVM Systems &amp; Intelligence Programming Language">
-  <meta name="twitter:description" content="Periapsis to Apoapsis: bare-metal silicon, SI units, 3D Pose frames, Claim[T] epistemic AI gates, autodiff, and 16 CPU/GPU/QPU/ZK targets in pure Rust with zero LLVM.">
+  <meta name="twitter:title" content="Apsis Programming Language">
+  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 16 direct targets and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
   <link rel="stylesheet" href="/styles.css">
 
-  <!-- Structured Data (JSON-LD) for Search Engines & AI Answer Engines -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -73,43 +71,7 @@
           "codeRepository": "https://github.com/apsislang/apsis",
           "programmingLanguage": "Rust",
           "publisher": { "@id": "https://apsislang.org/#organization" },
-          "description": "Zero-garbage-collection, zero-LLVM systems and intelligence programming language and multi-target compiler targeting ARM64, x86_64, Windows PE32+, RISC-V, WebAssembly, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, and BN254 R1CS.",
-          "featureList": [
-            "Mutable Value Semantics (let, inout, take) with zero GC and zero lifetime annotations",
-            "Compile-time SI dimensional units, 3D Pose[From -> To] frames, and symbolic Tensor shapes",
-            "Epistemic provenance (Untrusted[T], Claim[T] -> .verify) and algebraic effects (with !Effect)",
-            "Substructural linear types (~Budget, ~Qubit, ~Arena) and physical @envelope(wcet, max_heap, watts)",
-            "Zero-LLVM direct machine-code, GPU shader, OpenQASM 3, and ZK R1CS emission"
-          ]
-        },
-        {
-          "@type": "FAQPage",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "Why does Apsis compile without LLVM or C++?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Apsis uses Mutable Value Semantics (provably non-aliasing by construction) and a compact 16-byte Struct-of-Arrays ApsisIR so its compiler, optimizer, CPU/GPU encoders, and Mach-O/ELF/PE/Wasm linkers run in pure Rust with zero external crates and zero LLVM/Clang/NVCC dependencies."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "How does Apsis ensure memory safety without a garbage collector or Rust lifetimes?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Apsis enforces Mutable Value Semantics using three parameter conventions (let borrow, exclusive inout mutation, and ownership-transfer take) paired with lexical region Arenas and linear types (~T), eliminating both GC pauses and lifetime annotation virality."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "What is the current implementation status of Apsis?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Apsis is an active Stage-0 prototype written in 100% pure Rust (std-only) with 51 verified golden examples, 120 compiler/codegen/WASM tests, native host execution (`apsis run --native`), multi-ISA linear-scan register allocation (ARM64/x86_64/RV64), ARM64 MADD/UBFX/CSEL if-conversion & 128-bit LDP/STP pairing, multi-block inlining, 4x loop unrolling, CTFE (`const fn`/`comptime`), LICM, SPARK AoRTE (E0509-E0514), built-in ARM64/x86_64/RISC-V emulators, Wasm32 execution, GPU kernel validation, and OpenQASM 3 / R1CS emission."
-              }
-            }
-          ]
+          "description": "Zero-GC, zero-LLVM systems programming language and multi-target compiler targeting ARM64, x86_64, Windows PE32+, RISC-V, WebAssembly, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, and BN254 R1CS."
         }
       ]
     }
@@ -118,39 +80,28 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Deep-space ambient starfield & nebula backdrop -->
-  <div class="cosmos-backdrop" aria-hidden="true">
-    <div class="nebula nebula-cyan"></div>
-    <div class="nebula nebula-violet"></div>
-    <div class="nebula nebula-amber"></div>
-    <div class="starfield"></div>
-    <div class="orbital-grid"></div>
-  </div>
-
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand" aria-label="Apsis Home">
-        <img src="/assets/apsis-logo.svg" alt="" width="36" height="36" fetchpriority="high">
-        <span class="brand-name">APSIS</span>
-        <span class="brand-badge">STAGE-0</span>
+        <img src="/assets/apsis-logo.svg" alt="" width="28" height="28" fetchpriority="high">
+        <span class="brand-name">Apsis</span>
+        <span class="brand-tag">stage-0</span>
       </a>
 
       <nav aria-label="Primary" class="primary-nav">
         <ul role="list">
-          <li><a href="#quartet">Quartet</a></li>
-          <li><a href="#industries">Industries</a></li>
+          <li><a href="#design">Design</a></li>
+          <li><a href="#benchmarks">Benchmarks</a></li>
+          <li><a href="#explorer">Examples</a></li>
+          <li><a href="#targets">Targets</a></li>
           <li><a href="/tour/">Tour</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/playground/">Playground</a></li>
-          <li><a href="#faq">FAQ</a></li>
         </ul>
       </nav>
 
       <div class="header-actions">
-        <a href="https://github.com/apsislang/apsis" class="btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
-          GitHub
-          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
-        </a>
+        <a href="https://github.com/apsislang/apsis" class="nav-ext" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
       </div>
     </div>
   </header>
@@ -158,340 +109,264 @@
   <main id="main-content" tabindex="-1">
     <!-- HERO -->
     <section class="hero">
+      <!-- Architectural orbital blueprint lines (sharp 1px vector, zero blur) -->
+      <svg class="hero-orbit-bg" viewBox="0 0 1200 460" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <ellipse cx="860" cy="240" rx="520" ry="175" transform="rotate(-14 860 240)" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.28"/>
+        <ellipse cx="860" cy="240" rx="340" ry="112" transform="rotate(-14 860 240)" stroke="currentColor" stroke-width="1" opacity="0.18"/>
+        <line x1="340" y1="369" x2="1380" y2="111" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" opacity="0.16"/>
+        <circle cx="355" cy="365" r="4.5" fill="var(--periapsis)"/>
+        <circle cx="860" cy="240" r="3" fill="var(--accent)"/>
+      </svg>
+
       <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            ZERO-GC &middot; ZERO-LLVM &middot; PURE RUST TOOLCHAIN
+        <div class="hero-copy anim-in">
+          <p class="hero-kicker">
+            <span class="kicker-chip kicker-periapsis">Periapsis &middot; Bare Silicon</span>
+            <span class="kicker-sep" aria-hidden="true">&harr;</span>
+            <span class="kicker-chip kicker-apoapsis">Apoapsis &middot; Verified Compute</span>
           </p>
-          <h1>
-            One language from <span class="text-periapsis">bare silicon</span> to <span class="text-apoapsis">frontier intelligence</span>.
-          </h1>
+          <h1>A statically typed, <span class="hl-periapsis">zero-GC</span>, <span class="hl-apoapsis">zero-LLVM</span> systems language.</h1>
           <p class="hero-lead">
-            In orbital mechanics, an <strong>apsis</strong> marks the two extreme points of a single orbit.
-            <strong>Apsis</strong> binds <em>Periapsis</em> (bit-exact MMIO, deterministic arenas, WCET envelopes)
-            and <em>Apoapsis</em> (shape-checked tensors, autodiff, 3D <code>Pose[A&nbsp;&rarr;&nbsp;B]</code>,
-            epistemic <code>Claim[T]</code> safety, and quantum <code>~Qubit</code> circuits) under one conserved
-            mathematical type system.
+            Apsis is an experimental Stage-0 compiler written in pure Rust (<code>std</code>-only, zero external crates).
+            It combines Mutable Value Semantics and linear resources with compile-time SI units, 3D coordinate frames,
+            static contracts, and direct native, GPU, WebAssembly, and OpenQASM&nbsp;3 codegen.
           </p>
 
-          <div class="hero-cta">
-            <a href="/playground/" class="btn-primary btn-lg">
-              Open Web Playground
-              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a href="/docs/" class="btn-secondary btn-lg">Reference Docs</a>
-            <a href="/tour/" class="btn-ghost btn-lg">Take the Tour</a>
+          <div class="hero-actions">
+            <a href="/playground/" class="btn btn-primary">Open Playground</a>
+            <a href="/docs/" class="btn btn-secondary">Documentation</a>
+            <a href="/tour/" class="btn btn-ghost">Language Tour &rarr;</a>
           </div>
 
-          <div class="quickstart-pill" role="region" aria-label="Quickstart terminal command">
-            <span class="prompt" aria-hidden="true">$</span>
+          <div class="cmd-bar" role="region" aria-label="Quickstart command">
+            <span class="cmd-prompt" aria-hidden="true">$</span>
             <code id="hero-cmd">git clone https://github.com/apsislang/apsis &amp;&amp; cd apsis &amp;&amp; cargo test</code>
             <button type="button" class="copy-btn" data-copy-target="hero-cmd" aria-label="Copy quickstart command">Copy</button>
           </div>
           <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
         </div>
 
-        <!-- INTERACTIVE ORBITAL MECHANICS VISUALIZER -->
-        <div class="hero-visual">
-          <div class="orbit-card">
-            <div class="orbit-card-header">
-              <span class="mono-tag">ORBITAL TELEMETRY // APSIS-01</span>
-              <span class="mono-tag text-emerald">CONSERVATION: OK</span>
+        <div class="hero-code-wrap anim-in anim-delay-1">
+          <div class="code-window">
+            <div class="code-window-bar">
+              <span class="code-window-title">
+                <span class="win-dot win-dot-amber" aria-hidden="true"></span>
+                examples/52_aura_austral_koka_hylo.apsis
+              </span>
+              <span class="code-window-status">&#x2713; 5 targets &middot; 0.6 ms</span>
             </div>
+            <pre class="hero-pre" tabindex="0"><code><span class="tok-kw">import</span> std.math.{clamp_i64} allow <span class="tok-eff">!Pure</span>
 
-            <div class="orbit-stage">
-              <svg class="orbit-svg" viewBox="0 0 420 320" role="img" aria-label="Elliptical orbit connecting Periapsis (bare-metal silicon) and Apoapsis (frontier intelligence) around the Apsis core">
-                <defs>
-                  <linearGradient id="stage-orbit-grad" x1="10%" y1="85%" x2="90%" y2="15%">
-                    <stop offset="0%" stop-color="#f59e0b" />
-                    <stop offset="50%" stop-color="#38bdf8" />
-                    <stop offset="100%" stop-color="#a78bfa" />
-                  </linearGradient>
-                  <radialGradient id="stage-core-glow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="30%" stop-color="#38bdf8" stop-opacity="0.85" />
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
-                  </radialGradient>
-                </defs>
+<span class="tok-attr">@authorize</span>(FlightDirector)
+<span class="tok-kw">fn</span> arm_thruster(<span class="tok-kw">take</span> g: ~Grant, thrust: <span class="tok-ty">i64</span>) -&gt; <span class="tok-ty">i64</span> {
+    principal := grant_consume(<span class="tok-kw">take</span> g)
+    <span class="tok-kw">return</span> principal * <span class="tok-num">100</span> + clamp_i64(thrust, <span class="tok-num">0</span>, <span class="tok-num">100</span>)
+}
 
-                <!-- Concentric telemetry rings -->
-                <circle cx="210" cy="160" r="136" fill="none" stroke="#38bdf8" stroke-opacity="0.1" stroke-dasharray="3 6" />
-                <circle cx="210" cy="160" r="96" fill="none" stroke="#a78bfa" stroke-opacity="0.1" stroke-dasharray="2 6" />
+<span class="tok-kw">fn</span> swap_i64(<span class="tok-kw">inout</span> a: <span class="tok-ty">i64</span>, <span class="tok-kw">inout</span> b: <span class="tok-ty">i64</span>) {
+    tmp := a; a = b; b = tmp
+}
 
-                <!-- Major axis line -->
-                <line x1="58" y1="234" x2="362" y2="86" stroke="#334155" stroke-width="1" stroke-dasharray="4 4" />
-
-                <!-- Elliptical trajectory -->
-                <ellipse id="orbit-path-ellipse" cx="210" cy="160" rx="168" ry="72" transform="rotate(-26 210 160)" fill="none" stroke="url(#stage-orbit-grad)" stroke-width="2.5" stroke-opacity="0.75" />
-
-                <!-- Animated orbiting probe -->
-                <g class="orbit-probe" aria-hidden="true">
-                  <circle r="5" fill="#ffffff" />
-                  <circle r="11" fill="#38bdf8" fill-opacity="0.32" />
-                </g>
-
-                <!-- Focal Star / Core -->
-                <circle cx="210" cy="160" r="34" fill="url(#stage-core-glow)" />
-                <path d="M210 132 L231 182 L222 182 L210 151 L198 182 L189 182 Z" fill="#f8fafc" />
-                <circle cx="210" cy="160" r="4" fill="#ffffff" />
-
-                <!-- Periapsis Node -->
-                <g transform="translate(60, 233)">
-                  <circle r="16" fill="#f59e0b" fill-opacity="0.18" />
-                  <circle r="7" fill="#fbbf24" stroke="#fffbeb" stroke-width="2" />
-                  <text x="0" y="30" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.5">PERIAPSIS</text>
-                  <text x="0" y="44" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9.5">BARE SILICON</text>
-                </g>
-
-                <!-- Apoapsis Node -->
-                <g transform="translate(360, 87)">
-                  <circle r="18" fill="#a78bfa" fill-opacity="0.2" />
-                  <circle r="7.5" fill="#c4b5fd" stroke="#ffffff" stroke-width="2" />
-                  <text x="0" y="-22" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="11" font-weight="700" letter-spacing="1.5">APOAPSIS</text>
-                  <text x="0" y="-36" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="9.5">INTELLIGENCE</text>
-                </g>
-              </svg>
-            </div>
-
-            <div class="orbit-selector" role="group" aria-label="Inspect orbital regimes">
-              <button type="button" class="orbit-node-btn is-active" data-regime="periapsis">Periapsis</button>
-              <button type="button" class="orbit-node-btn" data-regime="core">ApsisIR Core</button>
-              <button type="button" class="orbit-node-btn" data-regime="apoapsis">Apoapsis</button>
-            </div>
-            <p id="orbit-readout" class="orbit-readout" aria-live="polite">
-              <strong>Periapsis (Bare Silicon):</strong> <code>@profile(freestanding)</code>, bit-exact <code>@layout(bits: 32)</code> MMIO registers, O(1) region <code>~Arena</code>s, and static <code>@envelope(wcet, max_heap: 0_B, watts)</code> bounds.
-            </p>
+<span class="tok-kw">fn</span> main() -&gt; <span class="tok-ty">i64</span> <span class="tok-kw">with</span> <span class="tok-eff">!IO</span> {
+    g := grant_issue(<span class="tok-num">3</span>)
+    armed := arm_thruster(<span class="tok-kw">take</span> g, <span class="tok-num">45</span>)
+    <span class="tok-kw">mut</span> arr := [<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>]
+    swap_i64(<span class="tok-kw">inout</span> arr[<span class="tok-num">0</span>], <span class="tok-kw">inout</span> arr[<span class="tok-num">2</span>])
+    <span class="tok-kw">return</span> armed + arr[<span class="tok-num">0</span>]
+}</code></pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TELEMETRY STATS -->
-    <section class="stats-strip" aria-label="Toolchain metrics">
+    <!-- FACTS STRIP -->
+    <section class="facts-strip" aria-label="Current compiler metrics">
       <div class="container">
-        <dl class="stats-grid">
-          <div class="stat-item reveal">
-            <dt>External Crates &amp; LLVM</dt>
-            <dd class="stat-val text-cyan">0</dd>
+        <dl class="facts-grid">
+          <div class="fact">
+            <dt>External dependencies</dt>
+            <dd class="fact-accent-cobalt">0 crates, 0 LLVM</dd>
           </div>
-          <div class="stat-item reveal">
-            <dt>CPU / GPU / QPU / ZK Targets</dt>
-            <dd class="stat-val text-violet">16</dd>
+          <div class="fact">
+            <dt>Direct codegen targets</dt>
+            <dd class="fact-accent-amber">16 (CPU / GPU / Wasm / QPU)</dd>
           </div>
-          <div class="stat-item reveal">
-            <dt>Verified Golden Examples</dt>
-            <dd class="stat-val text-amber">51</dd>
+          <div class="fact">
+            <dt>Golden examples</dt>
+            <dd class="fact-accent-emerald">52 verified (~33 ms)</dd>
           </div>
-          <div class="stat-item reveal">
-            <dt>5-ISA Differential Verify</dt>
-            <dd class="stat-val text-emerald">&lt;&nbsp;5&nbsp;ms</dd>
+          <div class="fact">
+            <dt>Automated tests</dt>
+            <dd class="fact-accent-violet">123 unit + 48 @test fns</dd>
           </div>
         </dl>
       </div>
     </section>
 
-    <!-- THE APSIS QUARTET -->
-    <section id="quartet" class="section">
+    <!-- CORE DESIGN -->
+    <section id="design" class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-kicker">THE APSIS QUARTET</p>
-          <h2>Four orthogonal laws. Zero runtime compromises.</h2>
-          <p class="section-sub">
-            Modern engineering pays an Eight-Language Tax across C, Rust, Python, CUDA, GLSL, SQL, and Qiskit.
-            Apsis unifies them through four conserved compile-time guarantees.
+        <header class="section-head">
+          <h2>Language Design</h2>
+          <p>
+            Compile-time memory safety, physical dimensional soundness, capability isolation, and contract verification without a garbage collector or lifetime annotations.
           </p>
-        </div>
+        </header>
 
-        <div class="quartet-grid">
-          <article class="glass-card accent-cyan reveal">
-            <div class="card-num">01</div>
-            <h3>Value Exclusivity without Lifetimes</h3>
+        <div class="design-grid">
+          <article class="design-item card-cobalt">
+            <div class="card-head">
+              <span class="card-chip chip-cobalt">MVS &amp; Linearity</span>
+            </div>
+            <h3>Mutable Value Semantics without Lifetimes</h3>
             <p>
-              Mutable Value Semantics (<code>let</code>, <code>inout</code>, <code>take</code>), lexical region
-              <code>~Arena</code>s, and colorless structured concurrency (<code>~Task</code>/<code>~Chan</code>) deliver
-              memory and data-race safety with zero garbage collection and zero <code>'a</code> / <code>Pin</code> / <code>Send</code> virality.
+              Three parameter modes (<code>let</code>, exclusive <code>inout</code>, and move <code>take</code>) replace borrow-checker lifetimes.
+              Disjoint <code>inout s.field</code> and <code>inout arr[i]</code> projections mutate in place without aliasing (<code>E0304</code>),
+              while linear types (<code>~Arena</code>, <code>~Grant</code>, <code>~Tx</code>, <code>~Qubit</code>) require exact-once consumption (<code>E0302</code>).
             </p>
-            <ul class="card-tags" role="list">
-              <li>Zero GC</li>
-              <li>Non-aliasing <code>inout</code></li>
-              <li>SROA Structs &amp; Tuples</li>
-            </ul>
           </article>
 
-          <article class="glass-card accent-amber reveal">
-            <div class="card-num">02</div>
-            <h3>Static Physics, Geometry &amp; Shapes</h3>
+          <article class="design-item card-amber">
+            <div class="card-head">
+              <span class="card-chip chip-amber">Algebraic Types</span>
+            </div>
+            <h3>Static Units, 3D Frames &amp; Tensor Shapes</h3>
             <p>
-              A sub-millisecond Tier-1 algebraic solver verifies SI <code>unit</code> exponents, chain-canceling 3D
-              <code>Pose[From&nbsp;&rarr;&nbsp;To]</code> coordinate frames, symbolic <code>Tensor</code> shapes,
-              refinement subtypes (<code>in lo..=hi</code>), and bit-exact <code>@layout</code> registers at compile time.
+              A compile-time algebraic solver verifies SI dimensional exponents (<code>m / s^2</code>),
+              chain-canceling 3D transforms (<code>Pose[Camera&nbsp;&rarr;&nbsp;Body&nbsp;&rarr;&nbsp;World]</code>),
+              symbolic <code>Tensor</code> shapes, refinement subtypes (<code>in lo..=hi</code>),
+              <code>@shard(tp, dp)</code> meshes, and bit-exact <code>@layout(bits: 32)</code> registers.
             </p>
-            <ul class="card-tags" role="list">
-              <li>SI <code>unit</code> Algebra</li>
-              <li><code>Pose[A&nbsp;&rarr;&nbsp;B]</code></li>
-              <li><code>@layout</code> &amp; <code>@shard</code></li>
-            </ul>
           </article>
 
-          <article class="glass-card accent-violet reveal">
-            <div class="card-num">03</div>
-            <h3>Epistemic Provenance &amp; Effects</h3>
+          <article class="design-item card-emerald">
+            <div class="card-head">
+              <span class="card-chip chip-emerald">Capabilities &amp; Effects</span>
+            </div>
+            <h3>Epistemic Gates, AURA &amp; Austral Firewalls</h3>
             <p>
-              External inputs enter as <code>Untrusted[T]</code>; probabilistic AI/sensor/QPU outputs enter as
-              <code>Claim[T]</code>. Unverified claims are statically blocked from reaching <code>!Actuator</code>,
-              <code>!DB</code>, or <code>!Net</code> without a deterministic <code>.verify(...)</code> gate.
+              Probabilistic outputs arrive as <code>Claim[T]</code> and external inputs as <code>Untrusted[T]</code>; neither can reach
+              <code>!Actuator</code>, <code>!DB</code>, or <code>!Net</code> without a <code>.verify(...)</code> check.
+              Supports Koka-style effect polymorphism (<code>with !E</code>), AURA <code>@authorize(Role)</code> gates (<code>E0425</code>),
+              and Austral <code>import ... allow !Pure</code> capability firewalls (<code>E0426</code>).
             </p>
-            <ul class="card-tags" role="list">
-              <li><code>Claim[T]</code> Gates</li>
-              <li><code>Secret[T]</code> Const-Time</li>
-              <li><code>handle ... with</code></li>
-            </ul>
           </article>
 
-          <article class="glass-card accent-emerald reveal">
-            <div class="card-num">04</div>
-            <h3>Linear Conservation &amp; Envelopes</h3>
+          <article class="design-item card-violet">
+            <div class="card-head">
+              <span class="card-chip chip-violet">SPARK Proofs</span>
+            </div>
+            <h3>Static Contracts, AoRTE &amp; Physical Envelopes</h3>
             <p>
-              Substructural linear types (<code>~Budget</code>, <code>~Qubit</code>, <code>~Arena</code>) enforce
-              exact-once consumption and quantum No-Cloning, while <code>@envelope(wcet, max_heap, watts)</code> and
-              certification profiles (DO-178C, ISO 26262, ECSS) bound physical execution statically.
+              An in-tree difference-logic and interval prover checks <code>requires</code>/<code>ensures</code> with pre-state <code>old(x)</code>,
+              loop <code>invariant</code>s and <code>decreases</code> termination (<code>E0512</code>), divide-by-zero (<code>E0509</code>),
+              integer overflow (<code>E0511</code>), <code>@depends</code> information flow (<code>E0510</code>),
+              and physical <code>@envelope(wcet, max_heap, watts)</code> bounds.
             </p>
-            <ul class="card-tags" role="list">
-              <li><code>~Qubit</code> No-Cloning</li>
-              <li><code>@envelope(wcet)</code></li>
-              <li><code>ghost { ... }</code> Proofs</li>
-            </ul>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- MISSION-CRITICAL INDUSTRIES & DOMAINS -->
-    <section id="industries" class="section">
+    <!-- NATIVE BENCHMARKS -->
+    <section id="benchmarks" class="section section-alt">
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-kicker">BUILT FOR HARD PHYSICS &amp; HIGH STAKES</p>
-          <h2>One language across every frontier industry.</h2>
-          <p class="section-sub">
-            From radiation-hardened flight computers and humanoid actuators to GPU training clusters and neural implants—every domain below is backed by runnable golden examples in the compiler repo.
+        <header class="section-head">
+          <h2>Zero-LLVM Native Performance</h2>
+          <p>
+            Measured on Apple Silicon (M-series ARM64) via <code>benches/run_bench.sh</code> — pure-Rust Apsis ARM64 codegen against Apple <code>clang++ -O3</code> and <code>rustc -C opt-level=3</code> (bit-exact outputs, lower is faster).
           </p>
-        </div>
+        </header>
 
-        <div class="industries-grid">
-          <article class="industry-card reveal">
-            <span class="pill pill-amber">Aerospace &amp; Spaceflight</span>
-            <h3>Orbital Flight Software &amp; Avionics</h3>
-            <p>
-              Zero-heap <code>@profile(nasa_class_a)</code>, <code>ecss_cat_b</code>, and <code>do178c_a</code> profiles with
-              <code>std.orbit</code> (vis-viva, Hohmann transfers, B-dot detumbling, CCSDS 133.0-B-2 packets, CRC-16) and radiation-hardened TMR voting.
-            </p>
-            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/33_satellite_orbit_ccsds.apsis" target="_blank" rel="noopener noreferrer">
-              Inspect <code>33_satellite_orbit_ccsds.apsis</code> &rarr;
-            </a>
-          </article>
+        <div class="bench-shell">
+          <div class="bench-tabs" role="tablist" aria-label="Apple Silicon benchmarks">
+            <button type="button" role="tab" id="btab-arena32" aria-selected="true" aria-controls="bench-panel" class="bench-tab is-active" data-bench="arena32">bench_arena_32</button>
+            <button type="button" role="tab" id="btab-verified" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="verified">bench_verified_index</button>
+            <button type="button" role="tab" id="btab-arena" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena">bench_arena</button>
+            <button type="button" role="tab" id="btab-hash" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="hash">bench_hash_mix</button>
+          </div>
 
-          <article class="industry-card reveal">
-            <span class="pill pill-cyan">Robotics &amp; Autonomy</span>
-            <h3>Autonomous Vehicles &amp; Humanoids</h3>
-            <p>
-              Chain-canceling 3D <code>Pose[Camera&nbsp;&rarr;&nbsp;Body&nbsp;&rarr;&nbsp;World]</code> frames eliminate inverted-transform crashes;
-              counterfactual MPC rollouts, <code>std.world</code> contact physics, and <code>@profile(iso26262_d)</code> automotive safety.
-            </p>
-            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/04_drone_mpc.apsis" target="_blank" rel="noopener noreferrer">
-              Inspect <code>04_drone_mpc.apsis</code> &rarr;
-            </a>
-          </article>
+          <div id="bench-panel" role="tabpanel" aria-labelledby="btab-arena32" class="bench-body">
+            <div class="bench-bars">
+              <div class="bench-row">
+                <div class="bench-meta">
+                  <span class="bench-name bench-name-apsis">Apsis (zero-LLVM ARM64)</span>
+                  <span id="bench-val-apsis" class="bench-val">42.3 ms</span>
+                </div>
+                <div class="bench-track">
+                  <div id="bench-bar-apsis" class="bench-fill bench-fill-apsis" style="--scale: 0.856"></div>
+                </div>
+              </div>
 
-          <article class="industry-card reveal">
-            <span class="pill pill-violet">Frontier AI &amp; GPUs</span>
-            <h3>Tensor Training &amp; Epistemic Inference</h3>
-            <p>
-              Compile-time shape-checked <code>Tensor</code>s, stateless 1st/2nd-order <code>grad</code>, <code>@shard(tp, dp)</code>,
-              sub-byte <code>i4</code>/<code>i2</code> quantization, direct NVIDIA PTX 8.0 / Metal / SPIR-V kernels, and <code>Claim[T]</code> safety gates.
-            </p>
-            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/08_gpu_shader_kernel.apsis" target="_blank" rel="noopener noreferrer">
-              Inspect <code>08_gpu_shader_kernel.apsis</code> &rarr;
-            </a>
-          </article>
+              <div class="bench-row">
+                <div class="bench-meta">
+                  <span class="bench-name">rustc -C opt-level=3</span>
+                  <span id="bench-val-rust" class="bench-val">43.4 ms</span>
+                </div>
+                <div class="bench-track">
+                  <div id="bench-bar-rust" class="bench-fill bench-fill-rust" style="--scale: 0.879"></div>
+                </div>
+              </div>
 
-          <article class="industry-card reveal">
-            <span class="pill pill-emerald">Medical, BCI &amp; Energy</span>
-            <h3>Implants, Rail &amp; Industrial Control</h3>
-            <p>
-              <code>@profile(iec62304_c)</code> medical, <code>en50128_sil4</code> rail, and <code>iec61508_sil4</code> factory profiles with
-              thermal <code>@envelope(watts, max_temp)</code> bounds, Hamming(7,4) ECC, PID loops, and real-time <code>std.dsp</code> filtering.
-            </p>
-            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/31_safety_medical_rail_space.apsis" target="_blank" rel="noopener noreferrer">
-              Inspect <code>31_safety_medical_rail_space.apsis</code> &rarr;
-            </a>
-          </article>
+              <div class="bench-row">
+                <div class="bench-meta">
+                  <span class="bench-name">clang++ -O3 (Apple Clang 21)</span>
+                  <span id="bench-val-clang" class="bench-val">49.4 ms</span>
+                </div>
+                <div class="bench-track">
+                  <div id="bench-bar-clang" class="bench-fill bench-fill-clang" style="--scale: 1"></div>
+                </div>
+              </div>
+            </div>
 
-          <article class="industry-card reveal">
-            <span class="pill pill-amber">Silicon &amp; Kernels</span>
-            <h3>Bare-Metal Firmware, OS &amp; Wire Codecs</h3>
-            <p>
-              <code>@profile(freestanding)</code> with 0&nbsp;KB OS runtime, bit-exact <code>@layout</code> MMIO registers,
-              lock-free SPSC rings, EDF RTOS scheduling, zero-heap <code>~Arena</code>s, and <code>std.net</code> packet framing.
-            </p>
-            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/38_baremetal_arm64_sync_arena_io.apsis" target="_blank" rel="noopener noreferrer">
-              Inspect <code>38_baremetal_arm64_sync_arena_io.apsis</code> &rarr;
-            </a>
-          </article>
-
-          <article class="industry-card reveal">
-            <span class="pill pill-violet">Security, ZK &amp; Quantum</span>
-            <h3>Post-Quantum Crypto, TEEs &amp; QPUs</h3>
-            <p>
-              Constant-time <code>Secret[T]</code> isolation, NIST FIPS 203 ML-KEM NTT, <code>@enclave</code> TEEs,
-              BN254 R1CS zero-knowledge circuits, and linear <code>~Qubit</code> OpenQASM 3.0 hardware emission.
-            </p>
-            <a class="card-link" href="https://github.com/apsislang/apsis/blob/main/examples/14_pqc_and_envelopes.apsis" target="_blank" rel="noopener noreferrer">
-              Inspect <code>14_pqc_and_envelopes.apsis</code> &rarr;
-            </a>
-          </article>
+            <aside class="bench-summary">
+              <span id="bench-delta" class="bench-delta">Faster than both rustc -O &amp; clang++ -O3</span>
+              <p id="bench-note" class="bench-note">
+                1-instruction <code>LDUR</code>/<code>STUR</code> scoped <code>~Arena</code> access + Poletto&ndash;Sarkar linear-scan register allocation + 4&times; dynamic loop unrolling.
+              </p>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE CODE & COMPILER EXPLORER -->
-    <section id="explorer" class="section section-tinted">
+    <!-- INTERACTIVE CODE EXPLORER -->
+    <section id="explorer" class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-kicker">INTERACTIVE CODE EXPLORER</p>
-          <h2>See the type system across five domains.</h2>
-          <p class="section-sub">
-            Switch between real Apsis programs from bare-metal hardware registers to epistemic AI gates, 3D robotics, GPU autodiff, and quantum circuits.
+        <header class="section-head">
+          <h2>Code Examples</h2>
+          <p>
+            Excerpts from the verified golden examples in <code>apsis/examples/</code> alongside actual compiler output.
           </p>
-        </div>
+        </header>
 
-        <div class="explorer-shell reveal">
+        <div class="explorer-shell">
           <div class="explorer-tabs" role="tablist" aria-label="Apsis code examples">
             <button type="button" role="tab" id="tab-mmio" aria-selected="true" aria-controls="panel-code" class="tab-btn is-active" data-example="mmio">01 &middot; Bare-Metal MMIO</button>
             <button type="button" role="tab" id="tab-epistemic" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="epistemic">02 &middot; Epistemic AI Gate</button>
             <button type="button" role="tab" id="tab-pose" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="pose">03 &middot; 3D Pose &amp; Units</button>
             <button type="button" role="tab" id="tab-gpu" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="gpu">04 &middot; Autodiff &amp; GPU</button>
             <button type="button" role="tab" id="tab-quantum" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="quantum">05 &middot; Quantum &amp; Proofs</button>
-            <button type="button" role="tab" id="tab-orbit" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="orbit">06 &middot; Orbital Flight &amp; CCSDS</button>
-            <button type="button" role="tab" id="tab-comptime" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="comptime">07 &middot; Comptime &amp; Self-Host</button>
+            <button type="button" role="tab" id="tab-orbit" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="orbit">06 &middot; Orbital &amp; CCSDS</button>
+            <button type="button" role="tab" id="tab-comptime" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="comptime">07 &middot; Comptime &amp; SIMD</button>
           </div>
 
           <div id="panel-code" role="tabpanel" aria-labelledby="tab-mmio" class="explorer-grid">
             <figure class="code-pane">
               <figcaption class="pane-bar">
-                <span id="code-filename" class="mono-tag">examples/01_uart_mmio.apsis</span>
+                <span id="code-filename" class="mono-label">examples/01_uart_mmio.apsis</span>
                 <button type="button" id="copy-code-btn" class="copy-btn" aria-label="Copy active Apsis example">Copy</button>
               </figcaption>
               <pre role="region" aria-label="Apsis source code" tabindex="0"><code id="code-display" class="language-apsis"></code></pre>
             </figure>
 
-            <div class="telemetry-pane">
+            <div class="output-pane">
               <div class="pane-bar">
-                <span class="mono-tag text-emerald">APSIS VERIFIER &amp; CODEGEN OUTPUT</span>
-                <span id="code-badge" class="mono-tag">0.4 ms</span>
+                <span class="mono-label">Compiler &amp; verifier output</span>
+                <span id="code-badge" class="mono-label mono-badge">0.4 ms</span>
               </div>
               <pre role="region" aria-label="Compiler verification output" tabindex="0" class="terminal-out"><code id="output-display"></code></pre>
-              <div class="telemetry-footer">
+              <div class="output-footer">
                 <p id="example-note" class="example-note"></p>
               </div>
             </div>
@@ -500,63 +375,62 @@
       </div>
     </section>
 
-    <!-- ZERO-LLVM MULTI-TARGET MATRIX -->
-    <section id="targets" class="section">
+    <!-- TARGETS -->
+    <section id="targets" class="section section-alt">
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-kicker">ZERO-LLVM SOVEREIGN CODEGEN</p>
-          <h2>16 targets. Zero LLVM, Clang, NVCC, or system linker.</h2>
-          <p class="section-sub">
-            Apsis emits executable Mach-O, ELF64, PE32+, Wasm32, GPU shaders, OpenQASM 3, and ZK R1CS circuits directly from pure Rust—verified honestly per target.
+        <header class="section-head">
+          <h2>Targets &amp; Verification</h2>
+          <p>
+            All object formats, machine-code encoders, and shader/circuit emitters are implemented directly in <code>apsis-codegen</code> with no external assembler, linker, or LLVM dependency.
           </p>
-        </div>
+        </header>
 
-        <div class="table-wrap reveal">
+        <div class="table-wrap">
           <table class="target-table">
-            <caption>Apsis Stage-0 code generation targets and verification status</caption>
+            <caption>Apsis Stage-0 code generation targets and how each is tested</caption>
             <thead>
               <tr>
-                <th scope="col">Domain</th>
-                <th scope="col">Target</th>
-                <th scope="col">Verification Level</th>
-                <th scope="col">Highlights</th>
+                <th scope="col">Category</th>
+                <th scope="col">Targets</th>
+                <th scope="col">Verification</th>
+                <th scope="col">Notes</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><span class="pill pill-amber">CPU Native</span></td>
+                <td><span class="cat-tag cat-amber">Native CPU</span></td>
                 <td><code>macos-arm64</code></td>
-                <td><span class="badge-ok">Native Silicon Execution</span></td>
-                <td>Self-signed Mach-O, int + IEEE-754 f64, autodiff, <code>~Arena</code>, <code>stdout</code></td>
+                <td><span class="verify-ok">&#x2713; Native Apple Silicon execution</span></td>
+                <td>Ad-hoc signed Mach-O, regalloc, MADD/UBFX/CSEL, 128-bit LDP/STP, IEEE-754 f64, <code>~Arena</code></td>
               </tr>
               <tr>
-                <td><span class="pill pill-amber">CPU Native</span></td>
-                <td><code>linux-x86_64</code> &amp; <code>windows-x86_64</code></td>
-                <td><span class="badge-ok">In-Repo x86_64 + SSE2 Emulator</span></td>
-                <td>Zero-linker ELF64 &amp; PE32+ (<code>.exe</code>), NaN-safe <code>ucomisd</code>, <code>SYS_write</code></td>
+                <td><span class="cat-tag cat-amber">Native CPU</span></td>
+                <td><code>linux-x86_64</code>, <code>windows-x86_64</code></td>
+                <td><span class="verify-ok">&#x2713; In-repo x86_64 + SSE2 emulator</span></td>
+                <td>Zero-linker ELF64 and PE32+ (<code>.exe</code>), NaN-safe <code>ucomisd</code>, <code>SYS_write</code></td>
               </tr>
               <tr>
-                <td><span class="pill pill-amber">Bare-Metal</span></td>
-                <td><code>freestanding-arm64</code> &amp; <code>freestanding-riscv64</code></td>
-                <td><span class="badge-ok">In-Repo ARM64 &amp; RV64IMFD Emulators</span></td>
-                <td>Bare-metal reset images, 0 KB OS runtime, erased <code>ghost</code> proofs</td>
+                <td><span class="cat-tag cat-amber">Bare-Metal</span></td>
+                <td><code>freestanding-arm64</code>, <code>freestanding-riscv64</code></td>
+                <td><span class="verify-ok">&#x2713; In-repo ARM64 &amp; RV64IMFD emulators</span></td>
+                <td>Zero-OS freestanding images, <code>ghost</code>/<code>assert</code> erased to 0 instructions</td>
               </tr>
               <tr>
-                <td><span class="pill pill-cyan">Mobile / Web</span></td>
+                <td><span class="cat-tag cat-cobalt">Web &amp; Mobile</span></td>
                 <td><code>wasm32</code>, <code>ios-arm64</code>, <code>android-arm64</code></td>
-                <td><span class="badge-ok">V8 Execution (Wasm32) + Headers</span></td>
+                <td><span class="verify-ok">&#x2713; V8 execution (Wasm32) + FFI headers</span></td>
                 <td>Linear-memory <code>~Arena</code>, <code>--emit-header</code> C11/Swift/JNI bridges</td>
               </tr>
               <tr>
-                <td><span class="pill pill-violet">GPU Compute</span></td>
+                <td><span class="cat-tag cat-violet">GPU Compute</span></td>
                 <td><code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code></td>
-                <td><span class="badge-ok">Apple Metal / ptxas / spirv-val</span></td>
-                <td><code>@shader</code> kernels, structured CFG loops, bitwise <code>@layout</code>, autodiff</td>
+                <td><span class="verify-ok">&#x2713; Vendor validators (metal/ptxas/spirv-val)</span></td>
+                <td><code>@shader</code> kernels, structured loops, bitwise <code>@layout</code>, autodiff</td>
               </tr>
               <tr>
-                <td><span class="pill pill-emerald">Quantum &amp; ZK</span></td>
-                <td><code>qasm3</code> &amp; <code>r1cs</code></td>
-                <td><span class="badge-ok">2&#x207F; Sim + Witness Verifier</span></td>
+                <td><span class="cat-tag cat-emerald">Quantum &amp; ZK</span></td>
+                <td><code>qasm3</code>, <code>r1cs</code></td>
+                <td><span class="verify-ok">&#x2713; 2&#x207F; state-vector sim + witness checker</span></td>
                 <td>OpenQASM 3.0 recursive subcircuits + <code>adjoint_*</code>; BN254 Groth16/Plonk R1CS</td>
               </tr>
             </tbody>
@@ -565,101 +439,84 @@
       </div>
     </section>
 
-    <!-- ARCHITECTURE PIPELINE -->
-    <section id="architecture" class="section section-tinted">
+    <!-- COMPILER PIPELINE -->
+    <section id="architecture" class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-kicker">COMPILER ARCHITECTURE</p>
-          <h2>Built for sub-second verification and Stage-2 self-hosting.</h2>
-          <p class="section-sub">
-            Instead of 5 million lines of pointer-chasing C++ in LLVM/MLIR, Apsis packs every IR instruction into a cache-resident 16-byte flat Struct-of-Arrays record.
+        <header class="section-head">
+          <h2>Compiler Pipeline</h2>
+          <p>
+            Every IR instruction is packed into a 16-byte flat Struct-of-Arrays record so optimization passes and codegen stay small and cache-local.
           </p>
-        </div>
+        </header>
 
         <ol class="pipeline-grid" role="list">
-          <li class="pipe-step reveal">
-            <span class="pipe-index">STAGE 01</span>
-            <h3>Frontend &amp; Tier-1 Solver</h3>
-            <p>LL(k) parser, sandboxed <code>@literal</code> validators (DNA, SQL, JSON, Regex, SMILES, UUID), zero-Clang C11 <code>@import_c</code>, and &lt;1&nbsp;ms Abelian unit/frame/shape solver.</p>
+          <li class="pipe-step">
+            <span class="pipe-num pipe-cobalt">01 &middot; Frontend</span>
+            <p>Recursive-descent parser, monomorphization, compile-time <code>@literal</code> validators, zero-Clang C11 <code>@import_c</code>, and unit/frame/shape checking.</p>
           </li>
-          <li class="pipe-step reveal">
-            <span class="pipe-index">STAGE 02</span>
-            <h3>Two-Tier SMT &amp; Linearity</h3>
-            <p>MVS exclusivity, <code>~T</code> linearity, <code>Claim[T]</code> / <code>Secret[T]</code> isolation, symbolic difference-logic + interval abstract interpretation, loop <code>invariant</code>s, and <code>apsis repair</code>.</p>
+          <li class="pipe-step">
+            <span class="pipe-num pipe-amber">02 &middot; Verification</span>
+            <p>MVS exclusivity, <code>~T</code> linearity, <code>Claim[T]</code>/<code>Secret[T]</code> isolation, AURA/Austral checks, interval + difference-logic SMT, and <code>apsis repair</code>.</p>
           </li>
-          <li class="pipe-step reveal">
-            <span class="pipe-index">STAGE 03</span>
-            <h3>16-Byte <code>ApsisIR</code> Optimizer</h3>
-            <p>Reverse-mode 1st/2nd-order autodiff (<code>grad_*</code>, <code>grad2_*</code>), <code>adjoint_*</code> synthesis, pure leaf inlining, store-to-load forwarding, DSE, CSE, and CFG constant-branch folding.</p>
+          <li class="pipe-step">
+            <span class="pipe-num pipe-emerald">03 &middot; ApsisIR</span>
+            <p>1st/2nd-order autodiff (<code>grad_*</code>, <code>grad2_*</code>), <code>adjoint_*</code> synthesis, CTFE, LICM, CSE, DSE, multi-block inlining, 4&times; loop unrolling, and dead-function elimination.</p>
           </li>
-          <li class="pipe-step reveal">
-            <span class="pipe-index">STAGE 04</span>
-            <h3>Direct Sovereign Linker</h3>
-            <p>Emits signed Mach-O, ELF64, PE32+, Wasm32, PTX/Metal/SPIR-V/WGSL, OpenQASM 3, and proof-carrying binary certificates (<code>--cert</code>) with SHA-256/SHA3-256 attestation.</p>
+          <li class="pipe-step">
+            <span class="pipe-num pipe-violet">04 &middot; Codegen</span>
+            <p>Poletto&ndash;Sarkar linear-scan regalloc (ARM64/x86_64/RV64), direct Mach-O/ELF64/PE32+/Wasm32/GPU/QASM3/R1CS emission, and SHA-256/SHA3-256 <code>--cert</code> attestation.</p>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="section">
+    <section id="faq" class="section section-alt">
       <div class="container faq-wrap">
-        <div class="section-head reveal">
-          <p class="section-kicker">FREQUENTLY ASKED QUESTIONS</p>
-          <h2>Straight answers on design and status.</h2>
-        </div>
+        <header class="section-head">
+          <h2>FAQ &amp; Current Status</h2>
+        </header>
 
-        <div class="faq-list reveal">
+        <div class="faq-list">
           <details name="apsis-faq" open>
-            <summary>What is actually implemented today vs. planned?</summary>
+            <summary>What is implemented today vs. still on the roadmap?</summary>
             <p>
-              Apsis is an active <strong>Stage-0 prototype</strong> in 100% pure Rust (zero external crates).
-              The frontend, MVS/linearity/epistemic/unit/frame checkers, <code>apsis-smt</code> interval prover,
-              16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms, VM + <code>.apsislog</code> flight replay,
-              and 16 native/GPU/QPU/ZK backends are implemented and tested across 51 golden examples and 120 unit/codegen/WASM tests — including native host execution (<code>apsis run --native</code>), SPARK AoRTE divide-by-zero, overflow, termination, static <code>assert</code>, vacuous/dead-branch &amp; <code>@depends</code> proofs (<code>E0509</code>–<code>E0514</code>), JADE-inspired linear <code>~Tx</code> transactions, multi-ISA linear-scan register allocation (ARM64/x86_64/RV64) with ARM64 <code>MADD</code>/<code>UBFX</code>/<code>CSEL</code> &amp; 4× loop unrolling (beating <code>rustc -O</code> and <code>clang++ -O3</code> on scoped <code>~Arena</code> benchmarks), CTFE (<code>const fn</code>/<code>comptime</code>), LICM, and a VS Code extension.
-              Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and multi-threaded OS-thread spawning in standalone zero-libc binaries remain on the roadmap.
+              Apsis is an active <strong>Stage-0 prototype</strong> written in pure Rust with zero external crates.
+              The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>apsis-smt</code> interval prover
+              (SPARK AoRTE <code>E0509</code>&ndash;<code>E0514</code>), 16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms,
+              VM + <code>.apsislog</code> deterministic replay, and 16 backends are implemented and tested across 52 golden examples and 123 unit/codegen/WASM tests.
+              Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and standalone zero-libc OS-thread spawning remain on the roadmap.
             </p>
           </details>
 
           <details name="apsis-faq">
-            <summary>Why build a zero-LLVM toolchain from scratch?</summary>
+            <summary>Why compile without LLVM or C++?</summary>
             <p>
-              LLVM + MLIR + Clang + Z3 represent millions of lines of external C++ built around C's pointer-aliasing model.
-              Because Apsis enforces Mutable Value Semantics (provably non-aliasing by construction), the compiler stays small,
-              fast (~33&nbsp;ms to check all 51 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
+              LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
+              Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 52 examples in ~33&nbsp;ms.
             </p>
           </details>
 
           <details name="apsis-faq">
-            <summary>How does Apsis compare to Rust, Zig, Mojo, and Lean?</summary>
+            <summary>How does Apsis relate to Rust, Zig, Hylo, Koka, and SPARK?</summary>
             <p>
-              Apsis borrows Rust's zero-GC safety philosophy (replacing <code>'a</code> lifetimes with Swift/Hylo-style MVS),
-              Zig's freestanding clarity and <code>defer</code> ergonomics, Mojo/JAX's functional tensor autodiff, and Lean/Dafny's
-              erased <code>ghost</code> proofs and contracts—plus first-class epistemic <code>Claim[T]</code> safety for AI systems.
+              Apsis combines Hylo/Swift-style Mutable Value Semantics (no <code>'a</code> lifetimes),
+              Austral-style linear types and import capability firewalls, Koka-style algebraic effects and effect polymorphism,
+              Zig-style freestanding clarity and <code>defer</code>, and AdaCore SPARK-style static AoRTE/contract proofs—alongside
+              compile-time SI units, 3D frames, tensor shapes, and epistemic <code>Claim[T]</code> gates.
             </p>
           </details>
 
           <details name="apsis-faq">
-            <summary>How can I try Apsis or contribute?</summary>
+            <summary>How do I build and run it locally?</summary>
             <p>
               Clone <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">github.com/apsislang/apsis</a>
-              and run <code>cargo test</code>, <code>apsis run examples/45_native_println_strings.apsis --native</code>, or <code>apsis run examples/47_selfhost_stage2_and_simd.apsis --target all</code>. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md" target="_blank" rel="noopener noreferrer">Tour of Apsis</a>.
-              Apsis is licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
+              and run <code>cargo test</code>, <code>cargo run -p apsis-cli -- test examples</code>,
+              or <code>cargo run -p apsis-cli -- run examples/52_aura_austral_koka_hylo.apsis --target all</code>.
+              Licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
             </p>
           </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- FINAL CTA -->
-    <section class="cta-banner">
-      <div class="container cta-inner reveal">
-        <img src="/assets/apsis-logo.svg" alt="" width="56" height="56" loading="lazy">
-        <h2>Ready to leave the Eight-Language Tax behind?</h2>
-        <p>Clone the zero-dependency Rust seed compiler and verify all 51 golden examples in under 35 milliseconds.</p>
-        <div class="hero-cta">
-          <a href="https://github.com/apsislang/apsis" class="btn-primary btn-lg" target="_blank" rel="noopener noreferrer">Star &amp; Fork on GitHub</a>
-          <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" class="btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">Compiler Architecture</a>
         </div>
       </div>
     </section>
@@ -667,24 +524,19 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="/assets/apsis-wordmark.svg" alt="Apsis — Periapsis to Apoapsis" width="180" height="44" loading="lazy">
-        <p>Statically typed, zero-GC, zero-LLVM systems &amp; intelligence programming language.</p>
-      </div>
+      <p class="footer-copy">
+        <strong>Apsis</strong> &middot; Apache-2.0 WITH LLVM-exception
+      </p>
 
       <nav aria-label="Footer" class="footer-links">
         <ul role="list">
           <li><a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub</a></li>
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">Specification</a></li>
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
-          <li><a href="https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf" target="_blank" rel="noopener noreferrer">Grammar (EBNF)</a></li>
+          <li><a href="https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf" target="_blank" rel="noopener noreferrer">Grammar</a></li>
           <li><a href="/llms.txt">llms.txt</a></li>
         </ul>
       </nav>
-
-      <p class="footer-legal">
-        Apache-2.0 WITH LLVM-exception &middot; <a href="https://apsislang.org">apsislang.org</a>
-      </p>
     </div>
   </footer>
 
