@@ -106,7 +106,7 @@
               "name": "What is the current implementation status of Apsis?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Apsis is an active Stage-0 prototype written in 100% pure Rust (std-only) with 47 verified golden examples, 112 compiler/codegen/WASM tests, native host execution (`apsis run --native`), ARM64 linear-scan register allocation, CTFE (`const fn`/`comptime`), LICM, inter-procedural SMT & array bounds proofs, built-in ARM64/x86_64/RISC-V emulators, Wasm32 execution, GPU kernel validation, and OpenQASM 3 / R1CS emission."
+                "text": "Apsis is an active Stage-0 prototype written in 100% pure Rust (std-only) with 51 verified golden examples, 120 compiler/codegen/WASM tests, native host execution (`apsis run --native`), multi-ISA linear-scan register allocation (ARM64/x86_64/RV64), ARM64 MADD/UBFX/CSEL if-conversion & 128-bit LDP/STP pairing, multi-block inlining, 4x loop unrolling, CTFE (`const fn`/`comptime`), LICM, SPARK AoRTE (E0509-E0514), built-in ARM64/x86_64/RISC-V emulators, Wasm32 execution, GPU kernel validation, and OpenQASM 3 / R1CS emission."
               }
             }
           ]
@@ -281,7 +281,7 @@
           </div>
           <div class="stat-item reveal">
             <dt>Verified Golden Examples</dt>
-            <dd class="stat-val text-amber">48</dd>
+            <dd class="stat-val text-amber">51</dd>
           </div>
           <div class="stat-item reveal">
             <dt>5-ISA Differential Verify</dt>
@@ -616,7 +616,7 @@
               Apsis is an active <strong>Stage-0 prototype</strong> in 100% pure Rust (zero external crates).
               The frontend, MVS/linearity/epistemic/unit/frame checkers, <code>apsis-smt</code> interval prover,
               16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms, VM + <code>.apsislog</code> flight replay,
-              and 16 native/GPU/QPU/ZK backends are implemented and tested across 48 golden examples and 113 unit/codegen/WASM tests — including native host execution (<code>apsis run --native</code>), SPARK AoRTE divide-by-zero &amp; <code>@depends</code> proofs, JADE-inspired linear <code>~Tx</code> transactions, ARM64 linear-scan register allocation, CTFE (<code>const fn</code>/<code>comptime</code>), LICM, and a VS Code extension.
+              and 16 native/GPU/QPU/ZK backends are implemented and tested across 51 golden examples and 120 unit/codegen/WASM tests — including native host execution (<code>apsis run --native</code>), SPARK AoRTE divide-by-zero, overflow, termination, static <code>assert</code>, vacuous/dead-branch &amp; <code>@depends</code> proofs (<code>E0509</code>–<code>E0514</code>), JADE-inspired linear <code>~Tx</code> transactions, multi-ISA linear-scan register allocation (ARM64/x86_64/RV64) with ARM64 <code>MADD</code>/<code>UBFX</code>/<code>CSEL</code> &amp; 4× loop unrolling (beating <code>rustc -O</code> and <code>clang++ -O3</code> on scoped <code>~Arena</code> benchmarks), CTFE (<code>const fn</code>/<code>comptime</code>), LICM, and a VS Code extension.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and multi-threaded OS-thread spawning in standalone zero-libc binaries remain on the roadmap.
             </p>
           </details>
@@ -626,7 +626,7 @@
             <p>
               LLVM + MLIR + Clang + Z3 represent millions of lines of external C++ built around C's pointer-aliasing model.
               Because Apsis enforces Mutable Value Semantics (provably non-aliasing by construction), the compiler stays small,
-              fast (~29&nbsp;ms to check all 48 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
+              fast (~33&nbsp;ms to check all 51 examples), and cross-compiles to CPU, GPU, Wasm, and QPU from a single dependency-free binary.
             </p>
           </details>
 
@@ -656,7 +656,7 @@
       <div class="container cta-inner reveal">
         <img src="/assets/apsis-logo.svg" alt="" width="56" height="56" loading="lazy">
         <h2>Ready to leave the Eight-Language Tax behind?</h2>
-        <p>Clone the zero-dependency Rust seed compiler and verify all 48 golden examples in under 30 milliseconds.</p>
+        <p>Clone the zero-dependency Rust seed compiler and verify all 51 golden examples in under 35 milliseconds.</p>
         <div class="hero-cta">
           <a href="https://github.com/apsislang/apsis" class="btn-primary btn-lg" target="_blank" rel="noopener noreferrer">Star &amp; Fork on GitHub</a>
           <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" class="btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">Compiler Architecture</a>
