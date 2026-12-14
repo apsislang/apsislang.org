@@ -193,11 +193,11 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">52 verified (~33 ms)</dd>
+            <dd class="fact-accent-emerald">55 verified (~38 ms)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">123 unit + 48 @test fns</dd>
+            <dd class="fact-accent-violet">127 unit + 51 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -401,19 +401,19 @@
                 <td><span class="cat-tag cat-amber">Native CPU</span></td>
                 <td><code>macos-arm64</code></td>
                 <td><span class="verify-ok">&#x2713; Native Apple Silicon execution</span></td>
-                <td>Ad-hoc signed Mach-O, regalloc, MADD/UBFX/CSEL, 128-bit LDP/STP, IEEE-754 f64, <code>~Arena</code></td>
+                <td>Ad-hoc signed Mach-O, regalloc, MADD/FMADD/UBFX/CSEL, 128-bit NEON 2D &amp; LDP/STP, native <code>!FS</code> syscalls, <code>~Arena</code></td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-amber">Native CPU</span></td>
                 <td><code>linux-x86_64</code>, <code>windows-x86_64</code></td>
                 <td><span class="verify-ok">&#x2713; In-repo x86_64 + SSE2 emulator</span></td>
-                <td>Zero-linker ELF64 and PE32+ (<code>.exe</code>), NaN-safe <code>ucomisd</code>, <code>SYS_write</code></td>
+                <td>Zero-linker ELF64 &amp; PE32+ (<code>.exe</code>), branchless <code>CMOVcc</code>, native Linux <code>!FS</code> syscalls, NaN-safe <code>ucomisd</code></td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-amber">Bare-Metal</span></td>
                 <td><code>freestanding-arm64</code>, <code>freestanding-riscv64</code></td>
                 <td><span class="verify-ok">&#x2713; In-repo ARM64 &amp; RV64IMFD emulators</span></td>
-                <td>Zero-OS freestanding images, <code>ghost</code>/<code>assert</code> erased to 0 instructions</td>
+                <td>Zero-OS freestanding images, RV64D hardware <code>FMADD.D</code>, <code>ghost</code>/<code>assert</code> erased to 0 instructions</td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-cobalt">Web &amp; Mobile</span></td>
@@ -484,7 +484,7 @@
               Apsis is an active <strong>Stage-0 prototype</strong> written in pure Rust with zero external crates.
               The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>apsis-smt</code> interval prover
               (SPARK AoRTE <code>E0509</code>&ndash;<code>E0514</code>), 16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms,
-              VM + <code>.apsislog</code> deterministic replay, and 16 backends are implemented and tested across 52 golden examples and 123 unit/codegen/WASM tests.
+              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, and 16 backends are implemented and tested across 55 golden examples and 127 unit/codegen/WASM tests.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and standalone zero-libc OS-thread spawning remain on the roadmap.
             </p>
           </details>
@@ -494,7 +494,7 @@
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 52 examples in ~33&nbsp;ms.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 55 examples in ~38&nbsp;ms.
             </p>
           </details>
 
