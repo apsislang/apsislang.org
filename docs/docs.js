@@ -80,7 +80,8 @@ const TARGETS = [
   { name: 'metal', kind: 'GPU Compute', container: 'Apple Metal MSL', notes: 'Structured compute shaders, validated with `xcrun metal`.' },
   { name: 'spirv', kind: 'GPU Compute', container: 'Vulkan 1.3 SPIR-V', notes: 'Binary `GLCompute` shaders, validated with `spirv-val`.' },
   { name: 'wgsl', kind: 'GPU Compute', container: 'WebGPU WGSL 1.0', notes: '`@compute @workgroup_size(64)` shaders for browsers & wgpu.' },
-  { name: 'qasm3', kind: 'Quantum QPU', container: 'OpenQASM 3.0', notes: 'Linear `~Qubit` circuits, recursive subcircuits, and synthesized `adjoint_*`.' },
+  { name: 'qasm3', kind: 'Quantum QPU', container: 'OpenQASM 3.0', notes: 'Linear `~Qubit` circuits, `with_ancilla`, recursive subcircuits, and synthesized `adjoint_*`.' },
+  { name: 'qir', kind: 'Quantum QPU', container: 'QIR 1.0 Base Profile (.ll)', notes: 'Direct QIR 1.0 LLVM IR emitter (`__quantum__qis__*`, `entry_point`, zero LLVM dependency).' },
   { name: 'r1cs', kind: 'Zero-Knowledge', container: 'BN254 R1CS', notes: 'Groth16/Plonk-ready arithmetic circuits with built-in witness verifier.' }
 ];
 
@@ -97,6 +98,10 @@ let ACTIVE_VIEW = 'overview';
 
 function esc(s) {
   return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function formatInlineCode(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
 function highlightSig(sig) {
@@ -209,7 +214,8 @@ function renderModule(mod) {
         ...f.requires.map((r) => `<span class="ref-pill ok">requires ${esc(r)}</span>`),
         ...f.ensures.map((e) => `<span class="ref-pill ok">ensures ${esc(e)}</span>`)
       ].join('');
-      body += `<div class="ref-item"><div class="ref-sig">${highlightSig(f.sig)}</div>${badges ? `<div class="ref-meta">${badges}</div>` : ''}</div>`;
+      const docHtml = f.doc ? `<div class="ref-doc">${formatInlineCode(f.doc)}</div>` : '';
+      body += `<div class="ref-item"><div class="ref-sig">${highlightSig(f.sig)}</div>${docHtml}${badges ? `<div class="ref-meta">${badges}</div>` : ''}</div>`;
     }
   }
   body += '</div>';
@@ -245,11 +251,11 @@ function renderErrors() {
 function renderCli() {
   return `
     <div class="ref-card">
-      <h1>CLI Toolchain &amp; 16 Compilation Targets</h1>
+      <h1>CLI Toolchain &amp; 17 Compilation Targets</h1>
       <p class="ref-lead">Single zero-dependency binary: <code>cargo run -p apsis-cli -- &lt;command&gt;</code>.</p>
       <h3>CLI Commands</h3>
       ${CLI_COMMANDS.map((c) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(c.cmd)}</span></div><div class="ref-meta">${esc(c.desc)}</div></div>`).join('')}
-      <h3>16 Compilation Targets (Zero-LLVM)</h3>
+      <h3>17 Compilation Targets (Zero-LLVM)</h3>
       <table class="ref-table">
         <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
         <tbody>
@@ -277,8 +283,9 @@ function renderSearchResults(q) {
       hits.push({ kind: 'module', title: m.name, sig: `import ${m.name}`, meta: m.summary, jump: m.name });
     }
     for (const f of m.functions) {
-      if (f.name.toLowerCase().includes(needle) || f.sig.toLowerCase().includes(needle)) {
-        hits.push({ kind: m.name, title: f.name, sig: f.sig, meta: m.summary, jump: m.name });
+      const fdoc = f.doc || '';
+      if (f.name.toLowerCase().includes(needle) || f.sig.toLowerCase().includes(needle) || fdoc.toLowerCase().includes(needle)) {
+        hits.push({ kind: m.name, title: f.name, sig: f.sig, meta: fdoc || m.summary, jump: m.name });
       }
     }
     for (const c of m.consts) {
