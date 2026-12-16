@@ -129,6 +129,83 @@ fn leak_key(k: Secret[i64]) -> i64 with !IO {
     println(k)
     return 0
 }`
+  },
+  stage0: {
+    file: 'examples/61_stage0_complete_flash_attn_smt_wcet.apsis',
+    code: `// FlashAttention, OCP MXFP4 Quantization, Nonlinear/BV SMT & Cycle-Accurate WCET
+fn square_nonneg(x: i64) -> i64
+    ensures |r| r >= 0
+{
+    return x * x
+}
+
+fn masked_lookup(idx: i64) -> i64 {
+    lut := [10, 20, 30, 40]
+    return lut[idx & 3]
+}
+
+@envelope(wcet: 10_us, max_heap: 0_B)
+fn fast_wcet_sum() -> i64 {
+    mut acc := 0
+    for i in 0..32 {
+        acc += i
+    }
+    return acc
+}
+
+fn main() -> i64 {
+    q := tensor_2d(2, 4, 0.5)
+    k := tensor_2d(2, 4, 0.25)
+    v := tensor_2d(2, 4, 1.0)
+    attn := flash_attention(q, k, v)
+    probs := tensor_softmax(tensor_gelu(tensor_rms_norm(attn, 0.00001)))
+    _ := mxfp4_quant_dequant(v)
+    return fast_wcet_sum() + square_nonneg(-3) + masked_lookup(103) + f64_to_i64(tensor_reduce_sum(probs))
+}`,
+    broken: `// Injected bug: 5000-iter loop exceeds @envelope(wcet: 1_us) -> E0416
+@envelope(wcet: 1_us, max_heap: 0_B)
+fn too_slow() -> i64 {
+    mut acc := 0
+    for i in 0..5000 {
+        acc += i * 3
+    }
+    return acc
+}`
+  },
+  quantum: {
+    file: 'examples/60_with_ancilla_perceive_and_stage1_elf.apsis',
+    code: `// Quantum with_ancilla (auto-adjoint uncomputation), @perceive & value_and_grad
+@quantum
+fn ancilla_demo() -> f64 with !QPU {
+    mut q: ~Qubit = alloc_zero_qubit()
+    h_gate(inout q)
+    with_ancilla(|inout anc| {
+        cnot_gate(inout q, inout anc)
+        rz_gate(0.5, inout anc)
+    })
+    return measure_z_expectation(take q)
+}
+
+@perceive(source: "csi_cam0", dma: "unified")
+fn sample_lidar(raw_m: f64) -> Claim[f64] with !Sensor {
+    return sensor_read_f64(raw_m)
+}
+
+fn energy(x: f64) -> f64 {
+    return x * x * 3.0 + 2.0 * x
+}
+
+fn main() -> i64 with !QPU, !Sensor {
+    _ := ancilla_demo()
+    dist := sample_lidar(12.5).verify_or(|v| v >= 0.5 && v <= 50.0, 10.0)
+    (val, grad) := value_and_grad_energy(2.0)
+    return f64_to_i64(dist + val + grad)
+}`,
+    broken: `// Injected bug: @perceive without !Sensor and without Claim[...] return -> E0428
+@perceive(source: "cam0")
+fn unsafe_raw_frame(x: i64) -> i64 {
+    return x
+}`
   }
 };
 
