@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="Apsis">
   <meta property="og:url" content="https://apsislang.org/">
   <meta name="title" property="og:title" content="Apsis Programming Language">
-  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 16 CPU/GPU/Wasm/QPU targets.">
+  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 17 CPU/GPU/Wasm/QPU targets.">
   <meta name="image" property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:secure_url" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +33,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Apsis Programming Language">
-  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 16 direct targets and static verification.">
+  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 17 direct targets and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
   <link rel="stylesheet" href="/styles.css">
@@ -189,15 +189,15 @@
           </div>
           <div class="fact">
             <dt>Direct codegen targets</dt>
-            <dd class="fact-accent-amber">16 (CPU / GPU / Wasm / QPU)</dd>
+            <dd class="fact-accent-amber">17 (CPU / GPU / Wasm / QPU)</dd>
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">55 verified (~38 ms)</dd>
+            <dd class="fact-accent-emerald">60 verified (~43 ms)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">127 unit + 51 @test fns</dd>
+            <dd class="fact-accent-violet">134 unit + 56 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -429,9 +429,9 @@
               </tr>
               <tr>
                 <td><span class="cat-tag cat-emerald">Quantum &amp; ZK</span></td>
-                <td><code>qasm3</code>, <code>r1cs</code></td>
-                <td><span class="verify-ok">&#x2713; 2&#x207F; state-vector sim + witness checker</span></td>
-                <td>OpenQASM 3.0 recursive subcircuits + <code>adjoint_*</code>; BN254 Groth16/Plonk R1CS</td>
+                <td><code>qasm3</code>, <code>qir</code>, <code>r1cs</code></td>
+                <td><span class="verify-ok">&#x2713; 2&#x207F; state-vector sim + QIR/R1CS tests</span></td>
+                <td>OpenQASM 3.0 &amp; QIR 1.0 Base Profile subcircuits + <code>adjoint_*</code>; BN254 Groth16/Plonk R1CS</td>
               </tr>
             </tbody>
           </table>
@@ -460,11 +460,11 @@
           </li>
           <li class="pipe-step">
             <span class="pipe-num pipe-emerald">03 &middot; ApsisIR</span>
-            <p>1st/2nd-order autodiff (<code>grad_*</code>, <code>grad2_*</code>), <code>adjoint_*</code> synthesis, CTFE, LICM, CSE, DSE, multi-block inlining, 4&times; loop unrolling, and dead-function elimination.</p>
+            <p>1st/2nd-order autodiff (<code>grad_*</code>, <code>grad2_*</code>, <code>value_and_grad_*</code>), <code>adjoint_*</code> synthesis, CTFE, LICM, CSE, DSE, multi-block inlining, 4&times; loop unrolling, and dead-function elimination.</p>
           </li>
           <li class="pipe-step">
             <span class="pipe-num pipe-violet">04 &middot; Codegen</span>
-            <p>Poletto&ndash;Sarkar linear-scan regalloc (ARM64/x86_64/RV64), direct Mach-O/ELF64/PE32+/Wasm32/GPU/QASM3/R1CS emission, and SHA-256/SHA3-256 <code>--cert</code> attestation.</p>
+            <p>Poletto&ndash;Sarkar linear-scan regalloc (ARM64/x86_64/RV64), direct Mach-O/ELF64/PE32+/Wasm32/GPU/QASM3/QIR/R1CS emission, Mach-O/ELF64 <code>apsis lift</code>, and SHA3-256 <code>--cert</code> attestation.</p>
           </li>
         </ol>
       </div>
@@ -481,10 +481,10 @@
           <details name="apsis-faq" open>
             <summary>What is implemented today vs. still on the roadmap?</summary>
             <p>
-              Apsis is an active <strong>Stage-0 prototype</strong> written in pure Rust with zero external crates.
-              The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>apsis-smt</code> interval prover
-              (SPARK AoRTE <code>E0509</code>&ndash;<code>E0514</code>), 16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms,
-              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, and 16 backends are implemented and tested across 55 golden examples and 127 unit/codegen/WASM tests.
+              Apsis is an active <strong>Stage-0 compiler</strong> written in pure Rust with zero external crates.
+              The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>@isr</code>/<code>@perceive</code>/<code>where</code>/<code>with_ancilla</code>/<code>@static_assert</code>/<code>@embed_file</code>/<code>or { ... }</code>, <code>apsis-smt</code> interval prover
+              (SPARK AoRTE <code>E0509</code>&ndash;<code>E0516</code>), 16-byte <code>ApsisIR</code> optimizer, autodiff/adjoint transforms,
+              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, Mach-O/ELF64 <code>apsis lift</code>, and 17 backends (including QIR 1.0) are implemented and tested across 60 golden examples and 134 unit/codegen/WASM tests.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and standalone zero-libc OS-thread spawning remain on the roadmap.
             </p>
           </details>
@@ -494,7 +494,7 @@
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 55 examples in ~38&nbsp;ms.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 60 examples in ~43&nbsp;ms.
             </p>
           </details>
 

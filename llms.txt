@@ -20,4 +20,4 @@
 Pure Rust (`std`-only, zero external crates, zero LLVM/Clang/NVCC/ld):
 - CPU: `macos-arm64`, `ios-arm64`, `linux-arm64`, `android-arm64`, `freestanding-arm64`, `linux-x86_64`, `windows-x86_64`, `linux-riscv64`, `freestanding-riscv64`, `wasm32`
 - GPU: NVIDIA `PTX 8.0`, Apple `Metal`, Vulkan `SPIR-V 1.6`, WebGPU `WGSL`
-- Quantum & ZK: `OpenQASM 3.0`, BN254 `R1CS` arithmetic circuits
+- Quantum & ZK: `OpenQASM 3.0`, `QIR 1.0` Base Profile, BN254 `R1CS` arithmetic circuits
