@@ -76,6 +76,7 @@ const TARGETS = [
   { name: 'linux-riscv64', kind: 'Native CPU', container: 'ELF64 (EM_RISCV)', notes: 'RV64IMFD Linux ELF64 (`ecall`), verified in built-in RV64 emulator.' },
   { name: 'freestanding-riscv64', kind: 'Bare Metal', container: 'Raw RV64IMFD binary', notes: 'Bare-metal RISC-V + hardware FP64, verified in built-in RV64 emulator.' },
   { name: 'wasm32', kind: 'Web', container: 'Wasm32 binary', notes: 'Direct binary Wasm32 emitter + `apsis-wasm` browser compiler bridge.' },
+  { name: 'wasip1', kind: 'WASI', container: 'WASI Preview 1 (.wasm)', notes: 'Standalone `wasm32-wasip1` binary importing `wasi_snapshot_preview1::{fd_write, proc_exit}` with `_start` + stdout (`wasmtime`/`wasmer`).' },
   { name: 'ptx', kind: 'GPU Compute', container: 'NVIDIA PTX 8.0', notes: 'Multi-block CFG kernels (`sm_90`), zero NVCC.' },
   { name: 'metal', kind: 'GPU Compute', container: 'Apple Metal MSL', notes: 'Structured compute shaders, validated with `xcrun metal`.' },
   { name: 'spirv', kind: 'GPU Compute', container: 'Vulkan 1.3 SPIR-V', notes: 'Binary `GLCompute` shaders, validated with `spirv-val`.' },
@@ -251,11 +252,11 @@ function renderErrors() {
 function renderCli() {
   return `
     <div class="ref-card">
-      <h1>CLI Toolchain &amp; 17 Compilation Targets</h1>
+      <h1>CLI Toolchain &amp; 18 Compilation Targets</h1>
       <p class="ref-lead">Single zero-dependency binary: <code>cargo run -p apsis-cli -- &lt;command&gt;</code>.</p>
       <h3>CLI Commands</h3>
       ${CLI_COMMANDS.map((c) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(c.cmd)}</span></div><div class="ref-meta">${esc(c.desc)}</div></div>`).join('')}
-      <h3>17 Compilation Targets (Zero-LLVM)</h3>
+      <h3>18 Compilation Targets (Zero-LLVM)</h3>
       <table class="ref-table">
         <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
         <tbody>

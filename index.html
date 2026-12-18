@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="Apsis">
   <meta property="og:url" content="https://apsislang.org/">
   <meta name="title" property="og:title" content="Apsis Programming Language">
-  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 17 CPU/GPU/Wasm/QPU targets.">
+  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 18 CPU/GPU/Wasm/WASI/QPU targets.">
   <meta name="image" property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:secure_url" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
@@ -33,7 +33,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Apsis Programming Language">
-  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 17 direct targets and static verification.">
+  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 18 direct targets and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
   <link rel="stylesheet" href="/styles.css">
@@ -189,11 +189,11 @@
           </div>
           <div class="fact">
             <dt>Direct codegen targets</dt>
-            <dd class="fact-accent-amber">17 (CPU / GPU / Wasm / QPU)</dd>
+            <dd class="fact-accent-amber">18 (CPU / GPU / Wasm / QPU)</dd>
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">61 verified (~44 ms)</dd>
+            <dd class="fact-accent-emerald">62 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
@@ -417,7 +417,7 @@
               </tr>
               <tr>
                 <td><span class="cat-tag cat-cobalt">Web &amp; Mobile</span></td>
-                <td><code>wasm32</code>, <code>ios-arm64</code>, <code>android-arm64</code></td>
+                <td><code>wasm32</code>, <code>wasip1</code>, <code>ios-arm64</code>, <code>android-arm64</code></td>
                 <td><span class="verify-ok">&#x2713; V8 execution (Wasm32) + FFI headers</span></td>
                 <td>Linear-memory <code>~Arena</code>, <code>--emit-header</code> C11/Swift/JNI bridges</td>
               </tr>
@@ -484,7 +484,7 @@
               Apsis <strong>Stage-0 (pure-Rust seed compiler)</strong> is feature-complete with zero external crates.
               The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>@isr</code>/<code>@perceive</code>/<code>where</code>/<code>with_ancilla</code>/<code>@static_assert</code>/<code>@embed_file</code>/<code>or { ... }</code>, cycle-accurate WCET estimator (<code>E0416</code>), <code>apsis-smt</code> nonlinear/BV interval prover + SMT-LIB2/Z3 bridge
               (SPARK AoRTE <code>E0509</code>&ndash;<code>E0516</code>), 16-byte <code>ApsisIR</code> optimizer, FlashAttention/MXFP4 VM kernels, autodiff/adjoint transforms,
-              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, and 17 backends (including QIR 1.0) are implemented and tested across 61 golden examples and 138 unit/codegen/WASM tests.
+              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, inferred <code>.{ ... }</code> struct literals, parallel <code>apsis check</code>/<code>test</code>, and 18 backends (including <code>wasip1</code> &amp; QIR 1.0) are implemented and tested across 62 golden examples and 140 unit/codegen/WASM tests.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and hardware RDMA/MIPI drivers are the next major milestones.
             </p>
           </details>
@@ -494,7 +494,7 @@
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 61 examples in ~44&nbsp;ms.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 62 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
