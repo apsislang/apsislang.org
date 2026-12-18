@@ -193,7 +193,7 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">62 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">63 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
@@ -484,7 +484,7 @@
               Apsis <strong>Stage-0 (pure-Rust seed compiler)</strong> is feature-complete with zero external crates.
               The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>@isr</code>/<code>@perceive</code>/<code>where</code>/<code>with_ancilla</code>/<code>@static_assert</code>/<code>@embed_file</code>/<code>or { ... }</code>, cycle-accurate WCET estimator (<code>E0416</code>), <code>apsis-smt</code> nonlinear/BV interval prover + SMT-LIB2/Z3 bridge
               (SPARK AoRTE <code>E0509</code>&ndash;<code>E0516</code>), 16-byte <code>ApsisIR</code> optimizer, FlashAttention/MXFP4 VM kernels, autodiff/adjoint transforms,
-              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, inferred <code>.{ ... }</code> struct literals, parallel <code>apsis check</code>/<code>test</code>, and 18 backends (including <code>wasip1</code> &amp; QIR 1.0) are implemented and tested across 62 golden examples and 140 unit/codegen/WASM tests.
+              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, inferred <code>.{ ... }</code> &amp; <code>.Variant</code> shorthands, <code>guard</code>/<code>errdefer</code>/labeled loops/wrapping &amp; saturating ops/<code>@endian</code>/proven <code>unreachable()</code>, parallel <code>apsis check</code>/<code>test</code>/<code>bench</code>/<code>fuzz</code>, and 18 backends (including <code>wasip1</code> &amp; QIR 1.0) are implemented and tested across 63 golden examples and 141 unit/codegen/WASM tests.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and hardware RDMA/MIPI drivers are the next major milestones.
             </p>
           </details>
@@ -494,7 +494,7 @@
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 62 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 63 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
