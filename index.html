@@ -2,8 +2,10 @@
 <html lang="en" prefix="og: http://ogp.me/ns#">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
 
   <title>Apsis Programming Language</title>
   <meta name="description" content="Apsis is a statically typed, zero-GC, zero-LLVM systems programming language written in pure Rust, combining Mutable Value Semantics, SI units, 3D Pose frames, tensor shapes, epistemic Claim[T] safety, and direct native/GPU/Wasm/QPU codegen.">
@@ -102,9 +104,51 @@
 
       <div class="header-actions">
         <a href="https://github.com/apsislang/apsis" class="nav-ext" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+        <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <span>Menu</span>
+        </button>
       </div>
     </div>
   </header>
+
+  <dialog id="nav-drawer" class="nav-drawer" aria-label="Site navigation">
+    <div class="nav-drawer-sheet">
+      <div class="nav-drawer-head">
+        <a href="/" class="brand" aria-label="Apsis Home">
+          <img src="/assets/apsis-logo.svg" alt="" width="26" height="26">
+          <span class="brand-name">Apsis</span>
+          <span class="brand-tag">stage-0</span>
+        </a>
+        <form method="dialog">
+          <button type="submit" class="nav-drawer-close" aria-label="Close navigation menu">&times; Close</button>
+        </form>
+      </div>
+      <nav aria-label="Mobile navigation">
+        <div class="nav-drawer-section">Pages</div>
+        <ul class="nav-drawer-list" role="list">
+          <li><a href="/" aria-current="page">Home</a></li>
+          <li><a href="/tour/">Language Tour</a></li>
+          <li><a href="/docs/">Reference Docs (29 std.*)</a></li>
+          <li><a href="/playground/">Browser Playground</a></li>
+        </ul>
+        <div class="nav-drawer-section">On This Page</div>
+        <ul class="nav-drawer-list" role="list">
+          <li><a href="#design">Language Design</a></li>
+          <li><a href="#benchmarks">Native Benchmarks</a></li>
+          <li><a href="#explorer">Code Examples</a></li>
+          <li><a href="#targets">18 Compilation Targets</a></li>
+          <li><a href="#faq">FAQ &amp; Status</a></li>
+        </ul>
+      </nav>
+      <div class="nav-drawer-foot">
+        <a href="/playground/" class="btn btn-primary">Open Playground</a>
+        <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
+      </div>
+    </div>
+  </dialog>
 
   <main id="main-content" tabindex="-1">
     <!-- HERO -->
@@ -140,7 +184,7 @@
 
           <div class="cmd-bar" role="region" aria-label="Quickstart command">
             <span class="cmd-prompt" aria-hidden="true">$</span>
-            <code id="hero-cmd">git clone https://github.com/apsislang/apsis &amp;&amp; cd apsis &amp;&amp; cargo test</code>
+            <code id="hero-cmd">curl -fsSL https://apsislang.org/install.sh | sh</code>
             <button type="button" class="copy-btn" data-copy-target="hero-cmd" aria-label="Copy quickstart command">Copy</button>
           </div>
           <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
@@ -193,11 +237,11 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">63 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">64 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">138 unit + 57 @test fns</dd>
+            <dd class="fact-accent-violet">149+ unit + 59 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -254,14 +298,13 @@
 
           <article class="design-item card-violet">
             <div class="card-head">
-              <span class="card-chip chip-violet">SPARK Proofs</span>
+              <span class="card-chip chip-violet">Automated Proofs</span>
             </div>
-            <h3>Static Contracts, AoRTE &amp; Physical Envelopes</h3>
+            <h3>Omega/Grind/CC, AoRTE &amp; Codegen Proofs</h3>
             <p>
-              An in-tree difference-logic and interval prover checks <code>requires</code>/<code>ensures</code> with pre-state <code>old(x)</code>,
-              loop <code>invariant</code>s and <code>decreases</code> termination (<code>E0512</code>), divide-by-zero (<code>E0509</code>),
-              integer overflow (<code>E0511</code>), <code>@depends</code> information flow (<code>E0510</code>),
-              and physical <code>@envelope(wcet, max_heap, watts)</code> bounds.
+              An automated <code>omega</code> + <code>grind</code> + <code>cc</code> prover with modular <code>@lemma</code> reuse checks <code>requires</code>/<code>ensures</code>,
+              loop <code>invariant</code>s, <code>decreases</code> termination (<code>E0512</code>), divide-by-zero (<code>E0509</code>),
+              <code>@depends</code> flow (<code>E0510</code>), <code>@envelope(wcet, watts)</code>, and multi-ISA machine-code equivalence (<code>apsis verify-codegen</code>).
             </p>
           </article>
         </div>
@@ -280,49 +323,50 @@
 
         <div class="bench-shell">
           <div class="bench-tabs" role="tablist" aria-label="Apple Silicon benchmarks">
-            <button type="button" role="tab" id="btab-arena32" aria-selected="true" aria-controls="bench-panel" class="bench-tab is-active" data-bench="arena32">bench_arena_32</button>
+            <button type="button" role="tab" id="btab-lcg" aria-selected="true" aria-controls="bench-panel" class="bench-tab is-active" data-bench="lcg">bench_lcg</button>
+            <button type="button" role="tab" id="btab-hash" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="hash">bench_hash_mix</button>
+            <button type="button" role="tab" id="btab-arena32" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena32">bench_arena_32</button>
             <button type="button" role="tab" id="btab-verified" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="verified">bench_verified_index</button>
             <button type="button" role="tab" id="btab-arena" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena">bench_arena</button>
-            <button type="button" role="tab" id="btab-hash" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="hash">bench_hash_mix</button>
           </div>
 
-          <div id="bench-panel" role="tabpanel" aria-labelledby="btab-arena32" class="bench-body">
+          <div id="bench-panel" role="tabpanel" aria-labelledby="btab-lcg" class="bench-body">
             <div class="bench-bars">
               <div class="bench-row">
                 <div class="bench-meta">
                   <span class="bench-name bench-name-apsis">Apsis (zero-LLVM ARM64)</span>
-                  <span id="bench-val-apsis" class="bench-val">42.3 ms</span>
+                  <span id="bench-val-apsis" class="bench-val">190.6 ms</span>
                 </div>
                 <div class="bench-track">
-                  <div id="bench-bar-apsis" class="bench-fill bench-fill-apsis" style="--scale: 0.856"></div>
+                  <div id="bench-bar-apsis" class="bench-fill bench-fill-apsis" style="--scale: 0.9886"></div>
                 </div>
               </div>
 
               <div class="bench-row">
                 <div class="bench-meta">
                   <span class="bench-name">rustc -C opt-level=3</span>
-                  <span id="bench-val-rust" class="bench-val">43.4 ms</span>
+                  <span id="bench-val-rust" class="bench-val">192.8 ms</span>
                 </div>
                 <div class="bench-track">
-                  <div id="bench-bar-rust" class="bench-fill bench-fill-rust" style="--scale: 0.879"></div>
+                  <div id="bench-bar-rust" class="bench-fill bench-fill-rust" style="--scale: 1"></div>
                 </div>
               </div>
 
               <div class="bench-row">
                 <div class="bench-meta">
                   <span class="bench-name">clang++ -O3 (Apple Clang 21)</span>
-                  <span id="bench-val-clang" class="bench-val">49.4 ms</span>
+                  <span id="bench-val-clang" class="bench-val">191.7 ms</span>
                 </div>
                 <div class="bench-track">
-                  <div id="bench-bar-clang" class="bench-fill bench-fill-clang" style="--scale: 1"></div>
+                  <div id="bench-bar-clang" class="bench-fill bench-fill-clang" style="--scale: 0.9943"></div>
                 </div>
               </div>
             </div>
 
             <aside class="bench-summary">
-              <span id="bench-delta" class="bench-delta">Faster than both rustc -O &amp; clang++ -O3</span>
+              <span id="bench-delta" class="bench-delta">Faster than both clang++ -O3 &amp; rustc -O</span>
               <p id="bench-note" class="bench-note">
-                1-instruction <code>LDUR</code>/<code>STUR</code> scoped <code>~Arena</code> access + Poletto&ndash;Sarkar linear-scan register allocation + 4&times; dynamic loop unrolling.
+                Demanded-bits modular mask elimination + 4&times; diamond loop unrolling + ARM64 <code>MADD</code>/<code>TST</code>/<code>UBFX</code>/<code>CSEL</code> fusion (0 mid-loop branches).
               </p>
             </aside>
           </div>
@@ -385,7 +429,7 @@
           </p>
         </header>
 
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Compilation targets and verification">
           <table class="target-table">
             <caption>Apsis Stage-0 code generation targets and how each is tested</caption>
             <thead>
@@ -399,39 +443,39 @@
             <tbody>
               <tr>
                 <td><span class="cat-tag cat-amber">Native CPU</span></td>
-                <td><code>macos-arm64</code></td>
-                <td><span class="verify-ok">&#x2713; Native Apple Silicon execution</span></td>
-                <td>Ad-hoc signed Mach-O, regalloc, MADD/FMADD/UBFX/CSEL, 128-bit NEON 2D &amp; LDP/STP, native <code>!FS</code> syscalls, <code>~Arena</code></td>
+                <td data-label="Targets"><code>macos-arm64</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; Native Apple Silicon execution</span></td>
+                <td data-label="Notes">Ad-hoc signed Mach-O, regalloc, MADD/FMADD/TST/UBFX/CSEL, 128-bit NEON 2D &amp; LDP/STP, native <code>!FS</code> syscalls, <code>~Arena</code></td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-amber">Native CPU</span></td>
-                <td><code>linux-x86_64</code>, <code>windows-x86_64</code></td>
-                <td><span class="verify-ok">&#x2713; In-repo x86_64 + SSE2 emulator</span></td>
-                <td>Zero-linker ELF64 &amp; PE32+ (<code>.exe</code>), branchless <code>CMOVcc</code>, native Linux <code>!FS</code> syscalls, NaN-safe <code>ucomisd</code></td>
+                <td data-label="Targets"><code>linux-x86_64</code>, <code>windows-x86_64</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; In-repo x86_64 + SSE2 emulator</span></td>
+                <td data-label="Notes">Zero-linker ELF64 &amp; PE32+ (<code>.exe</code>), branchless <code>CMOVcc</code>, native Linux <code>!FS</code> syscalls, NaN-safe <code>ucomisd</code></td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-amber">Bare-Metal</span></td>
-                <td><code>freestanding-arm64</code>, <code>freestanding-riscv64</code></td>
-                <td><span class="verify-ok">&#x2713; In-repo ARM64 &amp; RV64IMFD emulators</span></td>
-                <td>Zero-OS freestanding images, RV64D hardware <code>FMADD.D</code>, <code>ghost</code>/<code>assert</code> erased to 0 instructions</td>
+                <td data-label="Targets"><code>freestanding-arm64</code>, <code>freestanding-riscv64</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; In-repo ARM64 &amp; RV64IMFD emulators</span></td>
+                <td data-label="Notes">Zero-OS freestanding images, RV64D hardware <code>FMADD.D</code>, <code>ghost</code>/<code>@lemma</code>/<code>assert</code> erased to 0 instructions</td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-cobalt">Web &amp; Mobile</span></td>
-                <td><code>wasm32</code>, <code>wasip1</code>, <code>ios-arm64</code>, <code>android-arm64</code></td>
-                <td><span class="verify-ok">&#x2713; V8 execution (Wasm32) + FFI headers</span></td>
-                <td>Linear-memory <code>~Arena</code>, <code>--emit-header</code> C11/Swift/JNI bridges</td>
+                <td data-label="Targets"><code>wasm32</code>, <code>wasip1</code>, <code>ios-arm64</code>, <code>android-arm64</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; V8 execution (Wasm32) + FFI headers</span></td>
+                <td data-label="Notes">Linear-memory <code>~Arena</code>, <code>--emit-header</code> C11/Swift/JNI bridges</td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-violet">GPU Compute</span></td>
-                <td><code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code></td>
-                <td><span class="verify-ok">&#x2713; Vendor validators (metal/ptxas/spirv-val)</span></td>
-                <td><code>@shader</code> kernels, structured loops, bitwise <code>@layout</code>, autodiff</td>
+                <td data-label="Targets"><code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; Vendor validators (metal/ptxas/spirv-val)</span></td>
+                <td data-label="Notes"><code>@shader</code> kernels, structured loops, bitwise <code>@layout</code>, autodiff</td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-emerald">Quantum &amp; ZK</span></td>
-                <td><code>qasm3</code>, <code>qir</code>, <code>r1cs</code></td>
-                <td><span class="verify-ok">&#x2713; 2&#x207F; state-vector sim + QIR/R1CS tests</span></td>
-                <td>OpenQASM 3.0 &amp; QIR 1.0 Base Profile subcircuits + <code>adjoint_*</code>; BN254 Groth16/Plonk R1CS</td>
+                <td data-label="Targets"><code>qasm3</code>, <code>qir</code>, <code>r1cs</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; 2&#x207F; state-vector sim + QIR/R1CS tests</span></td>
+                <td data-label="Notes">OpenQASM 3.0 &amp; QIR 1.0 Base Profile subcircuits + <code>adjoint_*</code>; BN254 Groth16/Plonk R1CS</td>
               </tr>
             </tbody>
           </table>
@@ -482,9 +526,9 @@
             <summary>What is implemented today vs. still on the roadmap?</summary>
             <p>
               Apsis <strong>Stage-0 (pure-Rust seed compiler)</strong> is feature-complete with zero external crates.
-              The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>@isr</code>/<code>@perceive</code>/<code>where</code>/<code>with_ancilla</code>/<code>@static_assert</code>/<code>@embed_file</code>/<code>or { ... }</code>, cycle-accurate WCET estimator (<code>E0416</code>), <code>apsis-smt</code> nonlinear/BV interval prover + SMT-LIB2/Z3 bridge
-              (SPARK AoRTE <code>E0509</code>&ndash;<code>E0516</code>), 16-byte <code>ApsisIR</code> optimizer, FlashAttention/MXFP4 VM kernels, autodiff/adjoint transforms,
-              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, inferred <code>.{ ... }</code> &amp; <code>.Variant</code> shorthands, <code>guard</code>/<code>errdefer</code>/labeled loops/wrapping &amp; saturating ops/<code>@endian</code>/proven <code>unreachable()</code>, parallel <code>apsis check</code>/<code>test</code>/<code>bench</code>/<code>fuzz</code>, and 18 backends (including <code>wasip1</code> &amp; QIR 1.0) are implemented and tested across 63 golden examples and 141 unit/codegen/WASM tests.
+              The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>@isr</code>/<code>@perceive</code>/<code>where</code>/<code>with_ancilla</code>/<code>@static_assert</code>/<code>@embed_file</code>/<code>or { ... }</code>, cycle-accurate WCET estimator (<code>E0416</code>), automated <code>omega</code>/<code>grind</code>/<code>cc</code> + modular <code>@lemma</code> + <code>proof_hole()</code> (<code>E0518</code>) + nonlinear/BV interval prover + SMT-LIB2/Z3 bridge
+              (SPARK AoRTE <code>E0509</code>&ndash;<code>E0518</code>), 16-byte <code>ApsisIR</code> O3 optimizer, FlashAttention/MXFP4 VM kernels, autodiff/adjoint transforms,
+              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, <code>apsis verify-codegen</code> O3 byte-determinism &amp; multi-ISA machine-code semantic equivalence prover, inferred <code>.{ ... }</code> &amp; <code>.Variant</code> shorthands, <code>guard</code>/<code>errdefer</code>/labeled loops/wrapping &amp; saturating ops/<code>@endian</code>/proven <code>unreachable()</code>, parallel <code>apsis check</code>/<code>test</code>/<code>bench</code>/<code>fuzz</code>, and 18 backends (including <code>wasip1</code> &amp; QIR 1.0) are implemented and tested across 64 golden examples and 149+ unit/codegen/WASM tests.
               Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and hardware RDMA/MIPI drivers are the next major milestones.
             </p>
           </details>
@@ -494,7 +538,7 @@
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 63 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 64 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
@@ -540,6 +584,7 @@
     </div>
   </footer>
 
+  <script src="/nav.js" defer></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

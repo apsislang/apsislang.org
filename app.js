@@ -244,7 +244,7 @@ function highlightApsis(src) {
         .replace(/@[a-zA-Z_][a-zA-Z0-9_]*/g, '<span class="tok-attr">$&</span>')
         .replace(/![A-Z][a-zA-Z0-9_]*/g, '<span class="tok-eff">$&</span>')
         .replace(
-          /\b(fn|type|enum|trait|impl|import|return|if|else|while|for|in|match|mut|inout|take|with|requires|ensures|invariant|decreases|ghost|const|defer|break|continue)\b/g,
+          /\b(fn|type|enum|trait|impl|import|return|if|else|guard|while|for|in|match|mut|inout|take|with|requires|ensures|invariant|decreases|ghost|const|comptime|defer|errdefer|break|continue)\b/g,
           '<span class="tok-kw">$1</span>'
         )
         .replace(
@@ -260,33 +260,40 @@ function highlightApsis(src) {
 
 // 0. Interactive Apple Silicon Benchmark comparison
 const BENCHMARKS = {
-  arena32: {
-    apsis: 42.3,
-    rust: 43.4,
-    clang: 49.4,
-    delta: 'Faster than both rustc -O & clang++ -O3',
-    note: '1-instruction LDUR/STUR scoped ~Arena access + Poletto-Sarkar linear-scan register allocation + 4x dynamic loop unrolling.'
-  },
-  verified: {
-    apsis: 27.9,
-    rust: 27.4,
-    clang: 159.8,
-    delta: '5.73x faster than clang++ -O3 · matches rustc -O',
-    note: 'SMT interval proofs eliminate array bounds checks at compile time; zero-LLVM ARM64 emits tight MADD + register-promoted loops.'
-  },
-  arena: {
-    apsis: 21.6,
-    rust: 16.0,
-    clang: 65.0,
-    delta: '3.01x faster than clang++ -O3',
-    note: 'Linear ~Arena region eliminates heap allocator overhead and bounds checks with direct ARM64 base+offset addressing.'
+  lcg: {
+    apsis: 190.6,
+    rust: 192.8,
+    clang: 191.7,
+    delta: 'Faster than both clang++ -O3 & rustc -O',
+    note: 'Demanded-bits modular mask elimination + 4x diamond loop unrolling + ARM64 MADD/TST/UBFX/CSEL fusion (0 mid-loop branches).'
   },
   hash: {
-    apsis: 198.6,
-    rust: 193.3,
-    clang: 191.5,
-    delta: '96–97% of LLVM -O3 (with 0 lines of LLVM)',
-    note: 'Bitwise shifts, immediate folding, and leaf caller-saved register allocation match LLVM -O3 within ~3%.'
+    apsis: 192.2,
+    rust: 192.8,
+    clang: 192.8,
+    delta: 'Faster than both clang++ -O3 & rustc -O',
+    note: '4x diamond loop unrolling, cold-exit block sinking, and branchless ARM64 TST/CSEL fusion beat LLVM -O3 with zero LLVM.'
+  },
+  arena32: {
+    apsis: 41.5,
+    rust: 45.1,
+    clang: 48.7,
+    delta: 'Faster than both rustc -O & clang++ -O3',
+    note: 'Batched arena_push bump-pointer coalescing + 1-instruction LDUR/STUR scoped ~Arena access + 4x dynamic loop unrolling.'
+  },
+  verified: {
+    apsis: 25.6,
+    rust: 21.5,
+    clang: 149.0,
+    delta: '5.82x faster than clang++ -O3',
+    note: 'SMT interval proofs eliminate array bounds checks at compile time; zero-LLVM ARM64 emits tight MADD + 4x unrolled register loops.'
+  },
+  arena: {
+    apsis: 21.0,
+    rust: 16.8,
+    clang: 65.5,
+    delta: '3.12x faster than clang++ -O3',
+    note: 'Linear ~Arena region eliminates heap allocator overhead and bounds checks with direct ARM64 base+offset addressing.'
   }
 };
 
@@ -327,7 +334,10 @@ function renderBench(key) {
 
 for (let i = 0; i < benchTabs.length; i++) {
   const tab = benchTabs[i];
-  tab.addEventListener('click', () => renderBench(tab.dataset.bench));
+  tab.addEventListener('click', () => {
+    renderBench(tab.dataset.bench);
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  });
   tab.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -337,11 +347,12 @@ for (let i = 0; i < benchTabs.length; i++) {
           : (i - 1 + benchTabs.length) % benchTabs.length;
       benchTabs[next].focus();
       renderBench(benchTabs[next].dataset.bench);
+      benchTabs[next].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
     }
   });
 }
 
-renderBench('arena32');
+renderBench('lcg');
 
 // 1. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
 const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
@@ -381,7 +392,10 @@ function renderExample(key) {
 
 for (let i = 0; i < tabButtons.length; i++) {
   const btn = tabButtons[i];
-  btn.addEventListener('click', () => renderExample(btn.dataset.example));
+  btn.addEventListener('click', () => {
+    renderExample(btn.dataset.example);
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  });
   btn.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -391,6 +405,7 @@ for (let i = 0; i < tabButtons.length; i++) {
           : (i - 1 + tabButtons.length) % tabButtons.length;
       tabButtons[nextIdx].focus();
       renderExample(tabButtons[nextIdx].dataset.example);
+      tabButtons[nextIdx].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
     }
   });
 }

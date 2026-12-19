@@ -1,6 +1,67 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  omega: {
+    file: 'examples/64_omega_grind_cc_lemmas.apsis',
+    code: `// Automated omega + grind + cc Proofs, Modular @lemma Reuse & SROA Structs
+type Vec2 = { x: i64, y: i64 }
+
+fn pure_mix(v: i64) -> i64 {
+    return (v *% 6364136223846793005) +% 1442695040888963407
+}
+
+// 1. grind + omega: automatic branch case-splitting over unbounded i64 (zero tactics!)
+fn verified_abs_diff(a: i64, b: i64) -> i64
+    ensures |r| r >= 0
+{
+    if a >= b {
+        return a - b
+    } else {
+        return b - a
+    }
+}
+
+// 2. cc: congruence closure proves a == b => pure_mix(a) - pure_mix(b) == 0
+fn verified_congruent_delta(a: i64, b: i64) -> i64
+    requires a == b
+    ensures |r| r == 0
+{
+    return pure_mix(a) - pure_mix(b)
+}
+
+// 3. Modular @lemma imported inside zero-cost ghost witness (0 runtime instructions)
+@lemma
+ghost fn lemma_strict_chain(hi: i64, mid: i64, lo: i64) -> i64
+    requires hi > mid
+    requires mid > lo
+    ensures hi >= lo + 2
+{
+    return 0
+}
+
+fn verified_span(hi: i64, mid: i64, lo: i64) -> i64
+    requires hi > mid
+    requires mid > lo
+    ensures |r| r >= 2
+{
+    ghost _p := lemma_strict_chain(hi, mid, lo)
+    return hi - lo
+}
+
+fn main() -> i64 {
+    mut p: Vec2 = .{ x: 1, y: 2 }
+    p = .{ x: 12, y: 20 }
+    return p.x + p.y + verified_abs_diff(7, 15) + verified_span(12, 11, 10) + verified_congruent_delta(9, 9)
+}`,
+    broken: `// Injected proof hole (E0518) + violated relational postcondition (E0501)!
+fn unfinished_margin(a: i64, b: i64) -> i64
+    requires a >= b
+    ensures |r| r >= 1
+{
+    proof_hole()
+    return a - b
+}`
+  },
   spark: {
     file: 'examples/48_spark_aorte_depends_and_tx.apsis',
     code: `// SPARK AoRTE (E0509), old(x) in ensures, @depends (E0510), and JADE-inspired ~Tx
@@ -420,12 +481,23 @@ function initPlayground() {
     output.textContent = res.output;
   }
 
+  const outputPane = document.getElementById('pg-output-pane');
+  function scrollOutputOnMobile() {
+    if (outputPane && window.innerWidth <= 960) {
+      outputPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
   presetSel.addEventListener('change', () => loadPreset(presetSel.value));
-  runBtn.addEventListener('click', execute);
+  runBtn.addEventListener('click', () => {
+    execute();
+    scrollOutputOnMobile();
+  });
   breakBtn.addEventListener('click', () => {
-    const p = PRESETS[presetSel.value] || PRESETS.spark;
+    const p = PRESETS[presetSel.value] || PRESETS.omega;
     editor.value = p.broken;
     execute();
+    scrollOutputOnMobile();
   });
   shareBtn.addEventListener('click', async () => {
     const encoded = encodeURIComponent(editor.value);
@@ -460,7 +532,7 @@ function initPlayground() {
       return;
     } catch (_) {}
   }
-  loadPreset('spark');
+  loadPreset('omega');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

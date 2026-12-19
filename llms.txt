@@ -12,7 +12,7 @@
 
 ## The Apsis Quartet (Static Guarantees)
 1. Value Exclusivity: Mutable Value Semantics (`let`, `inout`, `take`), deterministic region/DMA `Arena`s, and colorless structured concurrency (`~Task`/`~Chan`) with zero GC and zero `'a` lifetime annotations.
-2. Static Physics & Geometry: Sub-millisecond Tier-1 algebraic solver for SI `unit`s, chain-canceling 3D `Pose[From -> To]` coordinate frames, symbolic `Tensor` shapes, refinement subtypes (`in lo..=hi`), and bit-exact `@layout` hardware registers.
+2. Static Physics, Geometry & Automated Proofs: Sub-millisecond Tier-1 algebraic solver for SI `unit`s, chain-canceling 3D `Pose[From -> To]` coordinate frames, symbolic `Tensor` shapes, refinement subtypes (`in lo..=hi`), bit-exact `@layout` hardware registers, and automated `omega`/`grind`/`cc` proofs with modular `@lemma` reuse, `proof_hole()` (`E0518`), and `apsis verify-codegen` multi-ISA machine-code equivalence sealing.
 3. Epistemic Provenance & Capabilities: `Untrusted[T]` taint tracking, `Claim[T]` -> `.verify(...)` epistemic gates, constant-time `Secret[T]` isolation, and algebraic `with !Effect` capability rows with `handle ... with` deterministic replay.
 4. Linear Conservation & Envelopes: Substructural `~Budget`, `~Qubit`, `~Arena`, and `@envelope(wcet, max_heap, watts)` physical contracts + certification profiles (`freestanding`, `do178c_a`, `iso26262_d`, `ecss_cat_b`, `nasa_class_a`, `iec62304_c`, `en50128_sil4`, `iec61508_sil4`).
 

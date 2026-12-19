@@ -14,53 +14,59 @@ const BUILTIN_TYPES = [
 ];
 
 const BUILTIN_ATTRS = [
-  { name: '@layout(bits: N, endian: Little, align: A)', desc: 'Packs struct fields into bit-exact hardware MMIO registers with zero overlap and zero heap.' },
-  { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource & physical bounds enforcement (E0414).' },
+  { name: '@layout(bits: N, endian: Little, align: A) / @endian(big | little)', desc: 'Packs struct fields into bit-exact hardware MMIO or network wire registers (E0429) with bswap16/32/64.' },
+  { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (E0416), & physical bounds enforcement (E0414).' },
   { name: '@profile(freestanding | do178c_a | nasa_class_a | ecss_cat_b | iso26262_d | iec62304_c | iec61508_sil4)', desc: 'Mission-critical certification profiles enforcing zero-heap, acyclic calls, and determinism (E0420/E0421).' },
-  { name: '@depends(p1, p2, ...)', desc: 'AdaCore SPARK-inspired information-flow contract proving the return value depends only on declared parameters (E0510).' },
-  { name: '@shader(workgroup: 64)', desc: 'Marks a function as a GPU compute kernel for PTX 8.0, Metal, Vulkan SPIR-V 1.3, and WebGPU WGSL emission.' },
-  { name: '@soa / @shard(tp: N, dp: M)', desc: 'Structure-of-Arrays SIMD-lane layout validation (E0423) and SPMD tensor mesh divisibility checks (E0424).' },
-  { name: '@enclave / @rewrite / @crystallize / @test', desc: 'TEE enclave isolation (E0422), SMT-verified algebraic rewrite rules (E0502), conformal surrogate synthesis, and unit tests.' }
+  { name: '@lemma / ghost fn', desc: 'Modular proof lemma whose proven `ensures` facts are instantiated at zero runtime cost (`0` IR ops) when called in `ghost` blocks.' },
+  { name: '@depends(p1, p2, ...) / @authorize(Role) / @no_ambient_effects', desc: 'SPARK information-flow (E0510), AURA principal authorization with `~Grant` (E0425), and Austral capability firewalls (E0426).' },
+  { name: '@isr(irq: N) / @perceive', desc: 'Zero-heap hardware interrupt service routines (E0427) and zero-copy `!Sensor -> Claim[T]` epistemic perception pipelines (E0428).' },
+  { name: '@shader(workgroup: 64) / @soa / @shard(tp: N, dp: M)', desc: 'GPU compute kernels (PTX 8.0, Metal, SPIR-V, WGSL), SIMD-lane SoA layout validation (E0423), and SPMD tensor mesh checks (E0424).' },
+  { name: '@test / @bench / @fuzz / @static_assert / @embed_file', desc: 'Built-in unit tests, nanosecond microbenchmarks, coverage-guided property fuzzers, compile-time assertions (E0516), and asset embedding (E0023).' },
+  { name: '@enclave / @rewrite / @crystallize', desc: 'TEE enclave isolation (E0422), SMT-verified algebraic rewrite rules (E0502), and split-conformal surrogate synthesis.' }
 ];
 
 const ERROR_CODES = [
+  { code: 'E0023', cat: 'Assets', summary: '`@embed_file("...")` target path missing or unreadable at compile time.' },
   { code: 'E0101', cat: 'Physics', summary: 'Incompatible SI dimensional units (e.g. adding meters to seconds).' },
   { code: 'E0203', cat: 'Geometry', summary: '3D coordinate frame mismatch in Pose[A -> B] composition or Point3 transform.' },
   { code: 'E0207', cat: 'Types', summary: 'Nominal `distinct` type mismatch (prevents mixing incompatible IDs/currencies).' },
-  { code: 'E0208', cat: 'Types', summary: 'Invalid `?` propagation outside a `Result`/`Option`-returning function.' },
+  { code: 'E0208', cat: 'Types', summary: 'Invalid `?` or `or { ... }` propagation on non-`Result`/`Option` expression.' },
+  { code: 'E0209 / E0210', cat: 'Inference', summary: 'Ambiguous inferred struct literal `.{ ... }` (`E0209`) or enum shorthand `.Variant` (`E0210`) without target type context.' },
   { code: 'E0310', cat: 'Control Flow', summary: 'Non-exhaustive `match` on enum, `Result`, or `Option`.' },
-  { code: 'E0311', cat: 'Control Flow', summary: '`break` or `continue` used outside an enclosing loop.' },
-  { code: 'E0312', cat: 'Calls', summary: 'Unknown or duplicate named argument at call site.' },
-  { code: 'E0313', cat: 'Calls', summary: 'Missing required parameter (no default value provided).' },
+  { code: 'E0311 / E0317', cat: 'Control Flow', summary: '`break`/`continue` outside loop (`E0311`) or referencing an unknown `' + "'label" + '` (`E0317`).' },
+  { code: 'E0312 / E0313', cat: 'Calls', summary: 'Unknown/duplicate named argument (`E0312`) or missing required parameter (`E0313`).' },
   { code: 'E0314', cat: 'Comptime', summary: '`const fn` must be pure and cannot declare side effects (`with !...`).' },
-  { code: 'E0401', cat: 'Linearity', summary: 'Linear resource (`~Arena`, `~Budget`, `~Qubit`, `~Tx`) leaked, copied, or inconsistently consumed across branches.' },
+  { code: 'E0315 / E0316', cat: 'Control Flow', summary: 'Non-diverging `guard ... else` block (`E0315`) or `errdefer` used outside a `Result`/`Option` function (`E0316`).' },
+  { code: 'E0401', cat: 'Linearity', summary: 'Linear resource (`~Arena`, `~Budget`, `~Qubit`, `~Tx`, `~Grant`) leaked, copied, or inconsistently consumed.' },
   { code: 'E0402', cat: 'Epistemic', summary: 'Unverified `Claim[T]` passed to effectful capability without `.verify_or(...)`.' },
   { code: 'E0403', cat: 'Security', summary: 'Unsanitized `Untrusted[T]` taint passed to a trusted sink or `@enclave` boundary.' },
   { code: 'E0406', cat: 'Crypto', summary: 'Constant-time violation: branching on, indexing with, or leaking `Secret[T]` to `!IO` without `.declassify()`.' },
-  { code: 'E0414', cat: 'Envelopes', summary: 'Static `@envelope(...)` / `@rate(hz)` / stack or power budget exceeded.' },
-  { code: 'E0420–E0424', cat: 'Profiles', summary: 'Certification profile (`@profile`), `@enclave`, `@soa`, or `@shard` constraint violation.' },
-  { code: 'E0501', cat: 'SMT', summary: 'Function `ensures` postcondition disproved by `apsis-smt` (with counterexample).' },
+  { code: 'E0414 / E0416', cat: 'Envelopes', summary: 'Static `@envelope(...)` / `@rate(hz)` / cycle-accurate WCET budget exceeded.' },
+  { code: 'E0420–E0429', cat: 'Profiles & HW', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), or `@endian` (`E0429`) violation.' },
+  { code: 'E0501', cat: 'Omega / SMT', summary: 'Function `ensures` postcondition disproved by `omega`/`grind`/`cc` or interval SMT (with counterexample).' },
   { code: 'E0502', cat: 'SMT', summary: '`@rewrite` algebraic rule equivalence disproved.' },
   { code: 'E0503 / E0504', cat: 'SMT', summary: 'Refinement subtype (`T in lo..=hi`) or `type ... invariant` violation.' },
   { code: 'E0505 / E0506', cat: 'SMT', summary: 'Ghost isolation violation (`E0505`) or `while ... invariant` violation (`E0506`).' },
-  { code: 'E0507', cat: 'SMT', summary: 'Inter-procedural call-site `requires` precondition statically violated.' },
-  { code: 'E0508', cat: 'SMT', summary: 'Static array bounds violation (index provably outside `0..len`).' },
-  { code: 'E0509', cat: 'SPARK AoRTE', summary: 'Guaranteed integer division or modulo by zero (divisor interval `[0, 0]`).' },
+  { code: 'E0507 / E0508', cat: 'SMT', summary: 'Call-site `requires` precondition (`E0507`) or static array bounds (`E0508`) violated.' },
+  { code: 'E0509 / E0511', cat: 'SPARK AoRTE', summary: 'Guaranteed divide-by-zero (`E0509`) or integer/shift overflow (`E0511`).' },
   { code: 'E0510', cat: 'SPARK Flow', summary: '`@depends(...)` information-flow violation: return value depends on an undeclared parameter.' },
+  { code: 'E0512–E0517', cat: 'Proofs', summary: 'Non-decreasing `decreases` (`E0512`), failed static `assert` (`E0513`), dead branch (`E0514`), unused binding (`E0515`), `@static_assert` (`E0516`), or reachable `unreachable()` (`E0517`).' },
+  { code: 'E0518', cat: 'Proof Hole', summary: 'Interactive `proof_hole()` inspection: displays live interval bounds, path facts, and postcondition `ensures` goal.' },
   { code: 'E0601', cat: 'Traits', summary: 'Missing or incompatible method in `impl Trait for Type`.' },
   { code: 'E0610 / E0611', cat: 'Literals', summary: 'Compile-time invalid `regex"..."` or chemical `smiles"..."` literal.' }
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis check <path> [--lock]', desc: 'Parse, type-check, unit/frame-check, effect-check, and SMT-verify files (~29 ms for all 48 examples).' },
-  { cmd: 'apsis test <path>', desc: 'Verify and execute all `@test` functions in a file or directory.' },
+  { cmd: 'apsis check <path> [--lock]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification (~3 ms for all 64 examples).' },
+  { cmd: 'apsis test <path> | apsis bench <path> | apsis fuzz <path>', desc: 'Run `@test` suites in parallel, measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` property campaigns.' },
+  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism and multi-ISA machine-code semantic equivalence (`x86_64`, `ARM64`, `RV64IMFD`) vs `ApsisIR` VM with a SHA3-256 seal.' },
   { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 5 ISAs (`--target all`).' },
-  { cmd: 'apsis build <file> --target <t> -o <out> [--cert] [--emit-header]', desc: 'Cross-compile to any of the 16 targets with zero LLVM/linker, optional Proof-Carrying Binary cert, and C11/Swift/JNI FFI headers.' },
-  { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 28 `std.*` modules.' },
+  { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 18 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI FFI headers.' },
+  { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 29 `std.*` modules.' },
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
-  { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, hover, go-to-def, symbols, completions, formatting).' },
-  { cmd: 'apsis ir <file>', desc: 'Dump optimized `ApsisIR` (after CTFE, leaf inlining, strength reduction, LICM, CSE, DSE, and jump-threading).' },
-  { cmd: 'apsis lift <file.c> [--verify]', desc: 'Lift pure C11 functions into `.apsis` without Clang and prove equivalence against the VM.' },
+  { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
+  { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
+  { cmd: 'apsis lift <file.c | binary> [--verify]', desc: 'Lift C11 source or Mach-O ARM64 / ELF64 binaries into `.apsis` without Clang/LLVM and prove semantic equivalence.' },
   { cmd: 'apsis repair <file.apsis> [--apply]', desc: 'Counterexample-guided automatic contract repair for failing `requires`/`ensures`.' },
   { cmd: 'apsis snap / diff / audit / repl', desc: 'Merkle-tree AST proof snapshots, semantic diffs, JSON compliance audits, and interactive REPL.' }
 ];
@@ -87,10 +93,10 @@ const TARGETS = [
 ];
 
 const CRATES = [
-  { name: 'crates/apsis-core', role: 'Frontend, Type System & Formal Verification', modules: 'lexer, parser, ast, checker, smt (AoRTE / @depends / interval prover), mono, loader (28 std.* modules), literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
-  { name: 'crates/apsis-ir', role: '16-Byte SoA IR, Optimizer, Autodiff & VM', modules: 'ir, opt (CTFE, inlining, strength reduction, LICM, CSE, DSE, jump-threading), autodiff (1st/2nd-order), crystallize, quantum, vm (hash-chained replay)' },
-  { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64, arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64, rv64_emu, wasm, gpu (PTX/Metal/SPIR-V/WGSL), qasm, r1cs, concurrency' },
-  { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver & LSP', modules: 'main (check/test/run/build/doc/fmt/lift/repair/snap/audit), lsp (JSON-RPC 2.0), repl, playground' },
+  { name: 'crates/apsis-core', role: 'Frontend, Type System & Formal Verification', modules: 'lexer, parser, ast, checker, smt (omega / grind / cc / @lemma / AoRTE / interval prover), mono, loader (29 std.* modules), literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
+  { name: 'crates/apsis-ir', role: '16-Byte SoA IR, O3 Optimizer, Autodiff & VM', modules: 'ir, opt (CTFE, inlining, demanded-bits mask elim, 4x diamond loop unrolling, LICM, CSE, DSE, jump-threading), autodiff (1st/2nd-order), crystallize, quantum, vm (hash-chained replay)' },
+  { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64 (MADD/TST/UBFX/CSEL/batched Arena), arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64, rv64_emu, wasm (wasm32 + wasip1), gpu (PTX/Metal/SPIR-V/WGSL), qasm (QASM3 + QIR), r1cs, bin_lift, concurrency' },
+  { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver & LSP', modules: 'main (check/test/bench/fuzz/verify-codegen/run/build/doc/fmt/lift/repair/snap/audit), lsp (JSON-RPC 2.0), repl, playground' },
   { name: 'crates/apsis-wasm', role: 'Zero-Dependency WebAssembly Compiler Bridge', modules: 'lib (`apsis_alloc`, `apsis_free`, `apsis_check_and_run` C-ABI JSON bridge for browsers)' }
 ];
 
@@ -239,13 +245,15 @@ function renderErrors() {
   return `
     <div class="ref-card">
       <h1>Compiler Diagnostic &amp; Error Codes</h1>
-      <p class="ref-lead">Static compile-time guarantees enforced by the type checker, linearity checker, Tier-1 physics/geometry solver, and <code>apsis-smt</code>.</p>
-      <table class="ref-table">
-        <thead><tr><th>Code</th><th>Category</th><th>Meaning</th></tr></thead>
-        <tbody>
-          ${ERROR_CODES.map((e) => `<tr><td><span class="ref-pill err">${esc(e.code)}</span></td><td>${esc(e.cat)}</td><td>${esc(e.summary)}</td></tr>`).join('')}
-        </tbody>
-      </table>
+      <p class="ref-lead">Static compile-time guarantees enforced by the type checker, linearity checker, Tier-1 physics/geometry solver, and <code>apsis-smt</code> (<code>omega</code>/<code>grind</code>/<code>cc</code>).</p>
+      <div class="ref-table-wrap" tabindex="0" role="region" aria-label="Compiler diagnostic error codes">
+        <table class="ref-table">
+          <thead><tr><th>Code</th><th>Category</th><th>Meaning</th></tr></thead>
+          <tbody>
+            ${ERROR_CODES.map((e) => `<tr><td><span class="ref-pill err">${esc(e.code)}</span></td><td>${esc(e.cat)}</td><td>${formatInlineCode(e.summary)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
     </div>`;
 }
 
@@ -253,16 +261,18 @@ function renderCli() {
   return `
     <div class="ref-card">
       <h1>CLI Toolchain &amp; 18 Compilation Targets</h1>
-      <p class="ref-lead">Single zero-dependency binary: <code>cargo run -p apsis-cli -- &lt;command&gt;</code>.</p>
+      <p class="ref-lead">Single zero-dependency binary: <code>apsis &lt;command&gt;</code> (or <code>cargo run -p apsis-cli -- &lt;command&gt;</code>).</p>
       <h3>CLI Commands</h3>
-      ${CLI_COMMANDS.map((c) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(c.cmd)}</span></div><div class="ref-meta">${esc(c.desc)}</div></div>`).join('')}
+      ${CLI_COMMANDS.map((c) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(c.cmd)}</span></div><div class="ref-meta">${formatInlineCode(c.desc)}</div></div>`).join('')}
       <h3>18 Compilation Targets (Zero-LLVM)</h3>
-      <table class="ref-table">
-        <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
-        <tbody>
-          ${TARGETS.map((t) => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.kind)}</td><td>${esc(t.container)}</td><td>${esc(t.notes)}</td></tr>`).join('')}
-        </tbody>
-      </table>
+      <div class="ref-table-wrap" tabindex="0" role="region" aria-label="18 compilation targets">
+        <table class="ref-table">
+          <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
+          <tbody>
+            ${TARGETS.map((t) => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.kind)}</td><td>${esc(t.container)}</td><td>${formatInlineCode(t.notes)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
     </div>`;
 }
 
@@ -336,9 +346,28 @@ function renderSearchResults(q) {
     </div>`;
 }
 
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('ref-sidebar');
+  const toggle = document.getElementById('ref-mobile-toggle');
+  if (sidebar && toggle) {
+    sidebar.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function updateMobileLabel(view) {
+  const lbl = document.getElementById('ref-mobile-label');
+  if (!lbl) return;
+  const activeBtn = document.querySelector(`.ref-nav-btn[data-view="${CSS.escape(view)}"]`);
+  const title = activeBtn ? activeBtn.querySelector('span')?.textContent || activeBtn.textContent : view;
+  lbl.textContent = `Section: ${title.trim()}`;
+}
+
 function showView(view, pushHash = true) {
   ACTIVE_VIEW = view;
   setActiveButton(view);
+  updateMobileLabel(view);
+  closeMobileSidebar();
   const main = document.getElementById('ref-main');
   if (view === 'overview') {
     main.innerHTML = renderOverview();
@@ -393,8 +422,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   REF_DATA = await resp.json();
   renderSidebar();
 
+  const mobileToggle = document.getElementById('ref-mobile-toggle');
+  const sidebar = document.getElementById('ref-sidebar');
+  if (mobileToggle && sidebar) {
+    mobileToggle.addEventListener('click', () => {
+      const next = !sidebar.classList.contains('is-open');
+      sidebar.classList.toggle('is-open', next);
+      mobileToggle.setAttribute('aria-expanded', String(next));
+    });
+  }
+
   const search = document.getElementById('ref-search');
   search.addEventListener('input', () => {
+    closeMobileSidebar();
     const q = search.value.trim();
     if (!q) {
       showView(ACTIVE_VIEW, false);
