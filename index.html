@@ -38,7 +38,7 @@
   <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 18 direct targets and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
-  <link rel="stylesheet" href="/styles.css?v=20261219d">
+  <link rel="stylesheet" href="/styles.css?v=20261219g">
 
   <script type="application/ld+json">
     {
@@ -311,67 +311,158 @@
       </div>
     </section>
 
-    <!-- LIVE WASM32 FLIGHT SAFETY SIMULATOR -->
+    <!-- LIVE 3D EXOPLANET ORBIT & PROMETHEUS-CLASS SPACECRAFT SIMULATOR -->
     <section id="live-sim" class="section section-alt">
       <div class="container">
         <header class="section-head">
-          <h2>Live Wasm32 Epistemic Safety-Envelope Simulator</h2>
+          <h2>3D Exoplanet Orbit &amp; Deep-Space Epistemic Flight Deck</h2>
           <p>
-            Compiled directly from <code>examples/66_orbital_safety_sim.apsis</code> to a <strong>3.7 KB zero-LLVM <code>wasm32</code> binary</strong> running at 60 FPS. Toggle <code>Claim[f64].verify_or(...)</code> off and inject an adversarial AI thrust spike to watch the difference.
+            Real-time WebGL2 3D exoplanet, atmosphere, rings, Keplerian <em>Periapsis</em>/<em>Apoapsis</em> orbit, and an articulated quad-nacelle exploratory vessel driven at 60 FPS by a <strong>7.9 KB zero-LLVM <code>wasm32</code> flight kernel</strong> compiled from <code>examples/66_orbital_safety_sim.apsis</code>. Drag to rotate 360&deg; in 3D, zoom in on the gimballing ion nacelles, or inject a rogue alien burn to test <code>Claim[f64].verify_or(...)</code>.
           </p>
         </header>
 
         <div class="sim-shell">
           <div class="sim-stage">
             <div class="sim-stage-bar">
-              <span>examples/66_orbital_safety_sim.apsis &rarr; drone_sim.wasm (3,744 B)</span>
-              <span id="sim-hud-badge" style="color:#34d399;font-weight:600;">&#x2713; Epistemic Gate Active</span>
+              <span>&#x23E3; USCSS APSIS-01 &middot; 66_orbital_safety_sim.apsis &rarr; drone_sim.wasm</span>
+              <span id="sim-hud-badge" style="color:#34d399;font-weight:600;">&#x25C8; Wasm32 Epistemic Gate ARMED &middot; 0 B Heap</span>
             </div>
-            <canvas id="lander-canvas" class="sim-canvas" width="680" height="320" aria-label="Interactive orbital lander altitude safety envelope simulator. Click or tap to set target altitude."></canvas>
-          </div>
 
-          <div class="sim-panel">
-            <dl class="sim-metrics">
+            <div class="sim-viewport-wrap">
+              <canvas id="lander-canvas" class="sim-canvas" width="760" height="460" tabindex="0" aria-label="Interactive 3D exoplanet orbit and quad-nacelle exploratory spacecraft viewport. Drag to rotate camera in 3D; use camera and flight deck controls to zoom and vector ion thrusters."></canvas>
+
+              <!-- Top Holographic HUD Overlay Row (wraps cleanly on narrow mobile viewports) -->
+              <div class="sim-hud-top-bar">
+                <div class="sim-cam-toolbar" role="group" aria-label="3D camera mode">
+                  <button type="button" class="sim-cam-pill is-active" data-cam-mode="chase" aria-pressed="true">Chase 3D</button>
+                  <button type="button" class="sim-cam-pill" data-cam-mode="orrery" aria-pressed="false">Orrery 3D</button>
+                  <button type="button" class="sim-cam-pill" data-cam-mode="bridge" aria-pressed="false">Nose Cam</button>
+                </div>
+
+                <div class="sim-zoom-hud" role="group" aria-label="3D viewport zoom">
+                  <button type="button" id="sim-zoom-in" class="sim-hud-icon-btn" aria-label="Zoom in 3D camera">+</button>
+                  <button type="button" id="sim-zoom-out" class="sim-hud-icon-btn" aria-label="Zoom out 3D camera">&minus;</button>
+                  <button type="button" id="sim-cam-reset" class="sim-hud-icon-btn" aria-label="Reset 3D camera angle">&#x27F2;</button>
+                </div>
+              </div>
+
+              <!-- Projected 3D Holographic Orbital Pins -->
+              <div id="sim-marker-pe" class="sim-3d-pin sim-pin-pe" aria-hidden="true">&#x25C8; PERIAPSIS</div>
+              <div id="sim-marker-ap" class="sim-3d-pin sim-pin-ap" aria-hidden="true">&#x25C8; APOAPSIS</div>
+              <div id="sim-marker-ship" class="sim-3d-pin sim-pin-ship" aria-hidden="true">&#x27C1; APSIS-01</div>
+
+              <div class="sim-viewport-hint" aria-hidden="true">
+                Drag to orbit 360&deg; &middot; Pinch or Shift+Scroll to zoom &middot; Double-click to re-center
+              </div>
+            </div>
+
+            <!-- Live Holographic Telemetry Strip -->
+            <dl class="sim-telemetry-strip">
               <div class="sim-metric">
-                <dt>Altitude / Target</dt>
-                <dd id="sim-alt">100.0 m / 100 m</dd>
+                <dt>Orbital Altitude</dt>
+                <dd id="sim-alt">3,360 km</dd>
               </div>
               <div class="sim-metric">
-                <dt>Vertical Velocity</dt>
-                <dd id="sim-vel">+0.0 m/s</dd>
+                <dt>Velocity &amp; Eccentricity</dt>
+                <dd id="sim-vel">6.63 km/s (e=0.09)</dd>
               </div>
               <div class="sim-metric">
-                <dt>AI Claim &rarr; Thrust</dt>
-                <dd id="sim-thrust">9.8 &rarr; 9.8 m/s&sup2;</dd>
+                <dt>Periapsis / Apoapsis</dt>
+                <dd id="sim-apsis-pair">3,360 / 4,920 km</dd>
+              </div>
+              <div class="sim-metric">
+                <dt>Claim &rarr; Nacelle Thrust</dt>
+                <dd id="sim-thrust">0.2 &rarr; 0.2 m/s&sup2;</dd>
               </div>
               <div class="sim-metric">
                 <dt>Gate Intercepts</dt>
-                <dd id="sim-intercepts">0 spikes blocked</dd>
+                <dd id="sim-intercepts">0 blocked</dd>
               </div>
             </dl>
+          </div>
 
-            <div class="sim-controls">
-              <button type="button" id="sim-toggle-gate" class="sim-btn sim-btn-gate" aria-pressed="true">
-                &#x1F6E1; Claim[f64].verify_or(...) Gate: ON (Protected)
+          <!-- ALIEN / PROMETHEUS HOLOGRAPHIC FLIGHT & EPISTEMIC DECK -->
+          <div class="sim-panel sim-alien-deck">
+            <div class="sim-deck-header">
+              <span class="sim-glyph">&#x232C;</span>
+              <span>HOLOGRAPHIC FLIGHT &amp; NACELLE VECTOR CONSOLE</span>
+            </div>
+
+            <!-- Quad-Nacelle Thruster Vector Pad -->
+            <div class="sim-vector-grid" role="group" aria-label="Quad-nacelle ion thruster vector burns">
+              <button type="button" id="sim-burn-pro" class="sim-btn sim-btn-holo">
+                &#x25B2; Prograde (+&Delta;v)
               </button>
-              <button type="button" id="sim-spike-hi" class="sim-btn sim-btn-spike">
-                &#x26A1; AI Thrust Spike (+48 m/s&sup2;)
+              <button type="button" id="sim-burn-retro" class="sim-btn sim-btn-holo">
+                &#x25BC; Retrograde (&minus;&Delta;v)
               </button>
-              <button type="button" id="sim-spike-lo" class="sim-btn sim-btn-spike">
-                &#x26A0; AI Cutout (-12 m/s&sup2;)
+              <button type="button" id="sim-burn-out" class="sim-btn sim-btn-holo">
+                &#x25C8; Radial Out (+Alt)
               </button>
-              <button type="button" id="sim-gust" class="sim-btn">
-                &#x1F32C; Wind / Downdraft
-              </button>
-              <button type="button" id="sim-reset" class="sim-btn">
-                &#x21BA; Reset Lander
+              <button type="button" id="sim-burn-in" class="sim-btn sim-btn-holo">
+                &#x25CE; Radial In (&minus;Alt)
               </button>
             </div>
 
-            <pre class="sim-code-snippet"><code>proposal: Claim[f64] = claim(ai_proposal)
+            <!-- Sliders: 3D Zoom, Target Orbit Altitude, 3D Orbital Inclination -->
+            <div class="sim-sliders">
+              <div class="sim-slider-row">
+                <div class="sim-slider-head">
+                  <label for="sim-zoom-slider">3D Optics Zoom</label>
+                  <span class="sim-slider-sub">Hull &harr; System</span>
+                </div>
+                <input type="range" id="sim-zoom-slider" class="sim-range" min="0.5" max="2.6" step="0.02" value="1.0">
+              </div>
+
+              <div class="sim-slider-row">
+                <div class="sim-slider-head">
+                  <label for="sim-target-slider">Target Orbital Altitude</label>
+                  <span id="sim-target-val" class="sim-slider-val">3,360 km</span>
+                </div>
+                <input type="range" id="sim-target-slider" class="sim-range" min="1500" max="8400" step="60" value="3360">
+              </div>
+
+              <div class="sim-slider-row">
+                <div class="sim-slider-head">
+                  <label for="sim-inc-slider">3D Orbital Plane Tilt</label>
+                  <span id="sim-inc-val" class="sim-slider-val">+21&deg;</span>
+                </div>
+                <input type="range" id="sim-inc-slider" class="sim-range" min="-45" max="45" step="1" value="21">
+              </div>
+
+              <div class="sim-warp-row">
+                <span class="sim-warp-label">Time Dilation</span>
+                <div class="sim-warp-pills" role="group" aria-label="Orbital time dilation">
+                  <button type="button" class="sim-warp-btn is-active" data-sim-warp="1" aria-pressed="true">1&times;</button>
+                  <button type="button" class="sim-warp-btn" data-sim-warp="3" aria-pressed="false">3&times;</button>
+                  <button type="button" class="sim-warp-btn" data-sim-warp="7" aria-pressed="false">7&times;</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Epistemic Safety Gate & Alien Signal Overrides -->
+            <div class="sim-controls">
+              <button type="button" id="sim-toggle-gate" class="sim-btn sim-btn-gate" aria-pressed="true">
+                &#x1F6E1; Claim[f64].verify_or(...) Gate: <span class="gate-state-text">ARMED (Verified)</span>
+              </button>
+              <button type="button" id="sim-spike-lo" class="sim-btn sim-btn-spike">
+                &#x27C1; Alien Dive Override (&minus;2.7 G)
+              </button>
+              <button type="button" id="sim-spike-hi" class="sim-btn sim-btn-spike">
+                &#x26A1; Hyper-Escape Spike (+2.8 G)
+              </button>
+              <button type="button" id="sim-gust" class="sim-btn">
+                &#x2604; Gravity Shear Anomaly
+              </button>
+              <button type="button" id="sim-reset" class="sim-btn">
+                &#x21BA; Circularize Orbit
+              </button>
+            </div>
+
+            <pre class="sim-code-snippet"><code>proposal: Claim[f64] = claim(alien_ur)
 return proposal.verify_or(
-    |u| u &gt;= 0.0 &amp;&amp; u &lt;= 22.0 &amp;&amp; abs(u - fb) &lt;= 4.5,
-    verified_pd_thrust(alt_m, target_m, vel_mps),
+    |u| abs(u - fb) &lt;= 0.22 &amp;&amp; (r + vr*0.35 + u*0.12) &gt;= 1.20,
+    orbital_pd_radial(r, target_r, vr, vt),
 )</code></pre>
           </div>
         </div>
@@ -653,7 +744,7 @@ return proposal.verify_or(
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261219d" defer></script>
-  <script type="module" src="/app.js?v=20261219d"></script>
+  <script src="/nav.js?v=20261219g" defer></script>
+  <script type="module" src="/app.js?v=20261219g"></script>
 </body>
 </html>
