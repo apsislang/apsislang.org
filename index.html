@@ -38,7 +38,7 @@
   <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 18 direct targets and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
-  <link rel="stylesheet" href="/styles.css?v=20261219g">
+  <link rel="stylesheet" href="/styles.css?v=20261220a">
 
   <script type="application/ld+json">
     {
@@ -67,7 +67,7 @@
           "name": "Apsis Compiler (apsis)",
           "applicationCategory": "DeveloperApplication",
           "operatingSystem": "macOS, Linux, Windows, WebAssembly, Freestanding ARM64, Freestanding RISC-V",
-          "softwareVersion": "0.1.0-stage0",
+          "softwareVersion": "0.2.0",
           "license": "https://www.apache.org/licenses/LICENSE-2.0",
           "url": "https://apsislang.org/",
           "codeRepository": "https://github.com/apsislang/apsis",
@@ -140,7 +140,7 @@
           <li><a href="#benchmarks">Native Benchmarks</a></li>
           <li><a href="#explorer">Code Examples</a></li>
           <li><a href="#targets">18 Compilation Targets</a></li>
-          <li><a href="#faq">FAQ &amp; Status</a></li>
+          <li><a href="#faq">Roadmap &amp; FAQ</a></li>
         </ul>
       </nav>
       <div class="nav-drawer-foot">
@@ -674,50 +674,185 @@ return proposal.verify_or(
       </div>
     </section>
 
-    <!-- FAQ -->
+    <!-- ROADMAP & FAQ -->
     <section id="faq" class="section section-alt">
       <div class="container faq-wrap">
         <header class="section-head">
-          <h2>FAQ &amp; Current Status</h2>
+          <h2 id="faq-heading">Roadmap &amp; FAQ</h2>
+          <p>
+            Where the sovereign Zero-LLVM toolchain stands today—and the engineering milestones ahead from Stage-0 seed to full self-hosted silicon &amp; cluster qualification.
+          </p>
         </header>
 
         <div class="faq-list">
-          <details name="apsis-faq" open>
+          <details class="faq-roadmap-item" open>
             <summary>What is implemented today vs. still on the roadmap?</summary>
-            <p>
-              Apsis <strong>Stage-0 (pure-Rust seed compiler)</strong> is feature-complete with zero external crates.
-              The parser, MVS/linearity/epistemic/unit/frame/AURA/Austral/Koka checkers, <code>@isr</code>/<code>@perceive</code>/<code>where</code>/<code>with_ancilla</code>/<code>@static_assert</code>/<code>@embed_file</code>/<code>or { ... }</code>, cycle-accurate WCET estimator (<code>E0416</code>), automated <code>omega</code>/<code>grind</code>/<code>cc</code> + modular <code>@lemma</code> + <code>proof_hole()</code> (<code>E0518</code>) + nonlinear/BV interval prover + SMT-LIB2/Z3 bridge
-              (SPARK AoRTE <code>E0509</code>&ndash;<code>E0518</code>), 16-byte <code>ApsisIR</code> O3 optimizer, FlashAttention/MXFP4 VM kernels, autodiff/adjoint transforms,
-              VM + <code>.apsislog</code> deterministic replay, native <code>!FS</code> POSIX syscalls, <code>apsis.toml</code> workspace &amp; path dependencies, <code>apsis-lsp</code> with <code>std.*</code> doc hover &amp; inlay hints, Stage-1 self-hosted <code>selfhost/</code> ARM64 ELF64 compiler, multi-function Mach-O/ELF64 <code>apsis lift</code>, <code>apsis verify-codegen</code> O3 byte-determinism &amp; multi-ISA machine-code semantic equivalence prover, inferred <code>.{ ... }</code> &amp; <code>.Variant</code> shorthands, <code>guard</code>/<code>errdefer</code>/labeled loops/wrapping &amp; saturating ops/<code>@endian</code>/proven <code>unreachable()</code>, parallel <code>apsis check</code>/<code>test</code>/<code>bench</code>/<code>fuzz</code>, and 18 backends (including <code>wasip1</code> &amp; QIR 1.0) are implemented and tested across 64 golden examples and 149+ unit/codegen/WASM tests.
-              Full Stage-1/2 self-hosting (writing <code>apsisc</code> in Apsis) and hardware RDMA/MIPI drivers are the next major milestones.
-            </p>
+
+            <div class="rm-board">
+              <!-- Top KPI Strip -->
+              <ul class="rm-kpis" role="list">
+                <li class="rm-kpi">
+                  <span class="rm-kpi-val rm-emerald-txt">v0.2.0</span>
+                  <span class="rm-kpi-lbl">Stage-0 Seed Complete</span>
+                  <span class="rm-kpi-sub">0 Rust crates &middot; 0 LLVM</span>
+                </li>
+                <li class="rm-kpi">
+                  <span class="rm-kpi-val rm-cobalt-txt">18 / 18</span>
+                  <span class="rm-kpi-lbl">Direct Targets Live</span>
+                  <span class="rm-kpi-sub">CPU &middot; GPU &middot; QPU &middot; Wasm &middot; ZK</span>
+                </li>
+                <li class="rm-kpi">
+                  <span class="rm-kpi-val rm-amber-txt">67</span>
+                  <span class="rm-kpi-lbl">Verified Golden Suites</span>
+                  <span class="rm-kpi-sub">~3 ms multi-core check</span>
+                </li>
+                <li class="rm-kpi">
+                  <span class="rm-kpi-val rm-violet-txt">SHA-256</span>
+                  <span class="rm-kpi-lbl">Stage-2 Fixed Point</span>
+                  <span class="rm-kpi-sub">Native ARM64 <code>apsisc</code></span>
+                </li>
+              </ul>
+
+              <!-- Ordered Milestone Timeline -->
+              <ol class="rm-timeline" role="list">
+                <!-- STAGE 0 -->
+                <li class="rm-stage rm-stage-done">
+                  <div class="rm-rail" aria-hidden="true">
+                    <span class="rm-node rm-node-done">&#x2713;</span>
+                  </div>
+                  <div class="rm-card">
+                    <div class="rm-card-head">
+                      <div class="rm-title-group">
+                        <span class="rm-eyebrow rm-eyebrow-done">STAGE 0 &middot; PURE-RUST SEED</span>
+                        <h3 id="rm-s0-title" class="rm-title">Sovereign Zero-LLVM Compiler, Prover &amp; 18 Backends</h3>
+                      </div>
+                      <span class="rm-pill rm-pill-done">&#x2713; Shipped &middot; 100%</span>
+                    </div>
+                    <progress class="rm-progress rm-progress-done" value="100" max="100" aria-labelledby="rm-s0-title"></progress>
+
+                    <ul class="rm-subgrid" role="list">
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Surface Language &amp; Ergonomics</span>
+                        <p>MVS (<code>let</code>/<code>inout</code>/<code>take</code>), <code>~Arena</code>/<code>~Qubit</code>/<code>~Budget</code> linearity, SI <code>unit</code>s &amp; <code>Pose[A -&gt; B]</code>, generics/<code>trait</code>/<code>where</code>, <code>BitSet[Enum]</code>, <code>@property</code>, <code>typeof</code>/<code>static if</code>/<code>static for</code>, Clojure transducers, Erlang <code>&lt;&lt;...&gt;&gt;</code> bitstrings, <code>defer</code>/<code>errdefer</code>/<code>okdefer</code>, and 10 <code>@literal</code> validators.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Formal Prover &amp; Safety Gates</span>
+                        <p>Built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + modular <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0521</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> epistemic gates, constant-time <code>Secret[T]</code>, AURA/Austral/Koka effects, cycle-accurate <code>@envelope(wcet)</code>, and 8 cert profiles.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 18 Backends</span>
+                        <p>O3 optimizer (4-wide affine ring, LICM, CSE, DSE, 4&times; diamond unroll), 1st/2nd-order <code>value_and_grad</code> &amp; quantum <code>adjoint</code>/<code>with_ancilla</code>, FlashAttention/MXFP4, Mach-O/ELF64/PE32+, <code>wasm32</code>/<code>wasip1</code>, PTX/Metal/SPIR-V/WGSL, QASM3/QIR 1.0, and BN254 R1CS.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Tooling &amp; Codegen Equivalence</span>
+                        <p><code>apsis verify-codegen</code> O3 determinism &amp; multi-ISA machine-code prover, zero-Clang C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, <code>apsis repair</code>, <code>.apsislog</code> replay, 29 <code>std.*</code> modules, native <code>!FS</code> syscalls, <code>apsis.toml</code> workspaces, and <code>apsis lsp</code> + VS Code extension.</p>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- STAGE 1 -> 2 -->
+                <li class="rm-stage rm-stage-active">
+                  <div class="rm-rail" aria-hidden="true">
+                    <span class="rm-node rm-node-active"></span>
+                  </div>
+                  <div class="rm-card">
+                    <div class="rm-card-head">
+                      <div class="rm-title-group">
+                        <span class="rm-eyebrow rm-eyebrow-active">STAGE 1 &rarr; 2 &middot; SELF-HOSTED BOOTSTRAP</span>
+                        <h3 id="rm-s1-title" class="rm-title">Full <code>apsisc</code> Compiler &amp; Prover Written in Pure Apsis</h3>
+                      </div>
+                      <span class="rm-pill rm-pill-active">In Progress &middot; 65%</span>
+                    </div>
+                    <progress class="rm-progress rm-progress-active" value="65" max="100" aria-labelledby="rm-s1-title"></progress>
+
+                    <div class="rm-split">
+                      <div class="rm-split-col rm-split-shipped">
+                        <span class="rm-split-tag rm-emerald-txt">&#x2713; Proved in CI Today</span>
+                        <p><code>selfhost/lexer.apsis</code> + <code>selfhost/compiler.apsis</code> compile multi-function recursive <code>.apsis</code> programs via <code>&lt;&lt;...&gt;&gt;</code> ARMv8-A encoders into runnable ARM64 ELF64 binaries with a byte-identical Stage-1/Stage-2 <code>SHA-256</code> fixed point.</p>
+                      </div>
+                      <div class="rm-split-col">
+                        <span class="rm-split-tag rm-cobalt-txt">&rarr; Active Milestone</span>
+                        <p>Port the full surface grammar, Tier-1 SI unit/frame/shape unifier, <code>omega</code>/<code>grind</code> SMT solver, and all 18 <code>apsis-codegen</code> emitters into pure <code>.apsis</code> so Stage-2 completely retires the Rust seed.</p>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+
+                <!-- STAGE 3 -->
+                <li class="rm-stage">
+                  <div class="rm-rail" aria-hidden="true">
+                    <span class="rm-node rm-node-amber"></span>
+                  </div>
+                  <div class="rm-card">
+                    <div class="rm-card-head">
+                      <div class="rm-title-group">
+                        <span class="rm-eyebrow rm-eyebrow-amber">STAGE 3 &middot; SILICON DMA &amp; CLUSTER RUNTIME</span>
+                        <h3 id="rm-s3-title" class="rm-title">Hardware Sensor Drivers, RDMA Collectives &amp; Live <code>apsisd</code></h3>
+                      </div>
+                      <span class="rm-pill rm-pill-amber">Hardware Bring-Up &middot; 25%</span>
+                    </div>
+                    <progress class="rm-progress rm-progress-amber" value="25" max="100" aria-labelledby="rm-s3-title"></progress>
+
+                    <ul class="rm-checklist" role="list">
+                      <li>Zero-copy MIPI/CSI-2 camera &amp; LiDAR DMA ring drivers backing <code>@perceive</code> unified memory arenas</li>
+                      <li>Multi-node InfiniBand &amp; RoCEv2 RDMA collective scheduler for <code>@shard(tp, dp)</code> distributed tensor meshes</li>
+                      <li>Always-on <code>apsisd</code> daemon for lock-free RCU <code>@crystallize</code> hot-swapping &amp; conformal OOD drift telemetry</li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- STAGE 4 -->
+                <li class="rm-stage">
+                  <div class="rm-rail" aria-hidden="true">
+                    <span class="rm-node rm-node-violet"></span>
+                  </div>
+                  <div class="rm-card">
+                    <div class="rm-card-head">
+                      <div class="rm-title-group">
+                        <span class="rm-eyebrow rm-eyebrow-violet">STAGE 4 &middot; QUALIFICATION &amp; ECOSYSTEM</span>
+                        <h3 id="rm-s4-title" class="rm-title">Certification Toolkits, GPU Quantum Sim &amp; Signed Registry</h3>
+                      </div>
+                      <span class="rm-pill rm-pill-violet">Planned &middot; 10%</span>
+                    </div>
+                    <progress class="rm-progress rm-progress-violet" value="10" max="100" aria-labelledby="rm-s4-title"></progress>
+
+                    <ul class="rm-checklist" role="list">
+                      <li>GPU tensor-network backend for large-qubit hybrid classical-quantum <code>value_and_grad</code> simulation</li>
+                      <li>DO-178C Level A, ISO 26262 ASIL-D &amp; IEC 61508 SIL-4 qualification kits for <code>&#8209;&#8209;cert</code> proof-carrying binaries</li>
+                      <li>Content-addressed package registry with Ed25519/ML-DSA signatures and Merkle proof-lock verification</li>
+                    </ul>
+                  </div>
+                </li>
+              </ol>
+            </div>
           </details>
 
-          <details name="apsis-faq">
+          <details>
             <summary>Why compile without LLVM or C++?</summary>
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 64 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 67 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
-          <details name="apsis-faq">
+          <details>
             <summary>How does Apsis relate to Rust, Zig, Hylo, Koka, and SPARK?</summary>
             <p>
               Apsis combines Hylo/Swift-style Mutable Value Semantics (no <code>'a</code> lifetimes),
               Austral-style linear types and import capability firewalls, Koka-style algebraic effects and effect polymorphism,
-              Zig-style freestanding clarity and <code>defer</code>, and AdaCore SPARK-style static AoRTE/contract proofs—alongside
+              Zig/D-style freestanding clarity and <code>defer</code>/<code>errdefer</code>/<code>okdefer</code>, and AdaCore SPARK-style static AoRTE/contract proofs—alongside
               compile-time SI units, 3D frames, tensor shapes, and epistemic <code>Claim[T]</code> gates.
             </p>
           </details>
 
-          <details name="apsis-faq">
+          <details>
             <summary>How do I build and run it locally?</summary>
             <p>
               Install a prebuilt single binary with <code>curl -fsSL https://apsislang.org/install.sh | sh</code>, or clone <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">github.com/apsislang/apsis</a>
               and run <code>cargo test</code>, <code>cargo run -p apsis-cli -- test examples</code>,
-              or <code>cargo run -p apsis-cli -- run examples/52_aura_austral_koka_hylo.apsis --target all</code>.
+              or <code>cargo run -p apsis-cli -- run examples/67_dlang_and_delphi_seven.apsis --target all</code>.
               Licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
             </p>
           </details>
