@@ -38,7 +38,7 @@
   <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 18 direct targets and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
-  <link rel="stylesheet" href="/styles.css?v=20261219c">
+  <link rel="stylesheet" href="/styles.css?v=20261219d">
 
   <script type="application/ld+json">
     {
@@ -237,11 +237,11 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">64 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">66 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">149+ unit + 59 @test fns</dd>
+            <dd class="fact-accent-violet">150+ unit + 71 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -311,6 +311,73 @@
       </div>
     </section>
 
+    <!-- LIVE WASM32 FLIGHT SAFETY SIMULATOR -->
+    <section id="live-sim" class="section section-alt">
+      <div class="container">
+        <header class="section-head">
+          <h2>Live Wasm32 Epistemic Safety-Envelope Simulator</h2>
+          <p>
+            Compiled directly from <code>examples/66_orbital_safety_sim.apsis</code> to a <strong>3.7 KB zero-LLVM <code>wasm32</code> binary</strong> running at 60 FPS. Toggle <code>Claim[f64].verify_or(...)</code> off and inject an adversarial AI thrust spike to watch the difference.
+          </p>
+        </header>
+
+        <div class="sim-shell">
+          <div class="sim-stage">
+            <div class="sim-stage-bar">
+              <span>examples/66_orbital_safety_sim.apsis &rarr; drone_sim.wasm (3,744 B)</span>
+              <span id="sim-hud-badge" style="color:#34d399;font-weight:600;">&#x2713; Epistemic Gate Active</span>
+            </div>
+            <canvas id="lander-canvas" class="sim-canvas" width="680" height="320" aria-label="Interactive orbital lander altitude safety envelope simulator. Click or tap to set target altitude."></canvas>
+          </div>
+
+          <div class="sim-panel">
+            <dl class="sim-metrics">
+              <div class="sim-metric">
+                <dt>Altitude / Target</dt>
+                <dd id="sim-alt">100.0 m / 100 m</dd>
+              </div>
+              <div class="sim-metric">
+                <dt>Vertical Velocity</dt>
+                <dd id="sim-vel">+0.0 m/s</dd>
+              </div>
+              <div class="sim-metric">
+                <dt>AI Claim &rarr; Thrust</dt>
+                <dd id="sim-thrust">9.8 &rarr; 9.8 m/s&sup2;</dd>
+              </div>
+              <div class="sim-metric">
+                <dt>Gate Intercepts</dt>
+                <dd id="sim-intercepts">0 spikes blocked</dd>
+              </div>
+            </dl>
+
+            <div class="sim-controls">
+              <button type="button" id="sim-toggle-gate" class="sim-btn sim-btn-gate" aria-pressed="true">
+                &#x1F6E1; Claim[f64].verify_or(...) Gate: ON (Protected)
+              </button>
+              <button type="button" id="sim-spike-hi" class="sim-btn sim-btn-spike">
+                &#x26A1; AI Thrust Spike (+48 m/s&sup2;)
+              </button>
+              <button type="button" id="sim-spike-lo" class="sim-btn sim-btn-spike">
+                &#x26A0; AI Cutout (-12 m/s&sup2;)
+              </button>
+              <button type="button" id="sim-gust" class="sim-btn">
+                &#x1F32C; Wind / Downdraft
+              </button>
+              <button type="button" id="sim-reset" class="sim-btn">
+                &#x21BA; Reset Lander
+              </button>
+            </div>
+
+            <pre class="sim-code-snippet"><code>proposal: Claim[f64] = claim(ai_proposal)
+return proposal.verify_or(
+    |u| u &gt;= 0.0 &amp;&amp; u &lt;= 22.0 &amp;&amp; abs(u - fb) &lt;= 4.5,
+    verified_pd_thrust(alt_m, target_m, vel_mps),
+)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- NATIVE BENCHMARKS -->
     <section id="benchmarks" class="section section-alt">
       <div class="container">
@@ -326,6 +393,8 @@
             <button type="button" role="tab" id="btab-lcg" aria-selected="true" aria-controls="bench-panel" class="bench-tab is-active" data-bench="lcg">bench_lcg</button>
             <button type="button" role="tab" id="btab-hash" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="hash">bench_hash_mix</button>
             <button type="button" role="tab" id="btab-arena32" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena32">bench_arena_32</button>
+            <button type="button" role="tab" id="btab-arena256" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena256">bench_arena_256</button>
+            <button type="button" role="tab" id="btab-transducer" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="transducer">bench_transducer</button>
             <button type="button" role="tab" id="btab-verified" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="verified">bench_verified_index</button>
             <button type="button" role="tab" id="btab-arena" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena">bench_arena</button>
           </div>
@@ -584,7 +653,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261219c" defer></script>
-  <script type="module" src="/app.js?v=20261219c"></script>
+  <script src="/nav.js?v=20261219d" defer></script>
+  <script type="module" src="/app.js?v=20261219d"></script>
 </body>
 </html>

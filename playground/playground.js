@@ -366,7 +366,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261219c');
+    const resp = await fetch('/assets/apsis.wasm?v=20261219d');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -541,6 +541,31 @@ function initPlayground() {
   const breakBtn = document.getElementById('pg-break');
   const shareBtn = document.getElementById('pg-share');
 
+  const tabBtns = Array.from(document.querySelectorAll('.pg-view-tab'));
+  let activeTab = 'run';
+  let lastViews = { run: '', ir: '', native: '', gpu: '', qasm: '', smt: '' };
+  let lastOk = true;
+
+  function renderActiveTab() {
+    if (!lastOk) {
+      output.textContent = lastViews.run;
+      return;
+    }
+    output.textContent = lastViews[activeTab] || lastViews.run;
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.pgTab || 'run';
+      tabBtns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      renderActiveTab();
+    });
+  });
+
   function loadPreset(key) {
     const p = PRESETS[key] || PRESETS.spark;
     editor.value = p.code;
@@ -551,25 +576,41 @@ function initPlayground() {
   function execute() {
     const src = editor.value;
     if (wasmExports) {
+      const t0 = performance.now();
       const res = runWasm(src);
+      const dt = (performance.now() - t0).toFixed(2);
       if (res.ok) {
-        statusBadge.textContent = 'Verified & Executed';
+        lastOk = true;
+        statusBadge.textContent = `Verified & Executed (${dt} ms)`;
         statusBadge.className = 'pg-badge ok';
-        output.textContent =
-          `✓ Verified (${res.types} types, ${res.functions} fns, ${res.contracts} contracts)\n` +
+        const runText =
+          `✓ Verified (${res.types} types, ${res.functions} fns, ${res.contracts} contracts, ${res.units} units, ${res.spaces} spaces) in ${dt} ms\n` +
           (res.stdout ? `\nstdout:\n${res.stdout}\n` : '') +
-          `\nmain() -> ${res.result}`;
+          `\nmain() -> ${res.result}\n\n` +
+          `Tip: switch tabs above to inspect live O3 ApsisIR, ARM64/x86_64/RV64 machine code, WebGPU WGSL / NVIDIA PTX 8.0, OpenQASM 3.0 / R1CS, and SMT-LIB2 proofs.`;
+        lastViews = {
+          run: runText,
+          ir: res.ir || runText,
+          native: res.native || runText,
+          gpu: res.gpu || runText,
+          qasm: res.qasm || runText,
+          smt: res.smt || runText,
+        };
       } else {
+        lastOk = false;
         statusBadge.textContent = 'Diagnostic Error';
         statusBadge.className = 'pg-badge err';
-        output.textContent = res.error;
+        lastViews = { run: res.error, ir: '', native: '', gpu: '', qasm: '', smt: '' };
       }
+      renderActiveTab();
       return;
     }
     const res = runClientFallback(src);
+    lastOk = res.ok;
     statusBadge.textContent = res.ok ? 'Verified' : 'Diagnostic Error';
     statusBadge.className = res.ok ? 'pg-badge ok' : 'pg-badge err';
-    output.textContent = res.output;
+    lastViews = { run: res.output, ir: res.output, native: res.output, gpu: res.output, qasm: res.output, smt: res.output };
+    renderActiveTab();
   }
 
   const outputPane = document.getElementById('pg-output-pane');

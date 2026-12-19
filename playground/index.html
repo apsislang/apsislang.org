@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css?v=20261219c">
+  <link rel="stylesheet" href="/styles.css?v=20261219d">
   <style>
     .pg-shell {
       padding: 2rem 0 4.5rem;
@@ -158,6 +158,36 @@
       resize: vertical;
       outline: none;
       tab-size: 4;
+    }
+    .pg-view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.5rem 0.85rem;
+      background: #131720;
+      border-bottom: 1px solid var(--code-border);
+    }
+    .pg-view-tab {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      color: #94a3b8;
+      border-radius: 5px;
+      padding: 0.26rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .pg-view-tab:hover {
+      color: #e2e8f0;
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+    .pg-view-tab.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.6);
     }
     .pg-output {
       flex: 1;
@@ -327,8 +357,16 @@
 
       <div id="pg-output-pane" class="pg-pane">
         <div class="pg-bar">
-          <span>Verification &amp; Execution Output</span>
+          <span>Multi-Target Compiler &amp; Proof Inspector</span>
           <span id="pg-status" class="pg-badge ok">Verified</span>
+        </div>
+        <div class="pg-view-tabs" role="tablist" aria-label="Compiler inspector views">
+          <button type="button" class="pg-view-tab is-active" role="tab" aria-selected="true" data-pg-tab="run">Run</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="ir">O3 IR</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="native">Native ISA</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="gpu">GPU (WGSL/PTX)</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="qasm">QPU / ZK</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="smt">SMT-LIB2</button>
         </div>
         <pre id="pg-output" class="pg-output" aria-live="polite"></pre>
       </div>
@@ -357,7 +395,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261219c" defer></script>
-  <script src="/playground/playground.js?v=20261219c" defer></script>
+  <script src="/nav.js?v=20261219d" defer></script>
+  <script src="/playground/playground.js?v=20261219d" defer></script>
 </body>
 </html>

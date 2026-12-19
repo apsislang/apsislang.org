@@ -423,7 +423,7 @@ function bindMainActions() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/docs/std-reference.json?v=20261219c');
+  const resp = await fetch('/docs/std-reference.json?v=20261219d');
   REF_DATA = await resp.json();
   renderSidebar();
 
