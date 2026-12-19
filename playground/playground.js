@@ -1,6 +1,89 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  clojure: {
+    file: 'examples/65_clojure_and_polyglot_ten.apsis',
+    code: `// Zero-Allocation Transducers, Bitstrings, [Enum]T, UFCS, Broadcast & calc Proofs
+enum FlightPhase { PreLaunch, Ascent, Orbit, Reentry }
+type LinkCfg = { channel: i64, baud: i64, retries: i64 }
+
+fn clamp_slot(lo: i64, x: i64, hi: i64) -> i64 {
+    return cond { x < lo => lo, x > hi => hi, _ => x }
+}
+fn scale_add(x: i64, factor: i64, bias: i64) -> i64 { return x * factor + bias }
+fn bump_in_place(inout v: i64, delta: i64) { v += delta }
+
+fn verified_margin(hi: i64, mid: i64, lo: i64) -> i64
+    requires hi - mid >= 3
+    requires mid - lo >= 5
+    ensures |r| r >= 8
+{
+    ghost calc {
+        hi - lo
+        == (hi - mid) + (mid - lo);
+        >= 3 + 5;
+        == 8
+    }
+    return hi - lo
+}
+
+fn main() -> i64 {
+    // 1. Zero-allocation Clojure transducer pipeline + as-> _ placeholder
+    folded := [1, 2, 5, 8, 11, 14, 20]
+        |> drop_while(|x| x < 5)
+        |> filter(|x| x % 2 == 0)
+        |> map(|x| x * 3)
+        |> take_while(|x| x < 50)
+        |> fold(0, |acc, y| acc + y)
+    piped := 135 |> clamp_slot(0, _, 100)
+
+    // 2. Struct spread .{ ..base }, freeze(take draft), [Enum]T & bitstrings
+    base_cfg := LinkCfg { channel: 3, baud: 9600, retries: 4 }
+    fast_cfg: LinkCfg = .{ ..base_cfg, baud: 115200 }
+    mut draft := [10, 20, 30]
+    draft[1] = 25
+    sealed := freeze(take draft)
+    [d0, d1, ..] := sealed
+
+    gains: [FlightPhase]i64 = [.Orbit: 30, .PreLaunch: 10, .Reentry: 70, .Ascent: 90]
+    pkt := <<4:4, 5:4, 0:8, 60:16>>
+    payload := match pkt {
+        <<4:4, ihl:4, _:8, total:16>> if ihl >= 5 => total - ihl * 4,
+        _ => 0,
+    }
+
+    // 3. UFCS, broadcast .+ / .*, @simd @unroll(4), and ghost calc
+    mut u := 7
+    u.bump_in_place(3)
+    [c0, c1, c2, c3] := [1, 2, 3, 4] .* 3 .+ [2, 4, 6, 8]
+    mut dot4 := 0
+    @simd @unroll(4)
+    for i in 0..4 { dot4 += (i + 1) * 2 }
+
+    ok := folded == 66 && piped == 100 && fast_cfg.baud == 115200
+        && d0 + d1 == 35 && gains[.Ascent] == 90 && payload == 40
+        && u.scale_add(4, 2) == 42 && c0 + c3 == 25
+        && dot4 == 20 && verified_margin(20, 14, 8) == 12
+    return cond { ok => 42, _ => 0 }
+}`,
+    broken: `// Injected bugs: unsound calc step (E0519), @simd loop-carried hazard (E0520), & post-freeze mutation (E0301)!
+fn bad_pipeline(a: i64, b: i64) -> i64
+    requires a >= b
+{
+    ghost calc {
+        a - b
+        >= 10
+    }
+    mut draft := [1, 2, 3, 4]
+    @simd
+    for i in 1..4 {
+        draft[i] = draft[i - 1] + 1
+    }
+    _sealed := freeze(take draft)
+    draft[0] = 99
+    return a - b
+}`
+  },
   omega: {
     file: 'examples/64_omega_grind_cc_lemmas.apsis',
     code: `// Automated omega + grind + cc Proofs, Modular @lemma Reuse & SROA Structs
@@ -158,16 +241,24 @@ fn main() -> i64 {
   },
   epistemic: {
     file: 'examples/02_epistemic_triage.apsis',
-    code: `fn triage_alert(raw: Untrusted[Str]) -> i64 with !Infer, !Actuator {
-    clean := raw.sanitize_prompt_input()
+    code: `fn dispatch_actuator(lvl: i64) with !Actuator { _ := lvl }
+fn infer_priority(msg: Str) -> Claim[i64] with !Infer { _ := msg; return claim(3) }
+
+fn triage_alert(raw: Untrusted[Str]) -> i64 with !Infer, !Actuator {
+    clean := raw.raw()
     proposal: Claim[i64] = infer_priority(clean)
-    safe_level := proposal.verify_or(|lvl| lvl >= 1 && lvl <= 5, fallback: 2)
+    safe_level := proposal.verify_or(|lvl| lvl >= 1 && lvl <= 5, 2)
     dispatch_actuator(safe_level)
     return safe_level
+}
+
+fn main() -> i64 with !Infer, !Actuator {
+    return triage_alert(untrusted("nominal"))
 }`,
     broken: `// Injected bug: passing unverified Claim[i64] directly to !Actuator -> E0402
-fn triage_alert(raw: Untrusted[Str]) -> i64 with !Infer, !Actuator {
-    proposal: Claim[i64] = infer_priority(raw)
+fn dispatch_actuator(lvl: i64) with !Actuator { _ := lvl }
+
+fn triage_alert(proposal: Claim[i64]) -> i64 with !Actuator {
     dispatch_actuator(proposal)
     return 0
 }`
@@ -275,7 +366,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261219b');
+    const resp = await fetch('/assets/apsis.wasm?v=20261219c');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -532,7 +623,7 @@ function initPlayground() {
       return;
     } catch (_) {}
   }
-  loadPreset('omega');
+  loadPreset('clojure');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

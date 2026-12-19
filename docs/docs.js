@@ -17,7 +17,8 @@ const BUILTIN_ATTRS = [
   { name: '@layout(bits: N, endian: Little, align: A) / @endian(big | little)', desc: 'Packs struct fields into bit-exact hardware MMIO or network wire registers (E0429) with bswap16/32/64.' },
   { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (E0416), & physical bounds enforcement (E0414).' },
   { name: '@profile(freestanding | do178c_a | nasa_class_a | ecss_cat_b | iso26262_d | iec62304_c | iec61508_sil4)', desc: 'Mission-critical certification profiles enforcing zero-heap, acyclic calls, and determinism (E0420/E0421).' },
-  { name: '@lemma / ghost fn', desc: 'Modular proof lemma whose proven `ensures` facts are instantiated at zero runtime cost (`0` IR ops) when called in `ghost` blocks.' },
+  { name: '@lemma / ghost fn / ghost calc', desc: 'Modular proof lemmas and step-by-step `calc { ... }` equational/inequality proof chains (E0519) erased to `0` IR ops.' },
+  { name: '@simd / @unroll(N)', desc: 'Statically verified loop-independence, divisibility, and explicit unrolling contracts (E0520).' },
   { name: '@depends(p1, p2, ...) / @authorize(Role) / @no_ambient_effects', desc: 'SPARK information-flow (E0510), AURA principal authorization with `~Grant` (E0425), and Austral capability firewalls (E0426).' },
   { name: '@isr(irq: N) / @perceive', desc: 'Zero-heap hardware interrupt service routines (E0427) and zero-copy `!Sensor -> Claim[T]` epistemic perception pipelines (E0428).' },
   { name: '@shader(workgroup: 64) / @soa / @shard(tp: N, dp: M)', desc: 'GPU compute kernels (PTX 8.0, Metal, SPIR-V, WGSL), SIMD-lane SoA layout validation (E0423), and SPMD tensor mesh checks (E0424).' },
@@ -32,17 +33,20 @@ const ERROR_CODES = [
   { code: 'E0207', cat: 'Types', summary: 'Nominal `distinct` type mismatch (prevents mixing incompatible IDs/currencies).' },
   { code: 'E0208', cat: 'Types', summary: 'Invalid `?` or `or { ... }` propagation on non-`Result`/`Option` expression.' },
   { code: 'E0209 / E0210', cat: 'Inference', summary: 'Ambiguous inferred struct literal `.{ ... }` (`E0209`) or enum shorthand `.Variant` (`E0210`) without target type context.' },
+  { code: 'E0212–E0214', cat: 'Data & Broadcast', summary: 'Array destructuring `[a, b] := arr` length mismatch (`E0212`), broadcast `.+`/`.*` shape mismatch (`E0213`), or invalid struct spread `..base` (`E0214`).' },
+  { code: 'E0301', cat: 'Ownership', summary: 'Use or mutation of a binding after move (`take` or `freeze(take draft)`).' },
   { code: 'E0310', cat: 'Control Flow', summary: 'Non-exhaustive `match` on enum, `Result`, or `Option`.' },
   { code: 'E0311 / E0317', cat: 'Control Flow', summary: '`break`/`continue` outside loop (`E0311`) or referencing an unknown `' + "'label" + '` (`E0317`).' },
   { code: 'E0312 / E0313', cat: 'Calls', summary: 'Unknown/duplicate named argument (`E0312`) or missing required parameter (`E0313`).' },
   { code: 'E0314', cat: 'Comptime', summary: '`const fn` must be pure and cannot declare side effects (`with !...`).' },
   { code: 'E0315 / E0316', cat: 'Control Flow', summary: 'Non-diverging `guard ... else` block (`E0315`) or `errdefer` used outside a `Result`/`Option` function (`E0316`).' },
+  { code: 'E0318 / E0319', cat: 'Cond & EnumArray', summary: '`cond { ... }` missing `_`/`else` fallback (`E0318`), or non-exhaustive/mis-indexed `[Enum]T` array (`E0319`).' },
   { code: 'E0401', cat: 'Linearity', summary: 'Linear resource (`~Arena`, `~Budget`, `~Qubit`, `~Tx`, `~Grant`) leaked, copied, or inconsistently consumed.' },
   { code: 'E0402', cat: 'Epistemic', summary: 'Unverified `Claim[T]` passed to effectful capability without `.verify_or(...)`.' },
   { code: 'E0403', cat: 'Security', summary: 'Unsanitized `Untrusted[T]` taint passed to a trusted sink or `@enclave` boundary.' },
   { code: 'E0406', cat: 'Crypto', summary: 'Constant-time violation: branching on, indexing with, or leaking `Secret[T]` to `!IO` without `.declassify()`.' },
   { code: 'E0414 / E0416', cat: 'Envelopes', summary: 'Static `@envelope(...)` / `@rate(hz)` / cycle-accurate WCET budget exceeded.' },
-  { code: 'E0420–E0429', cat: 'Profiles & HW', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), or `@endian` (`E0429`) violation.' },
+  { code: 'E0420–E0430', cat: 'Profiles & HW', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), `@endian` (`E0429`), or `<<...>>` bitstring width (`E0430`) violation.' },
   { code: 'E0501', cat: 'Omega / SMT', summary: 'Function `ensures` postcondition disproved by `omega`/`grind`/`cc` or interval SMT (with counterexample).' },
   { code: 'E0502', cat: 'SMT', summary: '`@rewrite` algebraic rule equivalence disproved.' },
   { code: 'E0503 / E0504', cat: 'SMT', summary: 'Refinement subtype (`T in lo..=hi`) or `type ... invariant` violation.' },
@@ -52,12 +56,13 @@ const ERROR_CODES = [
   { code: 'E0510', cat: 'SPARK Flow', summary: '`@depends(...)` information-flow violation: return value depends on an undeclared parameter.' },
   { code: 'E0512–E0517', cat: 'Proofs', summary: 'Non-decreasing `decreases` (`E0512`), failed static `assert` (`E0513`), dead branch (`E0514`), unused binding (`E0515`), `@static_assert` (`E0516`), or reachable `unreachable()` (`E0517`).' },
   { code: 'E0518', cat: 'Proof Hole', summary: 'Interactive `proof_hole()` inspection: displays live interval bounds, path facts, and postcondition `ensures` goal.' },
+  { code: 'E0519 / E0520', cat: 'Calc & Loops', summary: 'Unproved `calc { ... }` chain step (`E0519`), or `@simd` / `@unroll(N)` loop contract violation (`E0520`).' },
   { code: 'E0601', cat: 'Traits', summary: 'Missing or incompatible method in `impl Trait for Type`.' },
   { code: 'E0610 / E0611', cat: 'Literals', summary: 'Compile-time invalid `regex"..."` or chemical `smiles"..."` literal.' }
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis check <path> [--lock]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification (~3 ms for all 64 examples).' },
+  { cmd: 'apsis check <path> [--lock]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification (~3 ms for all 65 examples).' },
   { cmd: 'apsis test <path> | apsis bench <path> | apsis fuzz <path>', desc: 'Run `@test` suites in parallel, measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` property campaigns.' },
   { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism and multi-ISA machine-code semantic equivalence (`x86_64`, `ARM64`, `RV64IMFD`) vs `ApsisIR` VM with a SHA3-256 seal.' },
   { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 5 ISAs (`--target all`).' },
@@ -418,7 +423,7 @@ function bindMainActions() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/docs/std-reference.json?v=20261219b');
+  const resp = await fetch('/docs/std-reference.json?v=20261219c');
   REF_DATA = await resp.json();
   renderSidebar();
 
