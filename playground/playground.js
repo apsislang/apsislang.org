@@ -1,6 +1,100 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  dlang: {
+    file: 'examples/67_dlang_and_delphi_seven.apsis',
+    code: `// BitSet[Enum], Ordinals (low/high/ord/succ/pred), okdefer, typeof/static if/for, arr[$ - 1], @property & inout invariant
+import std.units.{kg, m}
+
+const ENABLE_TRIM: bool = true
+enum NavFlag { Armed, ImuLocked, GpsFix, StarTracker, DockReady }
+enum FlightStage { Prelaunch, Boost, Coast, Orbit }
+type ThrottlePermil = i64 in 100..=900
+
+type AltitudeWindow = { floor_m: i64, ceil_m: i64 }
+invariant { self.floor_m <= self.ceil_m }
+
+impl AltitudeWindow {
+    @property
+    fn span(self) -> i64 { return self.ceil_m - self.floor_m }
+
+    @property
+    fn set_span(inout self, width: i64)
+        requires width >= 0
+    {
+        self.ceil_m = self.floor_m + width
+    }
+
+    // Proved by apsis-smt to preserve self.floor_m <= self.ceil_m for all delta: i64
+    fn shift(inout self, delta: i64) {
+        self.floor_m += delta
+        self.ceil_m += delta
+    }
+}
+
+fn advance_stage(s: FlightStage) -> FlightStage {
+    if s < high(FlightStage) { return succ(s) }
+    return s
+}
+
+fn commit_burn(dv: i64, inout log: i64) -> Result[i64, i64] {
+    defer { log += 1 }
+    errdefer { log += 100 }
+    okdefer { log += 10 }
+    if dv <= 0 { return Err(-1) }
+    return Ok(dv)
+}
+
+fn main() -> i64 {
+    mut flags: BitSet[NavFlag] = [.Armed, .ImuLocked]
+    flags |= [.GpsFix, .StarTracker]
+    flags -= [.GpsFix]
+    req: typeof(flags) = [.Armed, .ImuLocked]
+
+    stage := advance_stage(succ(low(FlightStage)))
+    span_p := (high(ThrottlePermil) - low(ThrottlePermil)) / 100
+
+    mut ok_log := 0
+    _ := commit_burn(5, inout ok_log)
+
+    mass: i64[kg] = 6_kg
+    disp: i64[m] = 2_m
+    imp: typeof(mass * disp) = mass * disp
+    mut acc := imp / (1_kg * 1_m)
+    static for k in 1..=3 {
+        static if ENABLE_TRIM { acc += k } else { acc += PrunedBranchSymbol }
+    }
+
+    samples := [4, 9, 15, 21]
+    tail_gap := samples[$ - 1] - samples[$ - 2]
+
+    mut win := AltitudeWindow { floor_m: 10, ceil_m: 20 }
+    win.span = 4
+    win.shift(50)
+    win.span += 3
+
+    if (.StarTracker in flags) && (req <= flags) && stage == pred(high(FlightStage)) {
+        return len(flags) + ord(stage) + span_p + (ok_log - 5) + (acc - 8) + tail_gap + win.span
+    }
+    return 0
+}`,
+    broken: `// Injected bugs: unguarded succ(s) ordinal overflow (E0521), arr[$] OOB (E0508), & inout type invariant violation (E0504)!
+enum Stage { Init, Orbit }
+type Box1D = { lo: i64, hi: i64 }
+invariant { self.lo <= self.hi }
+
+impl Box1D {
+    fn break_inv(inout self) {
+        self.lo = self.hi + 5
+    }
+}
+
+fn unsafe_next(s: Stage) -> Stage {
+    arr := [10, 20, 30]
+    _oob := arr[$]
+    return succ(s)
+}`
+  },
   clojure: {
     file: 'examples/65_clojure_and_polyglot_ten.apsis',
     code: `// Zero-Allocation Transducers, Bitstrings, [Enum]T, UFCS, Broadcast & calc Proofs
@@ -366,7 +460,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261219d');
+    const resp = await fetch('/assets/apsis.wasm?v=20261219g');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -664,7 +758,7 @@ function initPlayground() {
       return;
     } catch (_) {}
   }
-  loadPreset('clojure');
+  loadPreset('dlang');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
