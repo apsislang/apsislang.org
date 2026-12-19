@@ -250,7 +250,7 @@ function renderErrors() {
         <table class="ref-table">
           <thead><tr><th>Code</th><th>Category</th><th>Meaning</th></tr></thead>
           <tbody>
-            ${ERROR_CODES.map((e) => `<tr><td><span class="ref-pill err">${esc(e.code)}</span></td><td>${esc(e.cat)}</td><td>${formatInlineCode(e.summary)}</td></tr>`).join('')}
+            ${ERROR_CODES.map((e) => `<tr><td><span class="ref-pill err">${esc(e.code)}</span></td><td data-label="Category">${esc(e.cat)}</td><td data-label="Meaning">${formatInlineCode(e.summary)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -269,7 +269,7 @@ function renderCli() {
         <table class="ref-table">
           <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
           <tbody>
-            ${TARGETS.map((t) => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.kind)}</td><td>${esc(t.container)}</td><td>${formatInlineCode(t.notes)}</td></tr>`).join('')}
+            ${TARGETS.map((t) => `<tr><td><code>${esc(t.name)}</code></td><td data-label="Class">${esc(t.kind)}</td><td data-label="Container">${esc(t.container)}</td><td data-label="Capabilities">${formatInlineCode(t.notes)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -418,7 +418,7 @@ function bindMainActions() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/docs/std-reference.json');
+  const resp = await fetch('/docs/std-reference.json?v=20261219b');
   REF_DATA = await resp.json();
   renderSidebar();
 

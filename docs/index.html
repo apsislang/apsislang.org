@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261219b">
   <style>
     .ref-layout {
       display: grid;
@@ -28,6 +28,7 @@
       align-items: start;
     }
     .ref-sidebar {
+      min-width: 0;
       position: sticky;
       top: 4.75rem;
       max-height: calc(100dvh - 6rem);
@@ -362,7 +363,7 @@
     }
     @media (max-width: 960px) {
       .ref-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
         padding: 1.15rem 0 3.5rem;
       }
@@ -398,14 +399,10 @@
     }
     @media (max-width: 640px) {
       .ref-grid-cards {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .ref-table thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+        display: none;
       }
       .ref-table,
       .ref-table tbody,
@@ -424,6 +421,18 @@
       .ref-table td {
         padding: 0.18rem 0;
         border-bottom: none;
+      }
+      .ref-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+      .ref-table td:first-child::before {
+        content: none;
       }
     }
   </style>
@@ -539,7 +548,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js" defer></script>
-  <script src="/docs/docs.js" defer></script>
+  <script src="/nav.js?v=20261219b" defer></script>
+  <script src="/docs/docs.js?v=20261219b" defer></script>
 </body>
 </html>

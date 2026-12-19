@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261219b">
   <style>
     .pg-shell {
       padding: 2rem 0 4.5rem;
@@ -115,13 +115,18 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.4rem 0.6rem;
       padding: 0.6rem 0.95rem;
       border-bottom: 1px solid var(--code-border);
       background: var(--code-bar);
       font-family: var(--font-mono);
       font-size: 0.78rem;
       color: var(--code-muted);
+    }
+    .pg-bar > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .pg-badge {
       padding: 0.16rem 0.52rem;
@@ -190,7 +195,7 @@
         padding: 1.25rem 0 3.5rem;
       }
       .pg-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         min-height: 0;
       }
       .pg-select,
@@ -212,7 +217,7 @@
       }
       .pg-controls {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 0.5rem;
         width: 100%;
       }
@@ -351,7 +356,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js" defer></script>
-  <script src="/playground/playground.js" defer></script>
+  <script src="/nav.js?v=20261219b" defer></script>
+  <script src="/playground/playground.js?v=20261219b" defer></script>
 </body>
 </html>

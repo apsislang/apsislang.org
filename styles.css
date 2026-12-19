@@ -143,6 +143,8 @@
 
 html {
   background-color: var(--bg);
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -154,6 +156,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
@@ -173,6 +177,8 @@ h3 {
 .visually-hidden:where(:not(:focus-within, :active)),
 .sr-only:where(:not(:focus-within, :active)) {
   position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;
   width: 1px !important;
@@ -220,11 +226,16 @@ code {
 
 p code,
 li code,
-td code {
+td code,
+dd code,
+.ref-meta code,
+.ref-doc code,
+.bench-note code {
   padding: 0.12em 0.36em;
   border-radius: 4px;
   background: var(--code-inline-bg);
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Header */
@@ -339,6 +350,10 @@ td code {
 }
 
 /* Mobile Slide-Over Navigation Drawer (<dialog>) */
+.nav-drawer:not([open]) {
+  display: none;
+}
+
 .nav-drawer {
   margin: 0 0 0 auto;
   padding: 0;
@@ -469,7 +484,8 @@ td code {
 /* Hero */
 .hero {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+  contain: paint;
   padding: clamp(2.75rem, 5.5vw, 4.75rem) 0 clamp(2.5rem, 4.5vw, 3.75rem);
   border-bottom: 1px solid var(--border);
 }
@@ -479,6 +495,9 @@ td code {
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  contain: paint;
   color: var(--text-muted);
   pointer-events: none;
   z-index: 0;
@@ -748,6 +767,7 @@ td code {
 }
 
 .fact {
+  min-width: 0;
   padding: 1.05rem 1.15rem;
   border-right: 1px solid var(--border);
 }
@@ -811,6 +831,7 @@ td code {
 }
 
 .design-item {
+  min-width: 0;
   padding: 1.4rem 1.45rem;
   border: 1px solid var(--border);
   border-top-width: 3px;
@@ -872,25 +893,15 @@ td code {
 
 .bench-tabs {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 0.35rem;
   padding: 0.6rem 0.75rem;
   background: var(--bg-alt);
   border-bottom: 1px solid var(--border);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.bench-tabs::-webkit-scrollbar {
-  display: none;
 }
 
 .bench-tab {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 0.42rem 0.8rem;
+  padding: 0.42rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
@@ -918,6 +929,10 @@ td code {
   gap: 1.75rem;
   padding: 1.5rem;
   align-items: center;
+}
+
+.bench-body > * {
+  min-width: 0;
 }
 
 .bench-bars {
@@ -1021,25 +1036,15 @@ td code {
 
 .explorer-tabs {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.28rem;
   padding: 0.55rem;
   background: var(--code-bar);
   border-bottom: 1px solid var(--code-border);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.explorer-tabs::-webkit-scrollbar {
-  display: none;
 }
 
 .tab-btn {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 0.42rem 0.76rem;
+  padding: 0.42rem 0.72rem;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
@@ -1154,6 +1159,7 @@ td code {
 
 /* Target Table */
 .table-wrap {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1169,6 +1175,8 @@ td code {
 
 .target-table caption {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -1454,12 +1462,45 @@ td code {
 
   .hero-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.55rem;
+  }
+
+  .hero-actions .btn {
+    min-width: 0;
+    padding-inline: 0.75rem;
+    text-align: center;
   }
 
   .hero-actions .btn-primary {
     grid-column: 1 / -1;
+  }
+
+  .cmd-bar {
+    align-items: center;
+    overflow-x: visible;
+  }
+
+  .cmd-bar code {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .bench-tabs,
+  .explorer-tabs {
+    gap: 0.3rem;
+    padding: 0.5rem;
+  }
+
+  .bench-tab,
+  .tab-btn {
+    font-size: 0.74rem;
+    padding: 0.36rem 0.58rem;
+    min-height: 38px;
   }
 
   .code-window-bar,
@@ -1471,15 +1512,21 @@ td code {
 
   .code-window-title,
   .mono-label {
+    min-width: 0;
     font-size: 0.72rem;
     overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .hero-pre,
   .code-pane pre,
   .output-pane pre {
     padding: 0.85rem 0.9rem;
-    font-size: 0.79rem;
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    overflow-x: hidden;
   }
 
   .bench-body {
@@ -1494,11 +1541,7 @@ td code {
 
   /* Responsive stacked cards for 4-column target table on narrow phones */
   .target-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
 
   .target-table,

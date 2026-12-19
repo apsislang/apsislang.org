@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261219b">
   <style>
     .docs-layout {
       display: grid;
@@ -28,6 +28,7 @@
       align-items: start;
     }
     .docs-sidebar {
+      min-width: 0;
       position: sticky;
       top: 4.75rem;
       background: var(--bg-elevated);
@@ -180,7 +181,7 @@
     }
     @media (max-width: 900px) {
       .docs-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
         padding: 1.15rem 0 3.5rem;
       }
@@ -213,12 +214,14 @@
       }
     }
     @media (max-width: 640px) {
+      .docs-section pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        overflow-x: hidden;
+      }
       .docs-table thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+        display: none;
       }
       .docs-table,
       .docs-table tbody,
@@ -237,6 +240,18 @@
       .docs-table td {
         padding: 0.16rem 0;
         border-bottom: none;
+      }
+      .docs-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+      .docs-table td:first-child::before {
+        content: none;
       }
     }
   </style>
@@ -423,13 +438,13 @@ fn classify(temp: i64, phase: FlightPhase) -&gt; Result[i64, i64] {
           <table class="docs-table">
             <thead><tr><th>Code</th><th>Static Proof</th><th>What It Prevents</th></tr></thead>
             <tbody>
-              <tr><td><code>E0501</code></td><td><code>requires</code> / <code>ensures</code> + <code>old(x)</code> + <code>@lemma</code></td><td>Violated function pre/postconditions</td></tr>
-              <tr><td><code>E0503</code> / <code>E0504</code></td><td>Refinement subtypes &amp; type <code>invariant</code></td><td>Out-of-range scalars (<code>i64 in 0..=100</code>)</td></tr>
-              <tr><td><code>E0506</code> / <code>E0512</code></td><td><code>while ... invariant</code> &amp; <code>decreases</code></td><td>Broken loop invariants &amp; non-terminating loops</td></tr>
-              <tr><td><code>E0507</code> / <code>E0508</code></td><td>Call-site <code>requires</code> &amp; array bounds</td><td>Out-of-domain calls &amp; out-of-bounds reads/writes</td></tr>
-              <tr><td><code>E0509</code> / <code>E0511</code></td><td>SPARK AoRTE divide-by-zero &amp; overflow</td><td>Integer division by zero &amp; arithmetic overflow</td></tr>
-              <tr><td><code>E0510</code></td><td>SPARK <code>@depends(...)</code> information flow</td><td>Return value leaking undeclared input parameters</td></tr>
-              <tr><td><code>E0517</code> / <code>E0518</code></td><td>Proven <code>unreachable()</code> &amp; <code>proof_hole()</code></td><td>Reachable dead paths &amp; live proof-goal inspection</td></tr>
+              <tr><td><code>E0501</code></td><td data-label="Proof"><code>requires</code> / <code>ensures</code> + <code>old(x)</code> + <code>@lemma</code></td><td data-label="Prevents">Violated function pre/postconditions</td></tr>
+              <tr><td><code>E0503</code> / <code>E0504</code></td><td data-label="Proof">Refinement subtypes &amp; type <code>invariant</code></td><td data-label="Prevents">Out-of-range scalars (<code>i64 in 0..=100</code>)</td></tr>
+              <tr><td><code>E0506</code> / <code>E0512</code></td><td data-label="Proof"><code>while ... invariant</code> &amp; <code>decreases</code></td><td data-label="Prevents">Broken loop invariants &amp; non-terminating loops</td></tr>
+              <tr><td><code>E0507</code> / <code>E0508</code></td><td data-label="Proof">Call-site <code>requires</code> &amp; array bounds</td><td data-label="Prevents">Out-of-domain calls &amp; out-of-bounds reads/writes</td></tr>
+              <tr><td><code>E0509</code> / <code>E0511</code></td><td data-label="Proof">SPARK AoRTE divide-by-zero &amp; overflow</td><td data-label="Prevents">Integer division by zero &amp; arithmetic overflow</td></tr>
+              <tr><td><code>E0510</code></td><td data-label="Proof">SPARK <code>@depends(...)</code> information flow</td><td data-label="Prevents">Return value leaking undeclared input parameters</td></tr>
+              <tr><td><code>E0517</code> / <code>E0518</code></td><td data-label="Proof">Proven <code>unreachable()</code> &amp; <code>proof_hole()</code></td><td data-label="Prevents">Reachable dead paths &amp; live proof-goal inspection</td></tr>
             </tbody>
           </table>
         </div>
@@ -506,6 +521,6 @@ fn apply_transfer(bal: i64, delta: i64, read_ver: i64, cur_ver: i64) -&gt; i64 {
     </div>
   </footer>
 
-  <script src="/nav.js" defer></script>
+  <script src="/nav.js?v=20261219b" defer></script>
 </body>
 </html>
