@@ -1,24 +1,22 @@
 # Apsis Programming Language (apsislang.org)
 
-> Apsis is an experimental, statically typed systems language with Ada/SPARK-style safety checks, design by contract and automated proofs. It combines zero-GC memory management and direct code generation without LLVM with static checks for SI units, 3D frames, tensor shapes and resource budgets.
+> Apsis (`.apsis`, v0.2.0) is a statically typed, zero-GC, zero-LLVM, formally verified systems, smart-contract, and intelligence programming language written in 100% pure Rust (`std`-only, 0 external crates). It combines Mutable Value Semantics (`let`/`inout`/`take`), substructural linear resources (`~Arena`, `~Lamports`, `~Tx`, `~Qubit`, `~Budget`), compile-time SI units, 3D `Pose[A -> B]` coordinate frames, `@total` + `omega`/`grind`/`cc` automated proofs, epistemic `Claim[T]` gates, and 23 direct compilation targets—with first-class AI coding agent tooling (`apsis mcp`, `apsis context`, `--json`, `-e`, `?hole` `[E0523]`, and multi-pass `apsis repair --apply`).
 
-## Core Links
-- Website: https://apsislang.org
-- Interactive contract example: https://apsislang.org/playground/#contracts
-- Compiler Repository: https://github.com/apsislang/apsis
-- Language Specification: https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md
-- Compiler Architecture: https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md
-- Formal Grammar (EBNF): https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf
-- License: Apache-2.0 WITH LLVM-exception
+## Core Resources & LLM Feeds
+- [Full Agent & Language Reference (`llms-full.txt`)](https://apsislang.org/llms-full.txt): Complete syntax, MVS/linearity rules, formal contracts, 31 `std.*` modules, 23 targets, and MCP/CLI guide for coding agents.
+- [Live Stdlib API JSON (`std-reference.json`)](https://apsislang.org/docs/std-reference.json): Compiler-generated JSON index of all 31 embedded `std.*` modules, signatures, contracts, types, and SI units.
+- [Interactive Web Playground](https://apsislang.org/playground/): Browser `apsis.wasm` compiler with line-gutter diagnostics, 7 inspector tabs (`Run`, `O3 IR`, `Native ISA`, `On-Chain / BPF`, `GPU`, `QPU / ZK`, `SMT-LIB2`), and `#b64=` shareable proof links.
+- [Developer Reference Portal](https://apsislang.org/docs/): Searchable stdlib, built-in types, diagnostic codes (`E0001`–`E0611`), and CLI reference.
+- [Guided Language Tour](https://apsislang.org/tour/): Step-by-step walkthrough across 9 chapters and 71 verified golden examples.
+- [Compiler Repository](https://github.com/apsislang/apsis): Pure-Rust Stage-0 compiler, `AGENTS.md`, `skills/apsis-lang`, `skills/apsis-proofs`, GitHub Action (`action.yml`), and Homebrew formula (`Formula/apsis.rb`).
 
-## The Apsis Quartet (Static Guarantees)
-1. Value Exclusivity: Mutable Value Semantics (`let`, `inout`, `take`), deterministic region/DMA `Arena`s, and colorless structured concurrency (`~Task`/`~Chan`) with zero GC and zero `'a` lifetime annotations.
-2. Static Physics, Geometry & Automated Proofs: Sub-millisecond Tier-1 algebraic solver for SI `unit`s, chain-canceling 3D `Pose[From -> To]` coordinate frames, symbolic `Tensor` shapes, refinement subtypes (`in lo..=hi`), bit-exact `@layout` hardware registers, and automated `omega`/`grind`/`cc` proofs with modular `@lemma` reuse, `proof_hole()` (`E0518`), and `apsis verify-codegen` multi-ISA machine-code equivalence sealing.
-3. Epistemic Provenance & Capabilities: `Untrusted[T]` taint tracking, `Claim[T]` -> `.verify_or(...)` epistemic gates, constant-time `Secret[T]` isolation, and algebraic `with !Effect` capability rows with `handle ... with` deterministic replay.
-4. Linear Conservation & Envelopes: Substructural `~Budget`, `~Qubit`, `~Arena`, and `@envelope(wcet, max_heap, watts)` physical contracts + certification profiles (`freestanding`, `do178c_a`, `iso26262_d`, `ecss_cat_b`, `nasa_class_a`, `iec62304_c`, `en50128_sil4`, `iec61508_sil4`).
+## Quick Agent Loop (`apsis` CLI & Built-In MCP Server)
+- Install static binary: `curl -fsSL https://apsislang.org/install.sh | sh`
+- Attach stdio MCP server (`apsis_check`, `apsis_run`, `apsis_test`, `apsis_repair`, `apsis_search_std`, `apsis_context`): `apsis mcp` (or `apsis context --mcp-config > .mcp.json`)
+- Zero-tempfile 1-ms check/run: `apsis run -e 'pub fn main() -> i64 { let x = 21; x * 2 }' --target all --json`
+- Structured verification & self-healing repair: `apsis check file.apsis --json && apsis repair file.apsis --apply --json && apsis test file.apsis --json`
 
-## Zero-LLVM Multi-Target Codegen
-Pure Rust (`std`-only, zero external crates, zero LLVM/Clang/NVCC/ld):
-- CPU: `macos-arm64`, `ios-arm64`, `linux-arm64`, `android-arm64`, `freestanding-arm64`, `linux-x86_64`, `windows-x86_64`, `linux-riscv64`, `freestanding-riscv64`, `wasm32`, `wasip1`
-- GPU: NVIDIA `PTX 8.0`, Apple `Metal`, Vulkan `SPIR-V 1.6`, WebGPU `WGSL`
-- Quantum & ZK: `OpenQASM 3.0`, `QIR 1.0` Base Profile, BN254 `R1CS` arithmetic circuits
+## 23 Zero-LLVM Compilation Targets
+- Native / Mobile / Bare-Metal CPU: `macos-arm64`, `ios-arm64`, `linux-arm64`, `android-arm64`, `freestanding-arm64`, `linux-x86_64`, `windows-x86_64`, `linux-riscv64`, `freestanding-riscv64`
+- Verifiable Smart Contracts & Linux Kernel VMs (float-free `E0433` — use `i64` / `Fixed[32, 16]`): `solana-sbpf` (`.so`, 4 KB frame `E0414`), `ebpf` (`.o`, 512 B stack `E0414`), `evm` (`.bin` + `--emit-header` Keccak-256 `.abi.json`), `zkvm-rv64` (PolkaVM / SP1 / RISC Zero), `wasm-contract` (Soroban / CosmWasm / NEAR)
+- Web / WASI, GPU, Quantum & ZK: `wasm32`, `wasip1`, `ptx`, `metal`, `spirv`, `wgsl`, `qasm3`, `qir`, `r1cs`

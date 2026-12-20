@@ -40,6 +40,7 @@ const ERROR_CODES = [
   { code: 'E0208', cat: 'Types', summary: 'Invalid `?` or `or { ... }` propagation on non-`Result`/`Option` expression.' },
   { code: 'E0209 / E0210', cat: 'Inference', summary: 'Ambiguous inferred struct literal `.{ ... }` (`E0209`) or enum shorthand `.Variant` (`E0210`) without target type context.' },
   { code: 'E0212–E0214', cat: 'Data & Broadcast', summary: 'Array destructuring `[a, b] := arr` length mismatch (`E0212`), broadcast `.+`/`.*` shape mismatch (`E0213`), or invalid struct spread `..base` (`E0214`).' },
+  { code: 'E0215', cat: 'Resolution & Imports', summary: 'Unresolved standard library symbol (emits exact `import std.<mod>` hint for agents & `apsis repair`) or unverified callee inside `@total`.' },
   { code: 'E0301', cat: 'Ownership', summary: 'Use or mutation of a binding after move (`take` or `freeze(take draft)`).' },
   { code: 'E0310', cat: 'Control Flow', summary: 'Non-exhaustive `match` on enum, `Result`, or `Option`.' },
   { code: 'E0311 / E0317', cat: 'Control Flow', summary: '`break`/`continue` outside loop (`E0311`) or referencing an unknown `' + "'label" + '` (`E0317`).' },
@@ -67,24 +68,26 @@ const ERROR_CODES = [
   { code: 'E0510', cat: 'SPARK Flow', summary: '`@depends(...)` information-flow violation: return value depends on an undeclared parameter.' },
   { code: 'E0512–E0517', cat: 'Proofs', summary: 'Non-decreasing `decreases` (`E0512`), failed static `assert` (`E0513`), dead branch (`E0514`), unused binding (`E0515`), `@static_assert` (`E0516`), or reachable `unreachable()` (`E0517`).' },
   { code: 'E0518', cat: 'Proof Hole', summary: 'Interactive `proof_hole()` inspection: displays live interval bounds, path facts, and postcondition `ensures` goal.' },
+  { code: 'E0523', cat: 'Typed Hole', summary: 'Interactive expression hole (`?goal`, `???`, `todo("goal")`): displays expected type/SI unit/frame, `*`-starred type-matching locals in scope, active effects, and `ensures` goal.' },
   { code: 'E0519–E0522', cat: 'Calc, Loops & Capacity', summary: 'Unproved `calc { ... }` chain step (`E0519`), `@simd` / `@unroll(N)` loop contract (`E0520`), unguarded `succ`/`pred` ordinal overflow (`E0521`), or `BoundedVec[T, Cap]` static push overflow / empty pop underflow (`E0522`).' },
   { code: 'E0601', cat: 'Traits', summary: 'Missing or incompatible method in `impl Trait for Type`.' },
   { code: 'E0610 / E0611', cat: 'Literals', summary: 'Compile-time invalid `regex"..."` or chemical `smiles"..."` literal.' }
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis check <path> [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification with `SHA3-256` sealed transitive proof cache (~3 ms for all 70 examples).' },
+  { cmd: 'apsis mcp | apsis context [--compact] [--search <q>] [--mcp-config]', desc: 'Zero-dependency stdio Model Context Protocol (MCP) server (`apsis_check`, `apsis_run`, `apsis_test`, `apsis_repair`, `apsis_search_std`, `apsis_context`) and token-dense LLM cheat-sheet / 31-module stdlib search.' },
+  { cmd: 'apsis check [path] [--json] [-e <code> | --stdin] [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, typed `?hole` (`E0523`), and `omega`/`grind`/`cc`/SMT verification with structured JSON + `help` hints (~3 ms for all 71 examples).' },
   { cmd: 'apsis add <github.com/org/pkg[@rev]> [--rev <r>] [--name <a>] | apsis fetch', desc: 'Zero-server Git package manager: clones into `.apsis/deps/` and pins `{ git, rev, sha3 }` Merkle `SHA3-256` digests in `apsis.toml` (`E0024`).' },
-  { cmd: 'apsis test <path> | apsis bench <path> | apsis fuzz <path>', desc: 'Run `@test` suites in parallel, measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` property campaigns.' },
+  { cmd: 'apsis test [path] [--json] [-e <code> | --stdin] | apsis bench | apsis fuzz', desc: 'Run `@test` suites in parallel (with `--json` / `-e` inline evaluation), measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` campaigns.' },
   { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism, exact prologue stack depth, and multi-input (`@test` + 16-vector `@fuzz`) 9-target semantic equivalence (`ApsisVM`, `x86_64`, `PE32+`, `ARM64`, `RV64`, `solana-sbpf`, `ebpf`, `evm`, `zkvm-rv64`) with a SHA3-256 seal.' },
-  { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 9 CPU/sBPF/eBPF/EVM/zkVM targets (`--target all`).' },
+  { cmd: 'apsis run [file] [--json] [-e <code> | --stdin] [--native | --target all | --target <isa>]', desc: 'Run inline `-e` snippets or files on ApsisVM, natively (`--native`), or verify bit-exact agreement across all 9 CPU/sBPF/eBPF/EVM/zkVM targets (`--target all`).' },
   { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 23 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI/EVM-ABI headers.' },
   { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 31 `std.*` modules.' },
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
   { cmd: 'apsis lift <file.c | binary> [--verify]', desc: 'Lift C11 source or Mach-O ARM64 / ELF64 binaries into `.apsis` without Clang/LLVM and prove semantic equivalence.' },
-  { cmd: 'apsis repair <file.apsis> [--apply]', desc: 'Counterexample-guided automatic contract repair for failing `requires`/`ensures`.' },
+  { cmd: 'apsis repair <file.apsis> [--apply] [--json] [-e <code> | --stdin]', desc: 'Multi-pass self-healing repair: auto-inserts missing `import std.*` (`E0215`), call-site `inout`/`take` (`E0305`/`E0303`), and `clamp_*` `ensures` bounds (`E0501`).' },
   { cmd: 'apsis snap / diff / audit [--tcb] [--json] / repl', desc: 'Merkle-tree AST proof snapshots, semantic diffs, Trusted Computing Base (`--tcb`) & compliance audits, and interactive REPL.' }
 ];
 
@@ -118,7 +121,7 @@ const CRATES = [
   { name: 'crates/apsis-core', role: 'Frontend, Type System & Formal Verification', modules: 'lexer, parser, ast, checker, smt (omega / grind / cc / @lemma / AoRTE / interval prover), mono, loader (31 std.* modules + Git deps), sha3 (SHA3-256 + Keccak-256), literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
   { name: 'crates/apsis-ir', role: '16-Byte SoA IR, O3 Optimizer, Autodiff & VM', modules: 'ir, opt (CTFE, inlining, demanded-bits mask elim, 4x diamond loop unrolling, LICM, CSE, DSE, jump-threading), autodiff (1st/2nd-order), crystallize, quantum, vm (hash-chained replay)' },
   { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64, arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64 (+ zkvm-rv64), rv64_emu, bpf (Solana sBPF + Linux eBPF + VM), evm (Cancun EVM + ABI + gas VM), wasm (wasm32 + wasip1 + wasm-contract), gpu, qasm, r1cs, bin_lift, concurrency' },
-  { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver, Package Manager & LSP', modules: 'main (check/add/fetch/test/bench/fuzz/verify-codegen/run/build/doc/fmt/lift/repair/snap/audit), lsp (JSON-RPC 2.0), repl, playground' },
+  { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver, MCP Server, Package Manager & LSP', modules: 'main (check/add/fetch/test/bench/fuzz/verify-codegen/run/build/context/doc/fmt/lift/repair/snap/audit), mcp (stdio JSON-RPC 2.0 MCP), lsp (JSON-RPC 2.0), repl, playground' },
   { name: 'crates/apsis-wasm', role: 'Zero-Dependency WebAssembly Compiler Bridge', modules: 'lib (`apsis_alloc`, `apsis_free`, `apsis_check_and_run` C-ABI JSON bridge with line diagnostics & On-Chain/BPF inspector)' }
 ];
 

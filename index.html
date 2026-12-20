@@ -230,11 +230,11 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">70 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">71 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">154 unit + 81 @test fns</dd>
+            <dd class="fact-accent-violet">156 unit + 82 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -704,7 +704,7 @@ return proposal.verify_or(
                   <span class="rm-kpi-sub">CPU &middot; Chain/BPF &middot; GPU &middot; QPU &middot; ZK</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-amber-txt">70</span>
+                  <span class="rm-kpi-val rm-amber-txt">71</span>
                   <span class="rm-kpi-lbl">Verified Golden Suites</span>
                   <span class="rm-kpi-sub">~3 ms multi-core check</span>
                 </li>
@@ -746,8 +746,8 @@ return proposal.verify_or(
                         <p>O3 optimizer (4-wide affine ring, LICM, CSE, DSE, 4&times; diamond unroll), 1st/2nd-order <code>value_and_grad</code> &amp; quantum <code>adjoint</code>/<code>with_ancilla</code>, FlashAttention/MXFP4, Mach-O/ELF64/PE32+, Solana sBPF (<code>.so</code>), Linux Kernel eBPF (<code>.o</code>), Ethereum EVM (<code>.bin</code> + ABI), PolkaVM/SP1 <code>zkvm-rv64</code>, <code>wasm32</code>/<code>wasip1</code>/<code>wasm-contract</code>, PTX/Metal/SPIR-V/WGSL, QASM3/QIR 1.0, and BN254 R1CS.</p>
                       </li>
                       <li class="rm-subcard">
-                        <span class="rm-subhead">Tooling, Git Packages &amp; Codegen Proofs</span>
-                        <p>9-target <code>apsis verify-codegen</code> semantic equivalence prover, zero-server <code>apsis add</code> Git package manager + <code>SHA3-256</code> sealed <code>apsis.lock --frozen</code>, GitHub Action &amp; Homebrew formula, <code>audit --tcb</code> &amp; <code>THREAT_MODEL.md</code>, AI Agent Skills, C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, <code>apsis repair</code>, 31 <code>std.*</code> modules, and <code>apsis lsp</code> + VS Code extension.</p>
+                        <span class="rm-subhead">Agent-Native MCP, Packages &amp; Proofs</span>
+                        <p>Built-in <code>apsis mcp</code> stdio server, <code>apsis context</code>, <code>--json</code>/<code>-e</code>/<code>--stdin</code> CLI, typed <code>?hole</code> (<code>E0523</code>), multi-pass <code>apsis repair --apply</code>, 9-target <code>apsis verify-codegen</code>, <code>apsis add</code> Git packages + <code>SHA3-256</code> <code>apsis.lock --frozen</code>, 31 <code>std.*</code> modules, and <code>apsis lsp</code>.</p>
                       </li>
                     </ul>
                   </div>
@@ -835,7 +835,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 70 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 71 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
@@ -893,6 +893,7 @@ return proposal.verify_or(
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf" target="_blank" rel="noopener noreferrer">Grammar</a></li>
           <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
         </ul>
       </nav>
     </div>

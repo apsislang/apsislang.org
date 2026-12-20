@@ -90,6 +90,81 @@ fn main() -> i64 {
     return vulnerable_defi_vault(untrusted(100))
 }`
   },
+  agent: {
+    file: 'examples/71_agent_native_workflow.apsis',
+    code: `/* Agent-Native Polyglot Ergonomics:
+   Rust/TS/Go muscle-memory forms (pub, struct, use, ::, #[total], let, &self/&mut self, /* ... */)
+   + implicit tail-expression returns compile identically across all 23 targets! */
+use std::chain::{lamports_mint, lamports_split, lamports_settle}
+
+pub enum AgentStage { Sketch, Verify, Ship }
+
+pub struct ScoreAccumulator {
+    total: i64,
+    steps: i64,
+}
+
+impl ScoreAccumulator {
+    #[total]
+    pub fn read_total(&self) -> i64 { self.total }
+
+    pub fn add_step(&mut self, delta: i64) {
+        self.total += delta
+        self.steps += 1
+    }
+}
+
+#[total]
+pub fn stage_weight(s: AgentStage) -> i64
+    ensures { result.now >= 4 && result.now <= 20 }
+{
+    match s {
+        AgentStage::Sketch => 4,
+        AgentStage::Verify => 12,
+        AgentStage::Ship   => 16,
+    }
+}
+
+#[total]
+pub fn verified_abs(x: i64) -> i64
+    ensures { result.now >= 0 }
+{
+    if x >= 0 { x } else { -x }
+}
+
+pub fn main() -> i64 {
+    let mut acc = ScoreAccumulator { total: 0, steps: 0 }
+    acc.add_step(stage_weight(AgentStage::Verify))
+    acc.add_step(stage_weight(AgentStage::Ship))
+    let (dx, dy) = (-5, 5)
+    let [first, ..] = [4, 8, 12]
+    let mut coin: ~Lamports = lamports_mint(10)
+    let fee: ~Lamports = lamports_split(inout coin, 3)
+    let conserved = lamports_settle(take coin) + lamports_settle(take fee)
+    if conserved == 10 { acc.read_total() + verified_abs(dx) + dy + first } else { 0 }
+}`,
+    broken: `/* Click "Inject Bug" to inspect Sketch-First Typed Expression Holes (?hole -> E0523),
+   auto-import hints (E0215), and call-site inout hints (E0305) with actionable = help: recipes! */
+unit m
+unit s
+
+fn bump_steps(inout count: i64) { count += 1 }
+
+#[total]
+pub fn sketch_velocity(v_cruise: f64[m / s], dt: f64[s]) -> f64[m / s]
+    ensures { result.now >= 0.0 }
+{
+    let next_v: f64[m / s] = ?target_speed // E0523: reports expected f64[m / s], *v_cruise & ensures!
+    next_v
+}
+
+pub fn main() -> i64 {
+    let mut steps = 0
+    bump_steps(steps)                      // E0305: help: prefix argument with \`inout \`
+    let c: ~Lamports = lamports_mint(100)  // E0215: help: add \`import std.chain\`
+    lamports_settle(take c)
+}`
+  },
   totality: {
     file: 'examples/69_rattle_totality_stack_and_at.apsis',
     code: `// @total, Braced/Curried Temporal Contracts (.now / .old / length / specs.IsAt),
@@ -733,7 +808,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261220e');
+    const resp = await fetch('/assets/apsis.wasm?v=20261220f');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -977,7 +1052,8 @@ function initPlayground() {
     for (let i = 1; i <= lines.length; i++) {
       const d = errByLine.get(i);
       if (d) {
-        const tip = `[${d.code}] ${d.message}`.replace(/"/g, '&quot;');
+        const helpSuffix = d.help ? `\nhelp: ${d.help}` : '';
+        const tip = `[${d.code}] ${d.message}${helpSuffix}`.replace(/"/g, '&quot;');
         html += `<div class="pg-gutter-line is-err" data-line="${i}" title="${tip}">&#9679; ${i}</div>`;
       } else {
         html += `<div class="pg-gutter-line">${i}</div>`;
@@ -998,7 +1074,8 @@ function initPlayground() {
             const loc = d.line > 0 ? `Ln ${d.line}${d.col > 0 ? ':' + d.col : ''}` : 'Module';
             const msg = String(d.message || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const code = String(d.code || 'ERR').replace(/&/g, '&amp;');
-            return `<button type="button" class="pg-diag-pill" data-jump-line="${d.line || 1}" title="Jump to ${loc}">[${code}] ${loc} &mdash; ${msg}</button>`;
+            const tip = (d.help ? `Jump to ${loc} — help: ${d.help}` : `Jump to ${loc}`).replace(/"/g, '&quot;');
+            return `<button type="button" class="pg-diag-pill" data-jump-line="${d.line || 1}" title="${tip}">[${code}] ${loc} &mdash; ${msg}</button>`;
           })
           .join('');
       }

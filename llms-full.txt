@@ -1,0 +1,117 @@
+# Apsis Programming Language — Full Coding Agent Reference (`llms-full.txt`, v0.2.0)
+
+> Self-contained grammar, type system, verification, 31-module `std.*` index, 23-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
+
+---
+
+## 1. Coding Agent Setup & Sub-5ms Feedback Loop
+
+### Built-In Stdio MCP Server (`apsis mcp`)
+Add to `.mcp.json` (Claude Code, Antigravity, Cursor, Windsurf, Codex, Zed):
+```json
+{
+  "mcpServers": {
+    "apsis": {
+      "command": "apsis",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+Exposed MCP tools:
+- `apsis_check({ source?, path? })` -> `{ ok, types, functions, contracts, diagnostics: [{ code, message, line, col, start, end, help, replacement }] }`
+- `apsis_run({ source?, path?, target?: "vm" | "all" })` -> `{ ok, result, stdout, targets }`
+- `apsis_test({ source?, path? })` -> `{ ok, passed, failed, tests }`
+- `apsis_repair({ source?, path?, apply? })` -> `{ ok, verified, patches, patched_source }` (auto-heals missing `import std.*`, `inout`/`take` call modes, and `ensures` bounds)
+- `apsis_search_std({ query, limit? })` -> fuzzy search across all 31 `std.*` modules
+- `apsis_context({ include_std? })` -> token-dense syntax & workspace summary
+
+### Non-Interactive JSON CLI Commands
+```bash
+apsis context                                                  # Print syntax, contract & 31-stdlib cheat-sheet
+apsis context --search lamports --json                         # Search std.* functions, types & constants
+apsis check -e 'fn main() -> i64 { 42 }' --json                # Inline check (no temp file)
+apsis run   -e 'fn main() -> i64 { 21 * 2 }' --target all --json # Run across 9 CPU/sBPF/eBPF/EVM/zkVM engines
+apsis check file.apsis --json                                  # Structured diagnostics with `help` fix hints
+apsis repair file.apsis --apply --json                         # Multi-pass self-healing repair
+apsis test file.apsis --json                                   # Run @test suite
+apsis verify-codegen file.apsis                                # Prove O3 determinism + @test/@fuzz 9-target equivalence
+```
+
+---
+
+## 2. Syntax Rules & Polyglot Agent Tolerance
+
+1. **Type Parameters Use Square Brackets `[T]` (Not `<T>`):**
+   - `Option[i64]`, `Result[i64, i64]`, `Slice[i64]`, `BoundedVec[i64, 8]`, `Fin[4]`, `Fixed[32, 16]`, `Complex[f64]`, `Quaternion[f64]`, `Simd[i64, 4]`, `Grid[i64, 2, 3]`, `BitSet[NavFlag]`, `Pose[Camera -> World, m]`, `Point3[World, m]`, `Claim[i64]`, `Untrusted[i64]`, `Secret[i64]`.
+   - Fixed arrays: `[4]i64` (or `[i64; 4]`). Enum-indexed arrays: `[FlightPhase]i64`.
+2. **Bindings & Declarations (Canonical + Rust/TS Tolerance):**
+   - Canonical: `x := 42`, `x: i64 = 42`, `mut acc := 0`, `mut acc: i64 = 0`, `(a, b) := pair`, `[first, ..] := arr`, `{ x, y } := pt`.
+   - Also accepted natively: `let x = 42`, `let mut acc: i64 = 0`, `let (a, b) = pair`, `let [h, ..] = arr`, `let { x, y } = pt`, `x: i64 := 42`.
+   - Structs & Enums: `type Vec2 = { x: i64, y: i64 }` (also accepts `pub struct Vec2 { x: i64, y: i64 }` and `type Vec2 { ... }`), `linear type Coin = { amount: i64 }`, `distinct type AccountId = u64`, `enum Phase { Init, Orbit }`.
+   - Imports & Paths: `import std.chain` / `import std.math.{clamp_i64}` (also accepts `use std::chain::{...}`, `Phase::Orbit`, `std::math::abs_i64(x)`).
+   - Attributes & Comments: `@total`, `@test`, `@fuzz`, `@bench`, `@envelope(...)`, `@layout(...)` (also accepts Rust `#[total]`, `#[test]`, nested `/* ... */` block comments, and `#!/usr/bin/env apsis`).
+   - Returns: explicit `return expr` OR implicit tail-expression return `{ a + b }` (including tail `if/else` and `match` in value-returning functions).
+
+---
+
+## 3. Mutable Value Semantics (MVS), Linearity & Capabilities
+
+- **No Borrow-Checker Lifetimes (`'a`):**
+  - Default parameter (`x: T` or `&self`): immutable value access.
+  - Exclusive in-place mutation (`inout x: T` or `&mut self`): caller MUST write `inout` (`bump(inout ctr)`, `E0305`); overlapping projections `swap(inout a[i], inout a[i])` are rejected statically (`E0304`).
+  - Ownership transfer (`take x: ~T`): caller MUST write `take` for linear types (`settle(take coin)`, `E0303`).
+- **Linear Conservation (`~T`):**
+  - Built-in linear types: `~Arena`, `~Lamports` (`std.chain`), `~Tx` (`std.tx`), `~Qubit` (`std.quantum`), `~Budget`, `~Grant`.
+  - User linear types & typestates: `linear type Valve[State] = { bar: i64 }` — cannot be copied (`E0301`) or dropped (`E0302`); retire inside transition/close functions with `consume_linear(take v)`.
+- **Algebraic Effect Capabilities & Epistemic Safety:**
+  - Side effects must be declared: `fn log(s: str) with !IO { println(s) }`. Pure/@total functions omit `with !...`.
+  - `Claim[T]` (AI/sensor output): gate via `proposal.verify_or(|v| v >= 0 && v <= 100, fallback)` before `!Actuator`, `!DB`, `!Net`, or `!MMIO` (`E0402`).
+  - `Untrusted[T]` (external input): sanitize via `raw.sanitize(|v| v >= 0, 0)` (`E0403`).
+  - `Secret[T]` (constant-time crypto): forbids secret-dependent `if`/`match`, array indexing, `/`, `%`, and `!IO` without `.declassify()` (`E0406`).
+
+---
+
+## 4. Formal Verification (`@total`, Contracts, Typed Holes & AoRTE)
+
+```apsis
+import std.chain
+
+@total
+@envelope(wcet: 40_us, max_heap: 0_B, max_stack: 256_B, determinism: strict)
+fn safe_amm_quote(dx: i64 in 0..=100000) -> i64
+    requires { dx >= 0 }
+    ensures  { result.now >= 0 }
+{
+    return amm_quote_out(10000, 10000, dx, 30)
+}
+
+@total
+fn sum_slice(xs: Slice[i64]) -> i64 {
+    mut i: usize = 0
+    mut acc: i64 = 0
+    while i < xs.len()
+        invariant { i <= length xs.now }
+        decreases { length xs.now - i }
+    {
+        acc += xs.at(i) // Verified zero-bounds-check indexing!
+        i += 1
+    }
+    return acc
+}
+```
+
+- **Typed Expression Holes (`[E0523]`):** Write `?goal_name`, `???`, or `todo("goal_name")` in *any* expression (`let y: i64 = ?goal_name`, `return ?ans`). Running `apsis check --json` reports expected type/SI unit/frame, `*`-starred type-matching locals in scope, active effects, and `ensures` postcondition!
+- **Proof-State Holes (`[E0518]`):** Write `proof_hole()` at statement level to inspect live SMT intervals and path facts.
+
+---
+
+## 5. All 31 Embedded `std.*` Modules (`import std.<name>`)
+
+- **Core & Numerics:** `std.core`, `std.math`, `std.bits`, `std.simd`, `std.vec`, `std.arena`
+- **Physics, Robotics & Aerospace:** `std.units` (`m`, `s`, `kg`, `N`, `J`, `W`, `Hz`, ...), `std.space` (`World`, `Body`, `Camera`, `Pose`), `std.orbit`, `std.safety`, `std.control`
+- **On-Chain, Kernel eBPF, Crypto & Transactions:** `std.chain` (`~Lamports`, `lamports_mint`/`split`/`merge`/`settle`, `amm_quote_out`, `solana_rent_exempt_min`, `verify_account_gate`), `std.bpf` (`XDP_PASS`/`XDP_DROP`, `XdpFlowKey`, `xdp_filter_port`, `bpf_token_bucket_step`, `bpf_csum_fold16`), `std.crypto`, `std.tx` (`~Tx`)
+- **Systems, Networking & Distributed:** `std.os`, `std.sync`, `std.io`, `std.net`, `std.dist`, `std.db`, `std.arrow`
+- **AI, Quantum, Science & Finance:** `std.nn`, `std.optim`, `std.world`, `std.dsp`, `std.quantum` (`~Qubit`), `std.ui`, `std.fin`, `std.bio`, `std.chem`
+
+Query any symbol signature & contract live with: `apsis context --search <keyword> --json`.
