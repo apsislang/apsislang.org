@@ -71,7 +71,7 @@
           "license": "https://www.apache.org/licenses/LICENSE-2.0",
           "url": "https://apsislang.org/",
           "codeRepository": "https://github.com/apsislang/apsis",
-          "programmingLanguage": "Rust",
+          "programmingLanguage": ["Apsis", "Rust"],
           "publisher": { "@id": "https://apsislang.org/#organization" },
           "description": "Experimental zero-GC, zero-LLVM systems language with Ada/SPARK-style contracts and automated proofs. Targets include ARM64, x86_64, Windows PE32+, RISC-V, Solana sBPF, Linux Kernel eBPF, Ethereum EVM, PolkaVM/zkVM-RV64, WebAssembly/Soroban/CosmWasm, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, QIR 1.0, and BN254 R1CS."
         }
@@ -87,7 +87,7 @@
       <a href="/" class="brand" aria-label="Apsis Home">
         <img src="/assets/apsis-logo.svg" alt="" width="28" height="28" fetchpriority="high">
         <span class="brand-name">Apsis</span>
-        <span class="brand-tag">stage-0</span>
+        <span class="brand-tag">stage-2</span>
       </a>
 
       <nav aria-label="Primary" class="primary-nav">
@@ -120,7 +120,7 @@
         <a href="/" class="brand" aria-label="Apsis Home">
           <img src="/assets/apsis-logo.svg" alt="" width="26" height="26">
           <span class="brand-name">Apsis</span>
-          <span class="brand-tag">stage-0</span>
+          <span class="brand-tag">stage-2</span>
         </a>
         <form method="dialog">
           <button type="submit" class="nav-drawer-close" aria-label="Close navigation menu">&times; Close</button>
@@ -234,7 +234,7 @@
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">156 unit + 82 @test fns</dd>
+            <dd class="fact-accent-violet">157 unit + 84 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -581,13 +581,13 @@ return proposal.verify_or(
         <header class="section-head">
           <h2>Targets &amp; Verification</h2>
           <p>
-            All object formats, machine-code encoders, and shader/circuit emitters are implemented directly in <code>apsis-codegen</code> with no external assembler, linker, or LLVM dependency.
+            All object formats, machine-code encoders, and shader/circuit emitters are implemented directly in <code>apsis-codegen</code> and self-hosted <code>selfhost/codegen_*.apsis</code> with no external assembler, linker, or LLVM dependency.
           </p>
         </header>
 
         <div class="table-wrap" tabindex="0" role="region" aria-label="Compilation targets and verification">
           <table class="target-table">
-            <caption>Apsis Stage-0 code generation targets and how each is tested</caption>
+            <caption>Apsis Stage-2 self-hosted code generation targets and how each is tested</caption>
             <thead>
               <tr>
                 <th scope="col">Category</th>
@@ -682,7 +682,7 @@ return proposal.verify_or(
         <header class="section-head">
           <h2 id="faq-heading">Roadmap &amp; FAQ</h2>
           <p>
-            Where the sovereign Zero-LLVM toolchain stands today—and the engineering milestones ahead from Stage-0 seed to full self-hosted silicon &amp; cluster qualification.
+            Where the sovereign Zero-LLVM toolchain stands today—from the shipped pure-Apsis Stage-2 self-hosted compiler to live silicon DMA &amp; cluster qualification.
           </p>
         </header>
 
@@ -695,8 +695,8 @@ return proposal.verify_or(
               <ul class="rm-kpis" role="list">
                 <li class="rm-kpi">
                   <span class="rm-kpi-val rm-emerald-txt">v0.2.0</span>
-                  <span class="rm-kpi-lbl">Stage-0 Seed Complete</span>
-                  <span class="rm-kpi-sub">0 Rust crates &middot; 0 LLVM</span>
+                  <span class="rm-kpi-lbl">Stage-2 Self-Hosted</span>
+                  <span class="rm-kpi-sub">Pure Apsis &middot; 0 crates &middot; 0 LLVM</span>
                 </li>
                 <li class="rm-kpi">
                   <span class="rm-kpi-val rm-cobalt-txt">23 / 23</span>
@@ -843,7 +843,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 71 examples in ~3&nbsp;ms in parallel.
+              optimizer, and 23-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 71 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
