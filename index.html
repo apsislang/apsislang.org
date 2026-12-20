@@ -8,8 +8,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
 
   <title>Apsis Programming Language</title>
-  <meta name="description" content="Apsis is a statically typed, zero-GC, zero-LLVM systems programming language written in pure Rust, combining Mutable Value Semantics, SI units, 3D Pose frames, tensor shapes, epistemic Claim[T] safety, and direct native/GPU/Wasm/QPU codegen.">
-  <meta name="keywords" content="Apsis programming language, apsislang, zero-LLVM compiler, mutable value semantics, SI units type system, 3D Pose frames, epistemic AI safety, Claim type, linear types, Qubit, OpenQASM 3, PTX Metal SPIR-V WGSL, freestanding systems language, autodiff">
+  <meta name="description" content="Apsis is an experimental systems language with Ada/SPARK-style contracts and automated proofs. Check units, coordinate frames and memory budgets at compile time.">
+  <meta name="keywords" content="Apsis programming language, apsislang, design by contract, Ada/SPARK, automated proofs, zero-LLVM compiler, mutable value semantics, SI units type system, 3D Pose frames, epistemic AI safety, Claim type, linear types, Qubit, OpenQASM 3, PTX Metal SPIR-V WGSL, freestanding systems language, autodiff">
   <meta name="author" content="Apsis Language Project">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
@@ -24,18 +24,18 @@
   <meta property="og:site_name" content="Apsis">
   <meta property="og:url" content="https://apsislang.org/">
   <meta name="title" property="og:title" content="Apsis Programming Language">
-  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 23 CPU/GPU/Wasm/On-Chain/eBPF/QPU targets.">
+  <meta property="og:description" content="Apsis is an experimental systems language with Ada/SPARK-style contracts and automated proofs. Check units, coordinate frames and memory budgets at compile time.">
   <meta name="image" property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:secure_url" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Apsis programming language">
+  <meta property="og:image:alt" content="Apsis systems programming language. Design by contract and automated proofs.">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Apsis Programming Language">
-  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 23 direct targets (including Solana sBPF, Linux eBPF, EVM &amp; zkVM) and static verification.">
+  <meta name="twitter:description" content="Apsis is an experimental systems language with Ada/SPARK-style contracts and automated proofs. Check units, coordinate frames and memory budgets at compile time.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
   <link rel="stylesheet" href="/styles.css?v=20261220a">
@@ -73,7 +73,7 @@
           "codeRepository": "https://github.com/apsislang/apsis",
           "programmingLanguage": "Rust",
           "publisher": { "@id": "https://apsislang.org/#organization" },
-          "description": "Zero-GC, zero-LLVM systems programming language and multi-target compiler targeting ARM64, x86_64, Windows PE32+, RISC-V, Solana sBPF, Linux Kernel eBPF, Ethereum EVM, PolkaVM/zkVM-RV64, WebAssembly/Soroban/CosmWasm, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, QIR 1.0, and BN254 R1CS."
+          "description": "Experimental zero-GC, zero-LLVM systems language with Ada/SPARK-style contracts and automated proofs. Targets include ARM64, x86_64, Windows PE32+, RISC-V, Solana sBPF, Linux Kernel eBPF, Ethereum EVM, PolkaVM/zkVM-RV64, WebAssembly/Soroban/CosmWasm, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, QIR 1.0, and BN254 R1CS."
         }
       ]
     }
@@ -169,15 +169,15 @@
             <span class="kicker-sep" aria-hidden="true">&harr;</span>
             <span class="kicker-chip kicker-apoapsis">Apoapsis &middot; Verified Compute</span>
           </p>
-          <h1>A statically typed, <span class="hl-periapsis">zero-GC</span>, <span class="hl-apoapsis">zero-LLVM</span> systems language.</h1>
+          <h1>Systems programming with <span class="hl-periapsis">contracts</span> and <span class="hl-apoapsis">automated proofs</span>.</h1>
           <p class="hero-lead">
-            Apsis is an experimental Stage-0 compiler written in pure Rust (<code>std</code>-only, zero external crates).
-            It combines Mutable Value Semantics and linear resources with compile-time SI units, 3D coordinate frames,
-            static contracts, and direct native, GPU, WebAssembly, and OpenQASM&nbsp;3 codegen.
+            Apsis is an experimental systems language with Ada/SPARK-style safety checks.
+            Write what a function requires and what it guarantees. The compiler checks those contracts
+            alongside physical units, 3D coordinate frames and memory budgets. Zero GC. Zero LLVM.
           </p>
 
           <div class="hero-actions">
-            <a href="/playground/" class="btn btn-primary">Open Playground</a>
+            <a href="/playground/#contracts" class="btn btn-primary">Try the contract</a>
             <a href="/docs/" class="btn btn-secondary">Documentation</a>
             <a href="/tour/" class="btn btn-ghost">Language Tour &rarr;</a>
           </div>
@@ -195,28 +195,21 @@
             <div class="code-window-bar">
               <span class="code-window-title">
                 <span class="win-dot win-dot-amber" aria-hidden="true"></span>
-                examples/52_aura_austral_koka_hylo.apsis
+                throttle.apsis
               </span>
-              <span class="code-window-status">&#x2713; 5 targets &middot; 0.6 ms</span>
+              <span class="code-window-status">2 contracts &middot; result 100</span>
             </div>
-            <pre class="hero-pre" tabindex="0"><code><span class="tok-kw">import</span> std.math.{clamp_i64} allow <span class="tok-eff">!Pure</span>
-
-<span class="tok-attr">@authorize</span>(FlightDirector)
-<span class="tok-kw">fn</span> arm_thruster(<span class="tok-kw">take</span> g: ~Grant, thrust: <span class="tok-ty">i64</span>) -&gt; <span class="tok-ty">i64</span> {
-    principal := grant_consume(<span class="tok-kw">take</span> g)
-    <span class="tok-kw">return</span> principal * <span class="tok-num">100</span> + clamp_i64(thrust, <span class="tok-num">0</span>, <span class="tok-num">100</span>)
+            <pre class="hero-pre" tabindex="0"><code><span class="tok-attr">@total</span>
+<span class="tok-attr">@envelope</span>(max_heap: <span class="tok-num">0_B</span>, max_stack: <span class="tok-num">192_B</span>)
+<span class="tok-kw">fn</span> boost(throttle: <span class="tok-ty">i64</span>) -&gt; <span class="tok-ty">i64</span>
+<span class="tok-kw">requires</span> { throttle &gt;= <span class="tok-num">0</span> &amp;&amp; throttle &lt;= <span class="tok-num">90</span> }
+<span class="tok-kw">ensures</span> { result.now &lt;= <span class="tok-num">100</span> }
+{
+    <span class="tok-kw">return</span> throttle + <span class="tok-num">10</span>
 }
 
-<span class="tok-kw">fn</span> swap_i64(<span class="tok-kw">inout</span> a: <span class="tok-ty">i64</span>, <span class="tok-kw">inout</span> b: <span class="tok-ty">i64</span>) {
-    tmp := a; a = b; b = tmp
-}
-
-<span class="tok-kw">fn</span> main() -&gt; <span class="tok-ty">i64</span> <span class="tok-kw">with</span> <span class="tok-eff">!IO</span> {
-    g := grant_issue(<span class="tok-num">3</span>)
-    armed := arm_thruster(<span class="tok-kw">take</span> g, <span class="tok-num">45</span>)
-    <span class="tok-kw">mut</span> arr := [<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>]
-    swap_i64(<span class="tok-kw">inout</span> arr[<span class="tok-num">0</span>], <span class="tok-kw">inout</span> arr[<span class="tok-num">2</span>])
-    <span class="tok-kw">return</span> armed + arr[<span class="tok-num">0</span>]
+<span class="tok-kw">fn</span> main() -&gt; <span class="tok-ty">i64</span> {
+    <span class="tok-kw">return</span> boost(<span class="tok-num">90</span>)
 }</code></pre>
           </div>
         </div>
@@ -253,7 +246,9 @@
         <header class="section-head">
           <h2>Language Design</h2>
           <p>
-            Compile-time memory safety, physical dimensional soundness, capability isolation, and contract verification without a garbage collector or lifetime annotations.
+            Design by contract gives each side a job. In the throttle example, the caller must supply a value from 0 to 90.
+            The function must return at most 100. <a href="/playground/#contracts">Try Inject Bug</a> to change the boost
+            from 10 to 11 and see why the proof fails.
           </p>
         </header>
 
@@ -287,11 +282,11 @@
             <div class="card-head">
               <span class="card-chip chip-emerald">Capabilities &amp; Effects</span>
             </div>
-            <h3>Epistemic Gates, AURA &amp; Austral Firewalls</h3>
+            <h3>Checking AI outputs and external inputs</h3>
             <p>
-              Probabilistic outputs arrive as <code>Claim[T]</code> and external inputs as <code>Untrusted[T]</code>; neither can reach
-              <code>!Actuator</code>, <code>!DB</code>, or <code>!Net</code> without a <code>.verify(...)</code> check.
-              Supports Koka-style effect polymorphism (<code>with !E</code>), AURA <code>@authorize(Role)</code> gates (<code>E0425</code>),
+              Probabilistic outputs arrive as <code>Claim[T]</code> and external inputs as <code>Untrusted[T]</code>.
+              Use <code>.verify_or(...)</code> for claims and <code>.sanitize(...)</code> for untrusted data before passing values to sensitive operations.
+              Apsis supports Koka-style effect polymorphism (<code>with !E</code>), AURA <code>@authorize(Role)</code> gates (<code>E0425</code>),
               and Austral <code>import ... allow !Pure</code> capability firewalls (<code>E0426</code>).
             </p>
           </article>
@@ -300,11 +295,12 @@
             <div class="card-head">
               <span class="card-chip chip-violet">Automated Proofs</span>
             </div>
-            <h3>Omega/Grind/CC, AoRTE &amp; Codegen Proofs</h3>
+            <h3>What the compiler must prove</h3>
             <p>
-              An automated <code>omega</code> + <code>grind</code> + <code>cc</code> prover with modular <code>@lemma</code> reuse checks <code>requires</code>/<code>ensures</code>,
-              loop <code>invariant</code>s, <code>decreases</code> termination (<code>E0512</code>), divide-by-zero (<code>E0509</code>),
-              <code>@depends</code> flow (<code>E0510</code>), <code>@envelope(wcet, watts)</code>, and multi-ISA machine-code equivalence (<code>apsis verify-codegen</code>).
+              For a <code>@total</code> function, Apsis requires proofs of caller preconditions
+              (<code>requires</code>), return guarantees (<code>ensures</code>) and array bounds.
+              Loop invariants describe what stays true across iterations. A <code>decreases</code> measure
+              shows why the loop terminates. An unproved postcondition stops compilation with <code>E0501</code>.
             </p>
           </article>
         </div>
@@ -840,6 +836,23 @@ return proposal.verify_or(
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
               optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 70 examples in ~3&nbsp;ms in parallel.
+            </p>
+          </details>
+
+          <details id="rattle">
+            <summary>How does Apsis differ from Anthropic’s Rattle?</summary>
+            <p>
+              Both languages let you specify and prove properties of functions.
+              <a href="https://github.com/anthropics/rattle/tree/main/rattle">Rattle</a> pairs Rust-like code
+              with contracts and proofs written in AnTT. In Apsis, you write contracts in Apsis itself.
+              Its built-in prover works alongside a type checker that tracks SI units and coordinate frames.
+              For example, a flight controller can specify a throttle limit, reject a mismatched sensor frame
+              and set a stack budget with <code>@envelope</code>.
+            </p>
+            <p>
+              Rattle’s verified backend carries proofs from its intermediate representation to executable code
+              for programs without foreign code. Apsis trusts its compiler and uses <code>apsis verify-codegen</code>
+              to compare results on selected inputs across targets. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/THREAT_MODEL.md">verification boundaries</a>.
             </p>
           </details>
 

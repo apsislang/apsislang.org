@@ -403,6 +403,7 @@
         <label for="pg-preset" class="visually-hidden">Choose example preset</label>
         <select id="pg-preset" class="pg-select">
           <option value="solana">Solana sBPF, Linux eBPF, EVM &amp; Linear ~Lamports</option>
+          <option value="contracts">Design by contract · Throttle limit</option>
           <option value="totality">@total, specs.IsAt, Zero-Check .at() &amp; Exact max_stack</option>
           <option value="twelve">Fixed, Complex/Quat, Simd Swizzles, Fin[N], ~Typestate &amp; Reflection</option>
           <option value="dlang">BitSet[Enum], Ordinals, okdefer, @property &amp; static if</option>
@@ -439,7 +440,7 @@
       <div id="pg-output-pane" class="pg-pane">
         <div class="pg-bar">
           <span>Multi-Target Compiler &amp; Proof Inspector</span>
-          <span id="pg-status" class="pg-badge ok">Verified</span>
+          <span id="pg-status" class="pg-badge">Loading compiler…</span>
         </div>
         <div class="pg-view-tabs" role="tablist" aria-label="Compiler inspector views">
           <button type="button" class="pg-view-tab is-active" role="tab" aria-selected="true" data-pg-tab="run">Run</button>
@@ -478,6 +479,6 @@
   </footer>
 
   <script src="/nav.js?v=20261219f" defer></script>
-  <script src="/playground/playground.js?v=20261220e" defer></script>
+  <script src="/playground/playground.js?v=20261220f" defer></script>
 </body>
 </html>

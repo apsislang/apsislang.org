@@ -1,6 +1,24 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  contracts: {
+    file: 'throttle.apsis',
+    code: `@total
+@envelope(max_heap: 0_B, max_stack: 192_B)
+fn boost(throttle: i64) -> i64
+requires { throttle >= 0 && throttle <= 90 }
+ensures { result.now <= 100 }
+{
+    return throttle + 10
+}
+
+fn main() -> i64 {
+    return boost(90)
+}`,
+    get broken() {
+      return this.code.replace('throttle + 10', 'throttle + 11');
+    }
+  },
   solana: {
     file: 'examples/70_solana_ebpf_evm_and_chain.apsis',
     code: `// Zero-LLVM Verifiable Smart-Contract & Kernel VM Showcase:
@@ -728,7 +746,7 @@ async function tryLoadWasm() {
   } catch (_) {
     // Fallback to built-in zero-dep JS verifier/evaluator
   }
-  badge.textContent = 'Browser Verifier (Zero-Dep)';
+  badge.textContent = 'Preview only (WebAssembly unavailable)';
 }
 
 function runWasm(src) {
@@ -845,7 +863,7 @@ function runClientFallback(src) {
   }
 
   if (/\brequires\b|\bensures\b/.test(src) && errors.length === 0) {
-    proofs.push('✓ apsis-smt: requires / ensures / old(x) interval proof DISCHARGED');
+    return { ok: false, output: 'Contract verification requires the Apsis WebAssembly compiler. Reload the page or run apsis check locally.' };
   }
   if (/\bcomptime\b|\bconst\s+fn\b/.test(src) && errors.length === 0) {
     proofs.push('✓ ApsisIR CTFE: const fn & comptime { ... } folded to compile-time constants');
@@ -876,7 +894,7 @@ function runClientFallback(src) {
   const types = (src.match(/\b(?:type|enum)\s+\w+/g) || []).length;
   return {
     ok: true,
-    output: `✓ Verified (${types} types, ${fns} functions) in ${dt} ms\n${proofs.join('\n')}${resultLine}`
+    output: `Preview (${types} types, ${fns} functions) in ${dt} ms\n${proofs.join('\n')}${resultLine}`
   };
 }
 
@@ -1081,8 +1099,8 @@ function initPlayground() {
     const res = runClientFallback(src);
     lastOk = res.ok;
     lastDiagnostics = res.ok ? [] : parseFallbackDiagnostics(res.output);
-    statusBadge.textContent = res.ok ? 'Verified' : `Diagnostic Error (${lastDiagnostics.length || 1})`;
-    statusBadge.className = res.ok ? 'pg-badge ok' : 'pg-badge err';
+    statusBadge.textContent = lastDiagnostics.length ? `Diagnostic Error (${lastDiagnostics.length})` : 'Preview only';
+    statusBadge.className = lastDiagnostics.length ? 'pg-badge err' : 'pg-badge';
     lastViews = { run: res.output, ir: res.output, native: res.output, chain: res.output, gpu: res.output, qasm: res.output, smt: res.output };
     renderGutterAndDiagnostics();
     renderActiveTab();
@@ -1159,7 +1177,8 @@ function initPlayground() {
       } catch (_) {}
     }
   }
-  loadPreset('solana');
+  presetSel.value = location.hash === '#contracts' ? 'contracts' : 'solana';
+  loadPreset(presetSel.value);
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

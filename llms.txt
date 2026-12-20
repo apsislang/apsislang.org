@@ -1,9 +1,10 @@
 # Apsis Programming Language (apsislang.org)
 
-> Apsis is a statically typed, zero-garbage-collection, zero-LLVM systems and intelligence programming language uniting bare-metal silicon control (Periapsis) with compile-time shape-checked tensors, autodiff, 3D spatial frames, epistemic AI safety, and quantum circuits (Apoapsis).
+> Apsis is an experimental, statically typed systems language with Ada/SPARK-style safety checks, design by contract and automated proofs. It combines zero-GC memory management and direct code generation without LLVM with static checks for SI units, 3D frames, tensor shapes and resource budgets.
 
 ## Core Links
 - Website: https://apsislang.org
+- Interactive contract example: https://apsislang.org/playground/#contracts
 - Compiler Repository: https://github.com/apsislang/apsis
 - Language Specification: https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md
 - Compiler Architecture: https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md
@@ -13,7 +14,7 @@
 ## The Apsis Quartet (Static Guarantees)
 1. Value Exclusivity: Mutable Value Semantics (`let`, `inout`, `take`), deterministic region/DMA `Arena`s, and colorless structured concurrency (`~Task`/`~Chan`) with zero GC and zero `'a` lifetime annotations.
 2. Static Physics, Geometry & Automated Proofs: Sub-millisecond Tier-1 algebraic solver for SI `unit`s, chain-canceling 3D `Pose[From -> To]` coordinate frames, symbolic `Tensor` shapes, refinement subtypes (`in lo..=hi`), bit-exact `@layout` hardware registers, and automated `omega`/`grind`/`cc` proofs with modular `@lemma` reuse, `proof_hole()` (`E0518`), and `apsis verify-codegen` multi-ISA machine-code equivalence sealing.
-3. Epistemic Provenance & Capabilities: `Untrusted[T]` taint tracking, `Claim[T]` -> `.verify(...)` epistemic gates, constant-time `Secret[T]` isolation, and algebraic `with !Effect` capability rows with `handle ... with` deterministic replay.
+3. Epistemic Provenance & Capabilities: `Untrusted[T]` taint tracking, `Claim[T]` -> `.verify_or(...)` epistemic gates, constant-time `Secret[T]` isolation, and algebraic `with !Effect` capability rows with `handle ... with` deterministic replay.
 4. Linear Conservation & Envelopes: Substructural `~Budget`, `~Qubit`, `~Arena`, and `@envelope(wcet, max_heap, watts)` physical contracts + certification profiles (`freestanding`, `do178c_a`, `iso26262_d`, `ecss_cat_b`, `nasa_class_a`, `iec62304_c`, `en50128_sil4`, `iec61508_sil4`).
 
 ## Zero-LLVM Multi-Target Codegen

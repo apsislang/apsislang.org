@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500" role="img" aria-label="Apsis — Design by contract. Automated proofs.">
+  <defs>
+    <radialGradient id="sky" cx="28%" cy="48%" r="74%">
+      <stop stop-color="#11284b"/><stop offset=".46" stop-color="#08152d"/><stop offset="1" stop-color="#03050c"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop stop-color="#f59e0b"/><stop offset=".48" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="title">
+      <stop stop-color="#fff"/><stop offset=".64" stop-color="#c4ebff"/><stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <radialGradient id="amber">
+      <stop stop-color="#ffbe54"/><stop offset=".2" stop-color="#ff961a" stop-opacity=".52"/><stop offset="1" stop-color="#ff961a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet">
+      <stop stop-color="#e2daff"/><stop offset=".2" stop-color="#8c72ff" stop-opacity=".6"/><stop offset="1" stop-color="#7960ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx=".72" cy=".2" r=".81">
+      <stop stop-color="#d5f4ff"/><stop offset=".22" stop-color="#57b5fc"/><stop offset=".47" stop-color="#18448b"/><stop offset=".82" stop-color="#061329"/><stop offset="1" stop-color="#030818"/>
+    </radialGradient>
+    <pattern id="stars" width="491" height="311" patternUnits="userSpaceOnUse" fill="#e2e8f0">
+      <circle cx="110" cy="84" r="1.4"/><circle cx="290" cy="52" r="1"/><circle cx="480" cy="96" r="1.6"/>
+      <circle cx="56" cy="187" r="1.2"/><circle cx="453" cy="303" r="1"/><circle cx="234" cy="256" r="1"/>
+      <circle cx="179" cy="146" r=".9"/><circle cx="377" cy="215" r="1.4"/><circle cx="312" cy="128" r=".9"/>
+    </pattern>
+  </defs>
+  <rect width="1500" height="500" fill="url(#sky)"/>
+  <rect width="1500" height="500" fill="url(#stars)" opacity=".38"/>
+  <!-- The lower left remains clear for the overlapping profile photo. -->
+  <g transform="translate(337 240) rotate(-21)" fill="none">
+    <g stroke="#68aff2" stroke-width="1.3">
+      <circle r="191" opacity=".23" stroke-dasharray="3 9"/>
+      <circle r="206" opacity=".18"/>
+      <circle r="274" opacity=".24" stroke-dasharray="1 13" stroke-width="9"/>
+      <ellipse rx="445" ry="152" opacity=".36"/>
+      <ellipse rx="546" ry="180" opacity=".24"/>
+      <path d="M-287 0H287 M0 -217V217" opacity=".32" stroke-dasharray="6 8"/>
+    </g>
+    <ellipse rx="278" ry="96" stroke="url(#orbit)" stroke-width="3.5" opacity=".65"/>
+    <circle r="116" fill="url(#core)"/>
+    <path d="M-278 0A278 96 0 0 0 278 0" stroke="url(#orbit)" stroke-width="5"/>
+    <circle cx="-278" r="55" fill="url(#amber)"/>
+    <circle cx="-278" r="10" fill="#fbbf24" stroke="#fff5cf" stroke-width="3"/>
+    <circle cx="278" r="59" fill="url(#violet)"/>
+    <circle cx="278" r="11" fill="#beafff" stroke="white" stroke-width="3"/>
+  </g>
+  <g transform="translate(681 0)" font-family="Helvetica Neue, Helvetica, sans-serif">
+    <text x="5" y="156" font-family="Menlo, monospace" font-size="21" letter-spacing="4" fill="#79d2ff">SYSTEMS PROGRAMMING</text>
+    <text y="286" font-weight="bold" font-size="143" letter-spacing="14" fill="url(#title)">APSIS</text>
+    <text x="4" y="357" font-size="38" font-weight="500" fill="#eef6ff">Design by contract. Automated proofs.</text>
+  </g>
+</svg>
