@@ -191,7 +191,7 @@
             <button type="button" class="copy-btn" data-copy-target="hero-cmd" aria-label="Copy quickstart command">Copy</button>
           </div>
           <p class="hero-subnote" style="margin:0.55rem 0 0;font-size:0.84rem;color:var(--text-muted);">
-            Editor support: <a href="/assets/apsis-lang-0.3.0.vsix" download>Download VS Code / Cursor / Antigravity VSIX</a> &middot; <a href="#vscode">Install guide</a>
+            Editor support: <a href="/assets/apsis-lang-0.3.1.vsix" download>Download VS Code extension v0.3.1</a> &middot; <a href="#vscode">Install guide</a>
           </p>
           <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
         </div>
@@ -883,15 +883,18 @@ return proposal.verify_or(
           <details id="vscode">
             <summary>How do I install the VS Code / Cursor / Antigravity extension?</summary>
             <p>
-              Download <a href="/assets/apsis-lang-0.3.0.vsix" download><code>apsis-lang-0.3.0.vsix</code></a> and run
+              Download <a href="/assets/apsis-lang-0.3.1.vsix" download><code>apsis-lang-0.3.1.vsix</code></a> and run
               <strong>Extensions: Install from VSIX&hellip;</strong> from the Command Palette (<code>&#8984;&#8679;P</code> / <code>Ctrl+Shift+P</code>),
               or install from your terminal in one line (replace <code>code</code> with <code>cursor</code>, <code>agy</code>, <code>windsurf</code>, or <code>codium</code>):
             </p>
             <p>
-              <code>curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.0.vsix -o /tmp/apsis-lang.vsix &amp;&amp; code --install-extension /tmp/apsis-lang.vsix</code>
+              <code>curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.1.vsix -o /tmp/apsis-lang.vsix &amp;&amp; code --install-extension /tmp/apsis-lang.vsix</code>
             </p>
             <p>
-              Once <code>apsis</code> is on your <code>PATH</code>, opening any <code>.apsis</code> file automatically launches <code>apsis lsp</code> for live Tier-1/SMT diagnostics, hover docs, completions, and formatting (<a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">source in <code>editors/vscode</code></a>).
+              Open an <code>.apsis</code> file and hover over a function name to see its signature, comments and contracts.
+              Parameter hints, completion and standard library docs work offline.
+              Install the compiler for live diagnostics, type hints and formatting. If your editor cannot find
+              <code>apsis</code>, set <code>apsis.server.path</code> in user settings and run <strong>Apsis: Restart Language Server</strong> (<a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">source in <code>editors/vscode</code></a>).
             </p>
           </details>
 
