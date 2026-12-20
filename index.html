@@ -24,7 +24,7 @@
   <meta property="og:site_name" content="Apsis">
   <meta property="og:url" content="https://apsislang.org/">
   <meta name="title" property="og:title" content="Apsis Programming Language">
-  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 18 CPU/GPU/Wasm/WASI/QPU targets.">
+  <meta property="og:description" content="Statically typed, zero-GC, zero-LLVM systems language written in pure Rust. Mutable Value Semantics, SI units, 3D Pose frames, epistemic Claim[T] gates, and 23 CPU/GPU/Wasm/On-Chain/eBPF/QPU targets.">
   <meta name="image" property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:secure_url" content="https://apsislang.org/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
@@ -35,7 +35,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Apsis Programming Language">
-  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 18 direct targets and static verification.">
+  <meta name="twitter:description" content="Statically typed, zero-GC, zero-LLVM systems language in pure Rust with 23 direct targets (including Solana sBPF, Linux eBPF, EVM &amp; zkVM) and static verification.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
   <link rel="stylesheet" href="/styles.css?v=20261220a">
@@ -73,7 +73,7 @@
           "codeRepository": "https://github.com/apsislang/apsis",
           "programmingLanguage": "Rust",
           "publisher": { "@id": "https://apsislang.org/#organization" },
-          "description": "Zero-GC, zero-LLVM systems programming language and multi-target compiler targeting ARM64, x86_64, Windows PE32+, RISC-V, WebAssembly, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, and BN254 R1CS."
+          "description": "Zero-GC, zero-LLVM systems programming language and multi-target compiler targeting ARM64, x86_64, Windows PE32+, RISC-V, Solana sBPF, Linux Kernel eBPF, Ethereum EVM, PolkaVM/zkVM-RV64, WebAssembly/Soroban/CosmWasm, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, QIR 1.0, and BN254 R1CS."
         }
       ]
     }
@@ -131,7 +131,7 @@
         <ul class="nav-drawer-list" role="list">
           <li><a href="/" aria-current="page">Home</a></li>
           <li><a href="/tour/">Language Tour</a></li>
-          <li><a href="/docs/">Reference Docs (29 std.*)</a></li>
+          <li><a href="/docs/">Reference Docs (31 std.*)</a></li>
           <li><a href="/playground/">Browser Playground</a></li>
         </ul>
         <div class="nav-drawer-section">On This Page</div>
@@ -139,7 +139,7 @@
           <li><a href="#design">Language Design</a></li>
           <li><a href="#benchmarks">Native Benchmarks</a></li>
           <li><a href="#explorer">Code Examples</a></li>
-          <li><a href="#targets">18 Compilation Targets</a></li>
+          <li><a href="#targets">23 Compilation Targets</a></li>
           <li><a href="#faq">Roadmap &amp; FAQ</a></li>
         </ul>
       </nav>
@@ -233,15 +233,15 @@
           </div>
           <div class="fact">
             <dt>Direct codegen targets</dt>
-            <dd class="fact-accent-amber">18 (CPU / GPU / Wasm / QPU)</dd>
+            <dd class="fact-accent-amber">23 (CPU / Chain / BPF / GPU / QPU)</dd>
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">66 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">70 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">150+ unit + 71 @test fns</dd>
+            <dd class="fact-accent-violet">154 unit + 81 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -632,6 +632,12 @@ return proposal.verify_or(
                 <td data-label="Notes"><code>@shader</code> kernels, structured loops, bitwise <code>@layout</code>, autodiff</td>
               </tr>
               <tr>
+                <td><span class="cat-tag cat-emerald">On-Chain &amp; eBPF</span></td>
+                <td data-label="Targets"><code>solana-sbpf</code>, <code>ebpf</code>, <code>evm</code>, <code>zkvm-rv64</code>, <code>wasm-contract</code></td>
+                <td data-label="Verification"><span class="verify-ok">&#x2713; In-repo CU/gas sBPF, eBPF, EVM, RV64 &amp; V8 VMs</span></td>
+                <td data-label="Notes">4 KB sBPF &amp; 512 B Linux eBPF exact frame proofs (<code>E0414</code>), float-free determinism (<code>E0433</code>), Keccak-256 ABI selectors, linear <code>~Lamports</code> (<code>std.chain</code>) &amp; XDP (<code>std.bpf</code>)</td>
+              </tr>
+              <tr>
                 <td><span class="cat-tag cat-emerald">Quantum &amp; ZK</span></td>
                 <td data-label="Targets"><code>qasm3</code>, <code>qir</code>, <code>r1cs</code></td>
                 <td data-label="Verification"><span class="verify-ok">&#x2713; 2&#x207F; state-vector sim + QIR/R1CS tests</span></td>
@@ -697,12 +703,12 @@ return proposal.verify_or(
                   <span class="rm-kpi-sub">0 Rust crates &middot; 0 LLVM</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-cobalt-txt">18 / 18</span>
+                  <span class="rm-kpi-val rm-cobalt-txt">23 / 23</span>
                   <span class="rm-kpi-lbl">Direct Targets Live</span>
-                  <span class="rm-kpi-sub">CPU &middot; GPU &middot; QPU &middot; Wasm &middot; ZK</span>
+                  <span class="rm-kpi-sub">CPU &middot; Chain/BPF &middot; GPU &middot; QPU &middot; ZK</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-amber-txt">69</span>
+                  <span class="rm-kpi-val rm-amber-txt">70</span>
                   <span class="rm-kpi-lbl">Verified Golden Suites</span>
                   <span class="rm-kpi-sub">~3 ms multi-core check</span>
                 </li>
@@ -724,7 +730,7 @@ return proposal.verify_or(
                     <div class="rm-card-head">
                       <div class="rm-title-group">
                         <span class="rm-eyebrow rm-eyebrow-done">STAGE 0 &middot; PURE-RUST SEED</span>
-                        <h3 id="rm-s0-title" class="rm-title">Sovereign Zero-LLVM Compiler, Prover &amp; 18 Backends</h3>
+                        <h3 id="rm-s0-title" class="rm-title">Sovereign Zero-LLVM Compiler, Prover &amp; 23 Backends</h3>
                       </div>
                       <span class="rm-pill rm-pill-done">&#x2713; Shipped &middot; 100%</span>
                     </div>
@@ -740,12 +746,12 @@ return proposal.verify_or(
                         <p><code>@total</code> totality &amp; <code>specs.IsAt</code> / zero-check <code>.at()</code>, built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0522</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> gates, constant-time <code>Secret[T]</code>, exact prologue <code>@envelope(max_stack)</code> &amp; WCET, and 8 cert profiles.</p>
                       </li>
                       <li class="rm-subcard">
-                        <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 18 Backends</span>
-                        <p>O3 optimizer (4-wide affine ring, LICM, CSE, DSE, 4&times; diamond unroll), 1st/2nd-order <code>value_and_grad</code> &amp; quantum <code>adjoint</code>/<code>with_ancilla</code>, FlashAttention/MXFP4, Mach-O/ELF64/PE32+, <code>wasm32</code>/<code>wasip1</code>, PTX/Metal/SPIR-V/WGSL, QASM3/QIR 1.0, and BN254 R1CS.</p>
+                        <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 23 Backends</span>
+                        <p>O3 optimizer (4-wide affine ring, LICM, CSE, DSE, 4&times; diamond unroll), 1st/2nd-order <code>value_and_grad</code> &amp; quantum <code>adjoint</code>/<code>with_ancilla</code>, FlashAttention/MXFP4, Mach-O/ELF64/PE32+, Solana sBPF (<code>.so</code>), Linux Kernel eBPF (<code>.o</code>), Ethereum EVM (<code>.bin</code> + ABI), PolkaVM/SP1 <code>zkvm-rv64</code>, <code>wasm32</code>/<code>wasip1</code>/<code>wasm-contract</code>, PTX/Metal/SPIR-V/WGSL, QASM3/QIR 1.0, and BN254 R1CS.</p>
                       </li>
                       <li class="rm-subcard">
-                        <span class="rm-subhead">Tooling &amp; Codegen Equivalence</span>
-                        <p>Multi-input <code>apsis verify-codegen</code> 5-ISA prover, <code>SHA3-256</code> sealed <code>apsis.lock --frozen</code>, <code>audit --tcb</code> &amp; <code>THREAT_MODEL.md</code>, official AI Agent Skills, zero-Clang C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, <code>apsis repair</code>, 29 <code>std.*</code> modules, and <code>apsis lsp</code> + VS Code extension.</p>
+                        <span class="rm-subhead">Tooling, Git Packages &amp; Codegen Proofs</span>
+                        <p>9-target <code>apsis verify-codegen</code> semantic equivalence prover, zero-server <code>apsis add</code> Git package manager + <code>SHA3-256</code> sealed <code>apsis.lock --frozen</code>, GitHub Action &amp; Homebrew formula, <code>audit --tcb</code> &amp; <code>THREAT_MODEL.md</code>, AI Agent Skills, C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, <code>apsis repair</code>, 31 <code>std.*</code> modules, and <code>apsis lsp</code> + VS Code extension.</p>
                       </li>
                     </ul>
                   </div>
@@ -773,7 +779,7 @@ return proposal.verify_or(
                       </div>
                       <div class="rm-split-col">
                         <span class="rm-split-tag rm-cobalt-txt">&rarr; Active Milestone</span>
-                        <p>Port the full surface grammar, Tier-1 SI unit/frame/shape unifier, <code>omega</code>/<code>grind</code> SMT solver, and all 18 <code>apsis-codegen</code> emitters into pure <code>.apsis</code> so Stage-2 completely retires the Rust seed.</p>
+                        <p>Port the full surface grammar, Tier-1 SI unit/frame/shape unifier, <code>omega</code>/<code>grind</code> SMT solver, and all 23 <code>apsis-codegen</code> emitters into pure <code>.apsis</code> so Stage-2 completely retires the Rust seed.</p>
                       </div>
                     </div>
                   </div>
@@ -833,7 +839,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 69 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 70 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
@@ -852,7 +858,7 @@ return proposal.verify_or(
             <p>
               Install a prebuilt single binary with <code>curl -fsSL https://apsislang.org/install.sh | sh</code>, or clone <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">github.com/apsislang/apsis</a>
               and run <code>cargo test</code>, <code>cargo run -p apsis-cli -- test examples</code>,
-              or <code>cargo run -p apsis-cli -- run examples/69_rattle_totality_stack_and_at.apsis --target all</code>.
+              or <code>cargo run -p apsis-cli -- run examples/70_solana_ebpf_evm_and_chain.apsis --target all</code>.
               Licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
             </p>
           </details>

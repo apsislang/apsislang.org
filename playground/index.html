@@ -7,7 +7,7 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
   <title>Apsis Playground | Write, Verify &amp; Run Apsis in Your Browser</title>
-  <meta name="description" content="Interactive Apsis programming language playground: test automated omega/grind/cc &amp; @lemma proofs, SPARK AoRTE divide-by-zero checks, linear ~Tx transactions, comptime CTFE, and epistemic Claim[T] safety gates live in your browser via apsis.wasm.">
+  <meta name="description" content="Interactive Apsis programming language playground: test Solana sBPF / Linux eBPF / EVM compilation, automated omega/grind/cc &amp; @lemma proofs, SPARK AoRTE checks, linear ~Lamports &amp; ~Tx conservation, and epistemic Claim[T] safety gates live in your browser via apsis.wasm.">
   <link rel="canonical" href="https://apsislang.org/playground/">
   <link rel="icon" type="image/svg+xml" href="/assets/apsis-logo.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -144,8 +144,76 @@
       background: rgba(52, 211, 153, 0.16);
       color: #6ee7b7;
     }
+    .pg-diag-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.45rem 0.85rem;
+      background: rgba(127, 29, 29, 0.24);
+      border-bottom: 1px solid rgba(248, 113, 113, 0.3);
+    }
+    .pg-diag-strip[hidden] {
+      display: none !important;
+    }
+    .pg-diag-pill {
+      appearance: none;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+      border-radius: 4px;
+      padding: 0.2rem 0.52rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background-color 0.12s, border-color 0.12s;
+    }
+    .pg-diag-pill:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #f87171;
+    }
+    .pg-editor-wrap {
+      flex: 1;
+      display: flex;
+      min-width: 0;
+      min-height: 460px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pg-gutter {
+      flex: 0 0 3.35rem;
+      width: 3.35rem;
+      padding: 1rem 0.45rem 1rem 0.25rem;
+      background: #10141c;
+      border-right: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.58;
+      text-align: right;
+      color: #5b667a;
+      user-select: none;
+      overflow: hidden;
+    }
+    .pg-gutter-line {
+      height: calc(1.58 * 1em);
+      padding-right: 0.15rem;
+    }
+    .pg-gutter-line.is-err {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 #ef4444;
+      text-decoration: wavy underline #ef4444;
+      cursor: pointer;
+    }
     .pg-editor {
       flex: 1;
+      min-width: 0;
       width: 100%;
       min-height: 460px;
       background: var(--code-bg);
@@ -155,7 +223,10 @@
       font-family: var(--font-mono);
       font-size: 0.88rem;
       line-height: 1.58;
-      resize: vertical;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-y: auto;
+      resize: none;
       outline: none;
       tab-size: 4;
     }
@@ -229,9 +300,11 @@
         min-height: 0;
       }
       .pg-select,
+      .pg-gutter,
       .pg-editor {
-        font-size: 1rem; /* Prevents iOS Safari forced viewport zoom on focus */
+        font-size: 1rem; /* Prevents iOS Safari forced viewport zoom on focus & keeps gutter synced */
       }
+      .pg-editor-wrap,
       .pg-editor {
         min-height: 290px;
       }
@@ -310,12 +383,12 @@
         <ul class="nav-drawer-list" role="list">
           <li><a href="/">Home</a></li>
           <li><a href="/tour/">Language Tour</a></li>
-          <li><a href="/docs/">Reference Docs (29 std.*)</a></li>
+          <li><a href="/docs/">Reference Docs (31 std.*)</a></li>
           <li><a href="/playground/" aria-current="page">Browser Playground</a></li>
         </ul>
       </nav>
       <div class="nav-drawer-foot">
-        <a href="/docs/" class="btn btn-secondary">Browse 29 std.* Modules</a>
+        <a href="/docs/" class="btn btn-secondary">Browse 31 std.* Modules</a>
         <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
       </div>
     </div>
@@ -329,6 +402,7 @@
       <div class="pg-controls">
         <label for="pg-preset" class="visually-hidden">Choose example preset</label>
         <select id="pg-preset" class="pg-select">
+          <option value="solana">Solana sBPF, Linux eBPF, EVM &amp; Linear ~Lamports</option>
           <option value="totality">@total, specs.IsAt, Zero-Check .at() &amp; Exact max_stack</option>
           <option value="twelve">Fixed, Complex/Quat, Simd Swizzles, Fin[N], ~Typestate &amp; Reflection</option>
           <option value="dlang">BitSet[Enum], Ordinals, okdefer, @property &amp; static if</option>
@@ -354,8 +428,12 @@
           <span id="pg-filename">main.apsis</span>
           <span id="pg-engine" class="pg-badge">Apsis Verifier Ready</span>
         </div>
-        <label for="pg-editor" class="visually-hidden">Apsis source code editor</label>
-        <textarea id="pg-editor" class="pg-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        <div id="pg-diag-strip" class="pg-diag-strip" role="region" aria-label="Active diagnostics" hidden></div>
+        <div class="pg-editor-wrap">
+          <div id="pg-gutter" class="pg-gutter" aria-hidden="true"></div>
+          <label for="pg-editor" class="visually-hidden">Apsis source code editor</label>
+          <textarea id="pg-editor" class="pg-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        </div>
       </div>
 
       <div id="pg-output-pane" class="pg-pane">
@@ -367,6 +445,7 @@
           <button type="button" class="pg-view-tab is-active" role="tab" aria-selected="true" data-pg-tab="run">Run</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="ir">O3 IR</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="native">Native ISA</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="chain">On-Chain / BPF</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="gpu">GPU (WGSL/PTX)</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="qasm">QPU / ZK</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="smt">SMT-LIB2</button>
@@ -377,7 +456,7 @@
 
     <div class="pg-hint">
       <span>Shortcut: <kbd>Cmd/Ctrl + Enter</kbd> to verify &amp; run &middot; Click <strong>Inject Bug</strong> to watch static proof diagnostics fire</span>
-      <span>Run natively across 18 CPU/GPU/Wasm/QPU targets: <a href="/docs/#cli">CLI &amp; Targets Reference &rarr;</a></span>
+      <span>Run natively across 23 CPU/Chain/eBPF/GPU/Wasm/QPU targets: <a href="/docs/#cli">CLI &amp; Targets Reference &rarr;</a></span>
     </div>
   </main>
 
@@ -399,6 +478,6 @@
   </footer>
 
   <script src="/nav.js?v=20261219f" defer></script>
-  <script src="/playground/playground.js?v=20261220d" defer></script>
+  <script src="/playground/playground.js?v=20261220e" defer></script>
 </body>
 </html>

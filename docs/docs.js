@@ -13,14 +13,14 @@ const BUILTIN_TYPES = [
   { name: 'Claim[T]', kind: 'epistemic', desc: 'Probabilistic / AI inference result. Cannot enter !Actuator, !DB, !Net, or !MMIO without `.verify_or(pred, fallback)` (E0402).' },
   { name: 'Untrusted[T]', kind: 'security', desc: 'Tainted external input. Propagates taint and must be explicitly sanitized before trusted sinks (E0403).' },
   { name: 'Secret[T]', kind: 'security', desc: 'Constant-time secret wrapper. Statically forbids secret-dependent branches, memory indexing, `/` `%`, and `!IO` leaks without `.declassify()` (E0406).' },
-  { name: '~Arena / ~Budget / ~Qubit / ~Tx / ~T[State]', kind: 'linear', desc: 'Substructural linear resources & linear typestate machines (`~Valve[Closed] -> ~Valve[Armed]`, `consume_linear`, `E0401`, `E0431`).' },
+  { name: '~Arena / ~Budget / ~Qubit / ~Tx / ~Lamports / ~T[State]', kind: 'linear', desc: 'Substructural linear resources, conserved on-chain `~Lamports` tokens (`std.chain`), & linear typestate machines (`~Valve[Closed] -> ~Valve[Armed]`, `consume_linear`, `E0302`, `E0401`, `E0431`).' },
   { name: 'Pose[A -> B, unit] / Point3 / Vec3 / Tensor[Shape]', kind: 'physics', desc: 'Compile-time groupoid 3D coordinate transforms (Pose[Body->World] * Pose[Cam->Body]) and statically shape-checked tensors.' }
 ];
 
 const BUILTIN_ATTRS = [
   { name: '@total', desc: 'Enforces strict mathematical totality: pure (zero `!Effect`s), acyclic call graph (`E0432`), mandatory `decreases` on `while` loops (`E0512`), positive caller `requires` proofs (`E0507`), positive `.at(idx)` / `arr[idx]` bounds proofs (`E0508`), and constructive `ensures` proofs (`E0501`).' },
   { name: '@layout(bits: N, endian: Little, align: A) / @endian(big | little)', desc: 'Packs struct fields into bit-exact hardware MMIO or network wire registers (E0429) with bswap16/32/64.' },
-  { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (`E0416`), spill-compacted backend prologue `max_stack` (`ARM64`/`x86_64`/`RISC-V64`, `E0414`), & physical bounds enforcement.' },
+  { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (`E0416`), spill-compacted backend prologue `max_stack` (`ARM64`/`x86_64`/`RISC-V64`/4 KB `solana-sbpf`/512 B `ebpf`, `E0414`), & physical bounds enforcement.' },
   { name: '@profile(freestanding | do178c_a | nasa_class_a | ecss_cat_b | iso26262_d | iec62304_c | iec61508_sil4)', desc: 'Mission-critical certification profiles enforcing zero-heap, acyclic calls, and determinism (E0420/E0421).' },
   { name: '@lemma / ghost fn / ghost calc', desc: 'Modular proof lemmas and step-by-step `calc { ... }` equational/inequality proof chains (E0519) erased to `0` IR ops.' },
   { name: '@simd / @unroll(N) / @property', desc: 'Statically verified loop-independence/unrolling contracts (E0520) and zero-cost Delphi/D computed `@property` getters & `inout` setters (E0324).' },
@@ -33,6 +33,7 @@ const BUILTIN_ATTRS = [
 
 const ERROR_CODES = [
   { code: 'E0023', cat: 'Assets', summary: '`@embed_file("...")` target path missing or unreadable at compile time.' },
+  { code: 'E0024', cat: 'Packages', summary: 'Zero-server Git package (`apsis add`) unfetched `.apsis/deps` cache or `SHA3-256` Merkle digest mismatch against `apsis.toml`.' },
   { code: 'E0101', cat: 'Physics', summary: 'Incompatible SI dimensional units (e.g. adding meters to seconds).' },
   { code: 'E0203', cat: 'Geometry', summary: '3D coordinate frame mismatch in Pose[A -> B] composition or Point3 transform.' },
   { code: 'E0207', cat: 'Types', summary: 'Nominal `distinct` type mismatch (prevents mixing incompatible IDs/currencies).' },
@@ -56,6 +57,7 @@ const ERROR_CODES = [
   { code: 'E0414 / E0416', cat: 'Envelopes', summary: 'Static `@envelope(...)` / exact backend prologue `max_stack` (`E0414`) / `@rate(hz)` / cycle-accurate WCET budget (`E0416`) exceeded.' },
   { code: 'E0420–E0431', cat: 'Profiles, HW & Typestate', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), `@endian` (`E0429`), `<<...>>` bitstring width (`E0430`), or linear typestate `~T[State]` mismatch (`E0431`).' },
   { code: 'E0432', cat: 'Totality', summary: '`@total` totality violation: function declares side effects (`with !...`) or participates in a recursive call cycle.' },
+  { code: 'E0433', cat: 'Determinism', summary: 'Floating-point (`f16`/`bf16`/`f32`/`f64`) operation rejected on deterministic consensus/kernel target (`solana-sbpf`, `ebpf`, `evm`, `zkvm-rv64`, `wasm-contract`); use `Fixed[Bits, Frac]`.' },
   { code: 'E0501', cat: 'Omega / SMT', summary: 'Function `ensures` postcondition disproved by `omega`/`grind`/`cc` or interval SMT (with counterexample).' },
   { code: 'E0502', cat: 'SMT', summary: '`@rewrite` algebraic rule equivalence disproved.' },
   { code: 'E0503 / E0504', cat: 'SMT', summary: 'Refinement subtype (`T in lo..=hi`) or `type ... invariant` violation (at construction or across `inout` mutations).' },
@@ -71,12 +73,13 @@ const ERROR_CODES = [
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis check <path> [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification with `SHA3-256` sealed transitive proof cache (~3 ms for all 69 examples).' },
+  { cmd: 'apsis check <path> [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification with `SHA3-256` sealed transitive proof cache (~3 ms for all 70 examples).' },
+  { cmd: 'apsis add <github.com/org/pkg[@rev]> [--rev <r>] [--name <a>] | apsis fetch', desc: 'Zero-server Git package manager: clones into `.apsis/deps/` and pins `{ git, rev, sha3 }` Merkle `SHA3-256` digests in `apsis.toml` (`E0024`).' },
   { cmd: 'apsis test <path> | apsis bench <path> | apsis fuzz <path>', desc: 'Run `@test` suites in parallel, measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` property campaigns.' },
-  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism, worst-case prologue stack depth, and multi-input (`@test` + 16-vector `@fuzz`) 5-ISA semantic equivalence (`x86_64`, `PE32+`, `ARM64`, `RV64IMFD`, `ApsisVM`) with a SHA3-256 seal.' },
-  { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 5 ISAs (`--target all`).' },
-  { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 18 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI FFI headers.' },
-  { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 29 `std.*` modules.' },
+  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism, exact prologue stack depth, and multi-input (`@test` + 16-vector `@fuzz`) 9-target semantic equivalence (`ApsisVM`, `x86_64`, `PE32+`, `ARM64`, `RV64`, `solana-sbpf`, `ebpf`, `evm`, `zkvm-rv64`) with a SHA3-256 seal.' },
+  { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 9 CPU/sBPF/eBPF/EVM/zkVM targets (`--target all`).' },
+  { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 23 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI/EVM-ABI headers.' },
+  { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 31 `std.*` modules.' },
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
@@ -95,6 +98,11 @@ const TARGETS = [
   { name: 'windows-x86_64', kind: 'Native CPU', container: 'PE32+ (.exe)', notes: 'Zero-linker Windows `.exe`, verified in built-in PE32+ emulator.' },
   { name: 'linux-riscv64', kind: 'Native CPU', container: 'ELF64 (EM_RISCV)', notes: 'RV64IMFD Linux ELF64 (`ecall`), verified in built-in RV64 emulator.' },
   { name: 'freestanding-riscv64', kind: 'Bare Metal', container: 'Raw RV64IMFD binary', notes: 'Bare-metal RISC-V + hardware FP64, verified in built-in RV64 emulator.' },
+  { name: 'solana-sbpf', kind: 'Smart Contract', container: 'ELF64 .so (EM_SBPF 0x0107)', notes: '64-bit sBPF (`r0..r10`), `entrypoint`, Murmur3-32 `sol_log_64_`, static 4,096 B per-frame limit (`E0414`), float-free (`E0433`), verified in CU-accurate sBPF VM.' },
+  { name: 'ebpf', kind: 'Linux Kernel', container: 'ELF64 .o (EM_BPF 247)', notes: 'Relocatable Linux eBPF (`xdp` section, `.symtab`), static 512 B transitive stack limit (`E0414`), read-only `r10` verifier, verified in built-in eBPF VM.' },
+  { name: 'evm', kind: 'Smart Contract', container: 'EVM .bin + .abi.json', notes: 'Cancun/Shanghai 256-bit stack bytecode (`PUSH0`), Keccak-256 4-byte ABI selector dispatcher, `--emit-header` JSON ABI, verified in gas-metered EVM.' },
+  { name: 'zkvm-rv64', kind: 'zkVM / PolkaVM', container: 'ELF64 RV64IM (.zkvm.elf)', notes: 'Deterministic float-free `RV64IM` (`e_flags=0`, `E0433`) for Polkadot JAM/PolkaVM, Succinct SP1, and RISC Zero.' },
+  { name: 'wasm-contract', kind: 'Smart Contract', container: 'Contract Wasm32 (.contract.wasm)', notes: 'Deterministic float-free Wasm32 (`E0433`, zero host imports) with `contractmetav0` SHA3-256 custom section (Soroban, CosmWasm, NEAR).' },
   { name: 'wasm32', kind: 'Web', container: 'Wasm32 binary', notes: 'Direct binary Wasm32 emitter + `apsis-wasm` browser compiler bridge.' },
   { name: 'wasip1', kind: 'WASI', container: 'WASI Preview 1 (.wasm)', notes: 'Standalone `wasm32-wasip1` binary importing `wasi_snapshot_preview1::{fd_write, proc_exit}` with `_start` + stdout (`wasmtime`/`wasmer`).' },
   { name: 'ptx', kind: 'GPU Compute', container: 'NVIDIA PTX 8.0', notes: 'Multi-block CFG kernels (`sm_90`), zero NVCC.' },
@@ -107,11 +115,11 @@ const TARGETS = [
 ];
 
 const CRATES = [
-  { name: 'crates/apsis-core', role: 'Frontend, Type System & Formal Verification', modules: 'lexer, parser, ast, checker, smt (omega / grind / cc / @lemma / AoRTE / interval prover), mono, loader (29 std.* modules), literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
+  { name: 'crates/apsis-core', role: 'Frontend, Type System & Formal Verification', modules: 'lexer, parser, ast, checker, smt (omega / grind / cc / @lemma / AoRTE / interval prover), mono, loader (31 std.* modules + Git deps), sha3 (SHA3-256 + Keccak-256), literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
   { name: 'crates/apsis-ir', role: '16-Byte SoA IR, O3 Optimizer, Autodiff & VM', modules: 'ir, opt (CTFE, inlining, demanded-bits mask elim, 4x diamond loop unrolling, LICM, CSE, DSE, jump-threading), autodiff (1st/2nd-order), crystallize, quantum, vm (hash-chained replay)' },
-  { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64 (MADD/TST/UBFX/CSEL/batched Arena), arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64, rv64_emu, wasm (wasm32 + wasip1), gpu (PTX/Metal/SPIR-V/WGSL), qasm (QASM3 + QIR), r1cs, bin_lift, concurrency' },
-  { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver & LSP', modules: 'main (check/test/bench/fuzz/verify-codegen/run/build/doc/fmt/lift/repair/snap/audit), lsp (JSON-RPC 2.0), repl, playground' },
-  { name: 'crates/apsis-wasm', role: 'Zero-Dependency WebAssembly Compiler Bridge', modules: 'lib (`apsis_alloc`, `apsis_free`, `apsis_check_and_run` C-ABI JSON bridge for browsers)' }
+  { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64, arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64 (+ zkvm-rv64), rv64_emu, bpf (Solana sBPF + Linux eBPF + VM), evm (Cancun EVM + ABI + gas VM), wasm (wasm32 + wasip1 + wasm-contract), gpu, qasm, r1cs, bin_lift, concurrency' },
+  { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver, Package Manager & LSP', modules: 'main (check/add/fetch/test/bench/fuzz/verify-codegen/run/build/doc/fmt/lift/repair/snap/audit), lsp (JSON-RPC 2.0), repl, playground' },
+  { name: 'crates/apsis-wasm', role: 'Zero-Dependency WebAssembly Compiler Bridge', modules: 'lib (`apsis_alloc`, `apsis_free`, `apsis_check_and_run` C-ABI JSON bridge with line diagnostics & On-Chain/BPF inspector)' }
 ];
 
 let REF_DATA = null;
@@ -181,13 +189,13 @@ function renderOverview() {
       <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> COMPILER-GENERATED REFERENCE &middot; LIVE FROM APSIS-CORE</p>
       <h1>Apsis Developer Reference</h1>
       <p class="ref-lead">
-        Complete API documentation for all <strong>${s.modules} embedded <code>std.*</code> modules</strong>, built-in types, SPARK AoRTE &amp; SMT diagnostic codes, CLI commands, 16 compilation targets, and compiler crates. Looking for a guided walkthrough first? Start with the <a href="/tour/">Tour of Apsis</a> or try the <a href="/playground/">Web Playground</a>.
+        Complete API documentation for all <strong>${s.modules} embedded <code>std.*</code> modules</strong>, built-in types, SPARK AoRTE &amp; SMT diagnostic codes, CLI commands, 23 compilation targets, and compiler crates. Looking for a guided walkthrough first? Start with the <a href="/tour/">Tour of Apsis</a> or try the <a href="/playground/">Web Playground</a>.
       </p>
       <div class="ref-stats">
         <div class="ref-stat"><div class="ref-stat-num">${s.modules}</div><div class="ref-stat-lbl">std.* Modules</div></div>
         <div class="ref-stat"><div class="ref-stat-num">${s.functions}</div><div class="ref-stat-lbl">Stdlib Functions</div></div>
         <div class="ref-stat"><div class="ref-stat-num">${s.consts + s.units}</div><div class="ref-stat-lbl">Consts &amp; SI Units</div></div>
-        <div class="ref-stat"><div class="ref-stat-num">16</div><div class="ref-stat-lbl">Compile Targets</div></div>
+        <div class="ref-stat"><div class="ref-stat-num">23</div><div class="ref-stat-lbl">Compile Targets</div></div>
       </div>
     </div>
 
@@ -274,12 +282,12 @@ function renderErrors() {
 function renderCli() {
   return `
     <div class="ref-card">
-      <h1>CLI Toolchain &amp; 18 Compilation Targets</h1>
+      <h1>CLI Toolchain &amp; 23 Compilation Targets</h1>
       <p class="ref-lead">Single zero-dependency binary: <code>apsis &lt;command&gt;</code> (or <code>cargo run -p apsis-cli -- &lt;command&gt;</code>).</p>
       <h3>CLI Commands</h3>
       ${CLI_COMMANDS.map((c) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(c.cmd)}</span></div><div class="ref-meta">${formatInlineCode(c.desc)}</div></div>`).join('')}
-      <h3>18 Compilation Targets (Zero-LLVM)</h3>
-      <div class="ref-table-wrap" tabindex="0" role="region" aria-label="18 compilation targets">
+      <h3>23 Compilation Targets (Zero-LLVM)</h3>
+      <div class="ref-table-wrap" tabindex="0" role="region" aria-label="23 compilation targets">
         <table class="ref-table">
           <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
           <tbody>
@@ -432,7 +440,7 @@ function bindMainActions() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/docs/std-reference.json?v=20261219d');
+  const resp = await fetch('/docs/std-reference.json?v=20261220e');
   REF_DATA = await resp.json();
   renderSidebar();
 

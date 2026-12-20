@@ -1,6 +1,77 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  solana: {
+    file: 'examples/70_solana_ebpf_evm_and_chain.apsis',
+    code: `// Zero-LLVM Verifiable Smart-Contract & Kernel VM Showcase:
+// Solana sBPF (.so, 4 KB frame), Linux eBPF (.o, 512 B stack), Ethereum EVM (.bin + Keccak-256 ABI),
+// PolkaVM / SP1 zkVM-RV64, Soroban / CosmWasm Wasm32, std.chain (~Lamports) & std.bpf (XDP)
+import std.chain
+import std.bpf
+
+@total
+@envelope(wcet: 40_us, max_heap: 0_B, max_stack: 256_B, determinism: strict)
+fn quote_amm_swap(dx: i64 in 0..=100000) -> i64
+    ensures { result.now >= 0 }
+{
+    return amm_quote_out(10000, 10000, dx, 30)
+}
+
+@envelope(wcet: 50_us, max_heap: 0_B, max_stack: 512_B, determinism: strict)
+fn eval_linear_lamports_vault() -> i64 {
+    mut treasury: ~Lamports = lamports_mint(1000)
+    fee_amt := chain_fee_bps(1000, 30)
+    fee_coin: ~Lamports = lamports_split(inout treasury, fee_amt)
+    payout_coin: ~Lamports = lamports_split(inout treasury, 247)
+    remerged: ~Lamports = lamports_merge(take treasury, take fee_coin)
+    rem_bal := lamports_settle(take remerged)
+    paid_bal := lamports_settle(take payout_coin)
+    if (rem_bal + paid_bal) == 1000 && rem_bal == 753 && solana_rent_exempt_min(0) == 890880 {
+        return 14
+    }
+    return 0
+}
+
+@envelope(wcet: 50_us, max_heap: 0_B, max_stack: 512_B, determinism: strict)
+fn eval_signer_gate_and_fixed_amm(raw_dx: Untrusted[i64]) -> i64 {
+    clean_dx := raw_dx.sanitize(|v| v >= 0 && v <= 100000, 0)
+    gate_ok := verify_account_gate(0x501A, 0x501A, 1, 0xABCD, 0xABCD)
+    dy := if clean_dx >= 0 && clean_dx <= 100000 { quote_amm_swap(clean_dx) } else { 0 }
+    oracle_px := Fixed[32, 16](2.5) * Fixed[32, 16](4) // 100% integer ALU (0 floats on-chain!)
+    if gate_ok == 1 && dy == 474 && oracle_px.to_i64() == 10 { return 13 }
+    return 0
+}
+
+@total
+@envelope(wcet: 25_us, max_heap: 0_B, max_stack: 512_B, determinism: strict)
+fn eval_xdp_ebpf_firewall() -> i64
+    ensures { result.now >= 0 && result.now <= 15 }
+{
+    flow := XdpFlowKey { ethertype: 2048, proto: 6, flags: 2, src_port: 51234, dst_port: 443 }
+    v_pass := xdp_filter_port(flow.ethertype, flow.dst_port, 23)
+    v_drop := xdp_filter_port(flow.ethertype, 23, 23)
+    if v_pass == XDP_PASS && v_drop == XDP_DROP && bpf_csum_fold16(65535) == 0 { return 15 }
+    return 0
+}
+
+fn main() -> i64 {
+    // Switch to the "On-Chain / BPF" tab -> live Solana sBPF, Linux eBPF, EVM & zkVM execution!
+    return eval_linear_lamports_vault() + eval_signer_gate_and_fixed_amm(untrusted(500)) + eval_xdp_ebpf_firewall()
+}`,
+    broken: `// Injected DeFi & eBPF bugs: leaked linear ~Lamports token (E0302),
+// unsanitized Untrusted[i64] account input (E0403), & out-of-domain AMM swap (E0507)!
+import std.chain
+
+fn vulnerable_defi_vault(raw_amount: Untrusted[i64]) -> i64 {
+    leaked_vault: ~Lamports = lamports_mint(5000) // E0302: linear ~Lamports dropped without settle!
+    bad_quote := amm_quote_out(0, 1000, -50, 30)  // E0507: reserve_in > 0 && amount_in >= 0 violated!
+    return raw_amount + bad_quote                 // E0403: Untrusted[i64] used without .sanitize(...)!
+}
+
+fn main() -> i64 {
+    return vulnerable_defi_vault(untrusted(100))
+}`
+  },
   totality: {
     file: 'examples/69_rattle_totality_stack_and_at.apsis',
     code: `// @total, Braced/Curried Temporal Contracts (.now / .old / length / specs.IsAt),
@@ -644,7 +715,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261220d');
+    const resp = await fetch('/assets/apsis.wasm?v=20261220e');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -809,8 +880,43 @@ function runClientFallback(src) {
   };
 }
 
+function encodeBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeBase64Url(b64) {
+  let norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  while (norm.length % 4 !== 0) norm += '=';
+  const bin = atob(norm);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function parseFallbackDiagnostics(errorText) {
+  const out = [];
+  for (const line of String(errorText || '').split('\n')) {
+    const m = line.match(/error\[(E\d+)\](?:\s+line\s+(\d+))?:\s*(.+)/);
+    if (m) {
+      out.push({
+        code: m[1],
+        kind: 'Check',
+        line: m[2] ? Number(m[2]) : 1,
+        col: 1,
+        message: m[3]
+      });
+    }
+  }
+  return out;
+}
+
 function initPlayground() {
   const editor = document.getElementById('pg-editor');
+  const gutter = document.getElementById('pg-gutter');
+  const diagStrip = document.getElementById('pg-diag-strip');
   const output = document.getElementById('pg-output');
   const presetSel = document.getElementById('pg-preset');
   const fileLbl = document.getElementById('pg-filename');
@@ -821,8 +927,97 @@ function initPlayground() {
 
   const tabBtns = Array.from(document.querySelectorAll('.pg-view-tab'));
   let activeTab = 'run';
-  let lastViews = { run: '', ir: '', native: '', gpu: '', qasm: '', smt: '' };
+  let lastViews = { run: '', ir: '', native: '', chain: '', gpu: '', qasm: '', smt: '' };
+  let lastDiagnostics = [];
   let lastOk = true;
+
+  function jumpToLine(lineNum) {
+    const lines = editor.value.split('\n');
+    const target = Math.max(1, Math.min(lines.length, Number(lineNum) || 1));
+    let start = 0;
+    for (let i = 0; i < target - 1; i++) {
+      start += lines[i].length + 1;
+    }
+    const end = start + (lines[target - 1] ? lines[target - 1].length : 0);
+    editor.focus();
+    editor.setSelectionRange(start, end);
+    const approxRowPx = parseFloat(getComputedStyle(editor).lineHeight) || 22;
+    editor.scrollTop = Math.max(0, (target - 3) * approxRowPx);
+    if (gutter) gutter.scrollTop = editor.scrollTop;
+  }
+
+  function renderGutterAndDiagnostics() {
+    if (!gutter) return;
+    const lines = editor.value.split('\n');
+    const errByLine = new Map();
+    for (const d of lastDiagnostics) {
+      if (d.line >= 1 && !errByLine.has(d.line)) {
+        errByLine.set(d.line, d);
+      }
+    }
+    let html = '';
+    for (let i = 1; i <= lines.length; i++) {
+      const d = errByLine.get(i);
+      if (d) {
+        const tip = `[${d.code}] ${d.message}`.replace(/"/g, '&quot;');
+        html += `<div class="pg-gutter-line is-err" data-line="${i}" title="${tip}">&#9679; ${i}</div>`;
+      } else {
+        html += `<div class="pg-gutter-line">${i}</div>`;
+      }
+    }
+    gutter.innerHTML = html;
+    gutter.scrollTop = editor.scrollTop;
+
+    if (diagStrip) {
+      if (lastDiagnostics.length === 0) {
+        diagStrip.hidden = true;
+        diagStrip.innerHTML = '';
+      } else {
+        diagStrip.hidden = false;
+        diagStrip.innerHTML = lastDiagnostics
+          .slice(0, 6)
+          .map((d) => {
+            const loc = d.line > 0 ? `Ln ${d.line}${d.col > 0 ? ':' + d.col : ''}` : 'Module';
+            const msg = String(d.message || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const code = String(d.code || 'ERR').replace(/&/g, '&amp;');
+            return `<button type="button" class="pg-diag-pill" data-jump-line="${d.line || 1}" title="Jump to ${loc}">[${code}] ${loc} &mdash; ${msg}</button>`;
+          })
+          .join('');
+      }
+    }
+  }
+
+  if (gutter) {
+    gutter.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-line]');
+      if (el) jumpToLine(Number(el.dataset.line));
+    });
+  }
+  if (diagStrip) {
+    diagStrip.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump-line]');
+      if (btn) jumpToLine(Number(btn.dataset.jumpLine));
+    });
+  }
+  editor.addEventListener('scroll', () => {
+    if (gutter) gutter.scrollTop = editor.scrollTop;
+  });
+  editor.addEventListener('input', () => {
+    if (lastDiagnostics.length > 0) {
+      lastDiagnostics = [];
+    }
+    renderGutterAndDiagnostics();
+  });
+
+  function setActiveTab(nextTab) {
+    activeTab = nextTab || 'run';
+    tabBtns.forEach((b) => {
+      const on = (b.dataset.pgTab || 'run') === activeTab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderActiveTab();
+  }
 
   function renderActiveTab() {
     if (!lastOk) {
@@ -834,18 +1029,12 @@ function initPlayground() {
 
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeTab = btn.dataset.pgTab || 'run';
-      tabBtns.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      renderActiveTab();
+      setActiveTab(btn.dataset.pgTab || 'run');
     });
   });
 
   function loadPreset(key) {
-    const p = PRESETS[key] || PRESETS.spark;
+    const p = PRESETS[key] || PRESETS.solana;
     editor.value = p.code;
     fileLbl.textContent = p.file;
     execute();
@@ -859,35 +1048,43 @@ function initPlayground() {
       const dt = (performance.now() - t0).toFixed(2);
       if (res.ok) {
         lastOk = true;
+        lastDiagnostics = [];
         statusBadge.textContent = `Verified & Executed (${dt} ms)`;
         statusBadge.className = 'pg-badge ok';
         const runText =
           `✓ Verified (${res.types} types, ${res.functions} fns, ${res.contracts} contracts, ${res.units} units, ${res.spaces} spaces) in ${dt} ms\n` +
           (res.stdout ? `\nstdout:\n${res.stdout}\n` : '') +
           `\nmain() -> ${res.result}\n\n` +
-          `Tip: switch tabs above to inspect live O3 ApsisIR, ARM64/x86_64/RV64 machine code, WebGPU WGSL / NVIDIA PTX 8.0, OpenQASM 3.0 / R1CS, and SMT-LIB2 proofs.`;
+          `Tip: switch tabs above to inspect live O3 ApsisIR, ARM64/x86_64/RV64 machine code, Solana sBPF / Linux eBPF / Ethereum EVM / PolkaVM bytecode, WebGPU WGSL / NVIDIA PTX 8.0, OpenQASM 3.0 / R1CS, and SMT-LIB2 proofs.`;
         lastViews = {
           run: runText,
           ir: res.ir || runText,
           native: res.native || runText,
+          chain: res.chain || runText,
           gpu: res.gpu || runText,
           qasm: res.qasm || runText,
           smt: res.smt || runText,
         };
       } else {
         lastOk = false;
-        statusBadge.textContent = 'Diagnostic Error';
+        lastDiagnostics = Array.isArray(res.diagnostics) && res.diagnostics.length > 0
+          ? res.diagnostics
+          : parseFallbackDiagnostics(res.error);
+        statusBadge.textContent = `Diagnostic Error (${lastDiagnostics.length || 1})`;
         statusBadge.className = 'pg-badge err';
-        lastViews = { run: res.error, ir: '', native: '', gpu: '', qasm: '', smt: '' };
+        lastViews = { run: res.error, ir: '', native: '', chain: '', gpu: '', qasm: '', smt: '' };
       }
+      renderGutterAndDiagnostics();
       renderActiveTab();
       return;
     }
     const res = runClientFallback(src);
     lastOk = res.ok;
-    statusBadge.textContent = res.ok ? 'Verified' : 'Diagnostic Error';
+    lastDiagnostics = res.ok ? [] : parseFallbackDiagnostics(res.output);
+    statusBadge.textContent = res.ok ? 'Verified' : `Diagnostic Error (${lastDiagnostics.length || 1})`;
     statusBadge.className = res.ok ? 'pg-badge ok' : 'pg-badge err';
-    lastViews = { run: res.output, ir: res.output, native: res.output, gpu: res.output, qasm: res.output, smt: res.output };
+    lastViews = { run: res.output, ir: res.output, native: res.output, chain: res.output, gpu: res.output, qasm: res.output, smt: res.output };
+    renderGutterAndDiagnostics();
     renderActiveTab();
   }
 
@@ -904,20 +1101,23 @@ function initPlayground() {
     scrollOutputOnMobile();
   });
   breakBtn.addEventListener('click', () => {
-    const p = PRESETS[presetSel.value] || PRESETS.omega;
+    const p = PRESETS[presetSel.value] || PRESETS.solana;
     editor.value = p.broken;
     execute();
     scrollOutputOnMobile();
   });
   shareBtn.addEventListener('click', async () => {
-    const encoded = encodeURIComponent(editor.value);
-    const url = `${location.origin}${location.pathname}#code=${encoded}`;
+    const b64 = encodeBase64Url(editor.value);
+    const tabParam = activeTab && activeTab !== 'run' ? `&tab=${encodeURIComponent(activeTab)}` : '';
+    const hash = `b64=${b64}${tabParam}`;
+    const url = `${location.origin}${location.pathname}#${hash}`;
+    history.replaceState(null, '', `#${hash}`);
     try {
       await navigator.clipboard.writeText(url);
-      shareBtn.textContent = 'Copied!';
-      setTimeout(() => { shareBtn.textContent = 'Copy Link'; }, 1400);
+      shareBtn.textContent = 'Copied Proof Link!';
+      setTimeout(() => { shareBtn.textContent = 'Copy Link'; }, 1500);
     } catch (_) {
-      location.hash = `code=${encoded}`;
+      location.hash = hash;
     }
   });
 
@@ -930,19 +1130,36 @@ function initPlayground() {
       const s = editor.selectionStart;
       editor.value = `${editor.value.slice(0, s)}    ${editor.value.slice(editor.selectionEnd)}`;
       editor.selectionStart = editor.selectionEnd = s + 4;
+      renderGutterAndDiagnostics();
     }
   });
 
-  // Restore shared code from hash if present
-  if (location.hash.startsWith('#code=')) {
-    try {
-      editor.value = decodeURIComponent(location.hash.slice(6));
-      fileLbl.textContent = 'shared.apsis';
-      execute();
-      return;
-    } catch (_) {}
+  // Restore shared proof link (#b64=...&tab=... or legacy #code=...)
+  if (location.hash.length > 1) {
+    const rawHash = location.hash.slice(1);
+    if (rawHash.startsWith('b64=')) {
+      try {
+        const params = new URLSearchParams(rawHash);
+        const b64 = params.get('b64');
+        const tab = params.get('tab');
+        if (b64) {
+          editor.value = decodeBase64Url(b64);
+          fileLbl.textContent = 'shared_proof.apsis';
+          execute();
+          if (tab) setActiveTab(tab);
+          return;
+        }
+      } catch (_) {}
+    } else if (rawHash.startsWith('code=')) {
+      try {
+        editor.value = decodeURIComponent(rawHash.slice(5));
+        fileLbl.textContent = 'shared.apsis';
+        execute();
+        return;
+      } catch (_) {}
+    }
   }
-  loadPreset('totality');
+  loadPreset('solana');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
