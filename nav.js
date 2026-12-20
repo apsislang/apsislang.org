@@ -59,4 +59,22 @@
       });
     });
   }
+
+  // Auto-expand `<details id="...">` when targeted via URL hash (`#vscode`, `#rattle`, etc.)
+  const openHashDetails = () => {
+    if (!location.hash || location.hash.length <= 1) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && target.tagName === 'DETAILS') {
+      target.open = true;
+    }
+  };
+  openHashDetails();
+  window.addEventListener('hashchange', openHashDetails);
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = a.getAttribute('href').slice(1);
+      const target = id ? document.getElementById(id) : null;
+      if (target && target.tagName === 'DETAILS') target.open = true;
+    });
+  });
 })();

@@ -51,7 +51,8 @@
           "url": "https://apsislang.org/",
           "logo": "https://apsislang.org/assets/apsis-logo.svg",
           "sameAs": [
-            "https://github.com/apsislang/apsis"
+            "https://github.com/apsislang/apsis",
+            "https://x.com/apsislang"
           ]
         },
         {
@@ -67,7 +68,7 @@
           "name": "Apsis Compiler (apsis)",
           "applicationCategory": "DeveloperApplication",
           "operatingSystem": "macOS, Linux, Windows, WebAssembly, Freestanding ARM64, Freestanding RISC-V",
-          "softwareVersion": "0.2.0",
+          "softwareVersion": "0.3.0",
           "license": "https://www.apache.org/licenses/LICENSE-2.0",
           "url": "https://apsislang.org/",
           "codeRepository": "https://github.com/apsislang/apsis",
@@ -103,6 +104,7 @@
       </nav>
 
       <div class="header-actions">
+        <a href="https://x.com/apsislang" class="nav-ext" target="_blank" rel="noopener noreferrer" aria-label="Apsis on X">@apsislang &nearr;</a>
         <a href="https://github.com/apsislang/apsis" class="nav-ext" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
         <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -146,6 +148,7 @@
       <div class="nav-drawer-foot">
         <a href="/playground/" class="btn btn-primary">Open Playground</a>
         <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
+        <a href="https://x.com/apsislang" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">X (@apsislang) &nearr;</a>
       </div>
     </div>
   </dialog>
@@ -187,6 +190,9 @@
             <code id="hero-cmd">curl -fsSL https://apsislang.org/install.sh | sh</code>
             <button type="button" class="copy-btn" data-copy-target="hero-cmd" aria-label="Copy quickstart command">Copy</button>
           </div>
+          <p class="hero-subnote" style="margin:0.55rem 0 0;font-size:0.84rem;color:var(--text-muted);">
+            Editor support: <a href="/assets/apsis-lang-0.3.0.vsix" download>Download VS Code / Cursor / Antigravity VSIX</a> &middot; <a href="#vscode">Install guide</a>
+          </p>
           <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
         </div>
 
@@ -694,7 +700,7 @@ return proposal.verify_or(
               <!-- Top KPI Strip -->
               <ul class="rm-kpis" role="list">
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-emerald-txt">v0.2.0</span>
+                  <span class="rm-kpi-val rm-emerald-txt">v0.3.0</span>
                   <span class="rm-kpi-lbl">Stage-2 Self-Hosted</span>
                   <span class="rm-kpi-sub">Pure Apsis &middot; 0 crates &middot; 0 LLVM</span>
                 </li>
@@ -874,6 +880,21 @@ return proposal.verify_or(
             </p>
           </details>
 
+          <details id="vscode">
+            <summary>How do I install the VS Code / Cursor / Antigravity extension?</summary>
+            <p>
+              Download <a href="/assets/apsis-lang-0.3.0.vsix" download><code>apsis-lang-0.3.0.vsix</code></a> and run
+              <strong>Extensions: Install from VSIX&hellip;</strong> from the Command Palette (<code>&#8984;&#8679;P</code> / <code>Ctrl+Shift+P</code>),
+              or install from your terminal in one line (replace <code>code</code> with <code>cursor</code>, <code>agy</code>, <code>windsurf</code>, or <code>codium</code>):
+            </p>
+            <p>
+              <code>curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.0.vsix -o /tmp/apsis-lang.vsix &amp;&amp; code --install-extension /tmp/apsis-lang.vsix</code>
+            </p>
+            <p>
+              Once <code>apsis</code> is on your <code>PATH</code>, opening any <code>.apsis</code> file automatically launches <code>apsis lsp</code> for live Tier-1/SMT diagnostics, hover docs, completions, and formatting (<a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">source in <code>editors/vscode</code></a>).
+            </p>
+          </details>
+
           <details>
             <summary>How do I build and run it locally?</summary>
             <p>
@@ -897,6 +918,8 @@ return proposal.verify_or(
       <nav aria-label="Footer" class="footer-links">
         <ul role="list">
           <li><a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="https://x.com/apsislang" target="_blank" rel="noopener noreferrer">X (@apsislang)</a></li>
+          <li><a href="#vscode">VS Code Extension</a></li>
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">Specification</a></li>
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
           <li><a href="https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf" target="_blank" rel="noopener noreferrer">Grammar</a></li>
@@ -907,7 +930,7 @@ return proposal.verify_or(
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261219g" defer></script>
+  <script src="/nav.js?v=20261221a" defer></script>
   <script type="module" src="/app.js?v=20261219g"></script>
 </body>
 </html>

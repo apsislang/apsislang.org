@@ -1,4 +1,4 @@
-# Apsis Programming Language — Full Coding Agent Reference (`llms-full.txt`, v0.2.0)
+# Apsis Programming Language — Full Coding Agent Reference (`llms-full.txt`, v0.3.0)
 
 > Self-contained grammar, type system, verification, 31-module `std.*` index, 23-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
 

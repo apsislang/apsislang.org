@@ -203,6 +203,17 @@ function renderOverview() {
     </div>
 
     <div class="ref-card">
+      <h2>Editor Extension (VS Code &middot; Cursor &middot; Antigravity &middot; VSCodium)</h2>
+      <p class="ref-lead">
+        Syntax highlighting, formatting, and live <code>apsis lsp</code> formal verification diagnostics. Download <a href="/assets/apsis-lang-0.3.0.vsix" download><code>apsis-lang-0.3.0.vsix</code></a> (Command Palette &rarr; <strong>Extensions: Install from VSIX&hellip;</strong>) or install via CLI (replace <code>code</code> with <code>cursor</code>, <code>agy</code>, <code>windsurf</code>, or <code>codium</code>):
+      </p>
+      <div class="ref-import-bar">
+        <span>curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.0.vsix -o /tmp/apsis-lang.vsix &amp;&amp; code --install-extension /tmp/apsis-lang.vsix</span>
+        <button type="button" class="copy-btn" data-copy="curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.0.vsix -o /tmp/apsis-lang.vsix && code --install-extension /tmp/apsis-lang.vsix">Copy</button>
+      </div>
+    </div>
+
+    <div class="ref-card">
       <h2>Standard Library Modules (A–Z by Domain)</h2>
       <p class="ref-lead">Press <code>/</code> anywhere to fuzzy-search every function signature, type, unit, and error code.</p>
       <div class="ref-grid-cards">${cards}</div>
