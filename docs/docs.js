@@ -18,8 +18,9 @@ const BUILTIN_TYPES = [
 ];
 
 const BUILTIN_ATTRS = [
+  { name: '@total', desc: 'Enforces strict mathematical totality: pure (zero `!Effect`s), acyclic call graph (`E0432`), mandatory `decreases` on `while` loops (`E0512`), positive caller `requires` proofs (`E0507`), positive `.at(idx)` / `arr[idx]` bounds proofs (`E0508`), and constructive `ensures` proofs (`E0501`).' },
   { name: '@layout(bits: N, endian: Little, align: A) / @endian(big | little)', desc: 'Packs struct fields into bit-exact hardware MMIO or network wire registers (E0429) with bswap16/32/64.' },
-  { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (E0416), & physical bounds enforcement (E0414).' },
+  { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (`E0416`), spill-compacted backend prologue `max_stack` (`ARM64`/`x86_64`/`RISC-V64`, `E0414`), & physical bounds enforcement.' },
   { name: '@profile(freestanding | do178c_a | nasa_class_a | ecss_cat_b | iso26262_d | iec62304_c | iec61508_sil4)', desc: 'Mission-critical certification profiles enforcing zero-heap, acyclic calls, and determinism (E0420/E0421).' },
   { name: '@lemma / ghost fn / ghost calc', desc: 'Modular proof lemmas and step-by-step `calc { ... }` equational/inequality proof chains (E0519) erased to `0` IR ops.' },
   { name: '@simd / @unroll(N) / @property', desc: 'Statically verified loop-independence/unrolling contracts (E0520) and zero-cost Delphi/D computed `@property` getters & `inout` setters (E0324).' },
@@ -52,8 +53,9 @@ const ERROR_CODES = [
   { code: 'E0402', cat: 'Epistemic', summary: 'Unverified `Claim[T]` passed to effectful capability without `.verify_or(...)`.' },
   { code: 'E0403', cat: 'Security', summary: 'Unsanitized `Untrusted[T]` taint passed to a trusted sink or `@enclave` boundary.' },
   { code: 'E0406', cat: 'Crypto', summary: 'Constant-time violation: branching on, indexing with, or leaking `Secret[T]` to `!IO` without `.declassify()`.' },
-  { code: 'E0414 / E0416', cat: 'Envelopes', summary: 'Static `@envelope(...)` / `@rate(hz)` / cycle-accurate WCET budget exceeded.' },
+  { code: 'E0414 / E0416', cat: 'Envelopes', summary: 'Static `@envelope(...)` / exact backend prologue `max_stack` (`E0414`) / `@rate(hz)` / cycle-accurate WCET budget (`E0416`) exceeded.' },
   { code: 'E0420–E0431', cat: 'Profiles, HW & Typestate', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), `@endian` (`E0429`), `<<...>>` bitstring width (`E0430`), or linear typestate `~T[State]` mismatch (`E0431`).' },
+  { code: 'E0432', cat: 'Totality', summary: '`@total` totality violation: function declares side effects (`with !...`) or participates in a recursive call cycle.' },
   { code: 'E0501', cat: 'Omega / SMT', summary: 'Function `ensures` postcondition disproved by `omega`/`grind`/`cc` or interval SMT (with counterexample).' },
   { code: 'E0502', cat: 'SMT', summary: '`@rewrite` algebraic rule equivalence disproved.' },
   { code: 'E0503 / E0504', cat: 'SMT', summary: 'Refinement subtype (`T in lo..=hi`) or `type ... invariant` violation (at construction or across `inout` mutations).' },
@@ -69,9 +71,9 @@ const ERROR_CODES = [
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis check <path> [--lock]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification (~3 ms for all 68 examples).' },
+  { cmd: 'apsis check <path> [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification with `SHA3-256` sealed transitive proof cache (~3 ms for all 69 examples).' },
   { cmd: 'apsis test <path> | apsis bench <path> | apsis fuzz <path>', desc: 'Run `@test` suites in parallel, measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` property campaigns.' },
-  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism and multi-ISA machine-code semantic equivalence (`x86_64`, `ARM64`, `RV64IMFD`) vs `ApsisIR` VM with a SHA3-256 seal.' },
+  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism, worst-case prologue stack depth, and multi-input (`@test` + 16-vector `@fuzz`) 5-ISA semantic equivalence (`x86_64`, `PE32+`, `ARM64`, `RV64IMFD`, `ApsisVM`) with a SHA3-256 seal.' },
   { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 5 ISAs (`--target all`).' },
   { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 18 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI FFI headers.' },
   { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 29 `std.*` modules.' },
@@ -80,7 +82,7 @@ const CLI_COMMANDS = [
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
   { cmd: 'apsis lift <file.c | binary> [--verify]', desc: 'Lift C11 source or Mach-O ARM64 / ELF64 binaries into `.apsis` without Clang/LLVM and prove semantic equivalence.' },
   { cmd: 'apsis repair <file.apsis> [--apply]', desc: 'Counterexample-guided automatic contract repair for failing `requires`/`ensures`.' },
-  { cmd: 'apsis snap / diff / audit / repl', desc: 'Merkle-tree AST proof snapshots, semantic diffs, JSON compliance audits, and interactive REPL.' }
+  { cmd: 'apsis snap / diff / audit [--tcb] [--json] / repl', desc: 'Merkle-tree AST proof snapshots, semantic diffs, Trusted Computing Base (`--tcb`) & compliance audits, and interactive REPL.' }
 ];
 
 const TARGETS = [

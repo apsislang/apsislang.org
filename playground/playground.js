@@ -1,6 +1,107 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  totality: {
+    file: 'examples/69_rattle_totality_stack_and_at.apsis',
+    code: `// @total, Braced/Curried Temporal Contracts (.now / .old / length / specs.IsAt),
+// Verified Zero-Bounds-Check .at(...), Congruence Closure (cc) & Exact Backend max_stack
+type TelemetryVec = {
+    data: [4]i64,
+    used: usize in 0..=4,
+}
+
+impl TelemetryVec {
+    @total
+    fn at(self, index: usize) -> i64
+        requires { index < self.now.used }
+        ensures { specs.IsAt self.now.data index result.now }
+    {
+        return self.data.at(index)
+    }
+}
+
+@total
+fn slice_at(xs: Slice[i64], index: usize) -> i64
+    requires { index < length xs.now }
+    ensures { specs.IsAt xs.now index result.now }
+{
+    return xs.at(index)
+}
+
+@total
+fn twin_sample_sum(v: TelemetryVec, i: usize, j: usize) -> i64
+    requires { i < v.now.used && i == j }
+    ensures { result.now == v.at(i) + v.at(i) }
+{
+    return v.at(i) + v.at(j) // Proved equal to 2 * v.at(i) by cc!
+}
+
+fn bump_clamped(inout counter: i64, step: i64 in 1..=10)
+    requires { counter.now >= 0 && counter.now <= 1000 }
+    ensures { counter.now == counter.old + step }
+{
+    counter += step
+}
+
+@total
+@envelope(wcet: 50_us, max_heap: 0_B, max_stack: 192_B, determinism: strict)
+fn triangular_sum(n: i64 in 0..=16) -> i64
+    ensures { result.now >= 0 }
+{
+    mut i: i64 = 0
+    mut acc: i64 = 0
+    while i < n
+        invariant { 0 <= i && i <= n && acc >= 0 }
+        decreases { n - i }
+    {
+        i += 1
+        acc += i
+    }
+    return acc
+}
+
+fn main() -> i64 {
+    raw := [2, 5, 9, 14]
+    c1 := slice_at(raw[1..4], 1) // 9
+    tv := TelemetryVec { data: [3, 6, 7, 12], used: 3 }
+    c2 := twin_sample_sum(tv, 1, 1) // 12
+    mut ctr: i64 = 2
+    bump_clamped(inout ctr, 3) // 5
+    c3 := triangular_sum(4) + ctr // 15
+    mut bv := BoundedVec[i64, 4]()
+    bv.push(2)
+    bv.push(4)
+    mut g := Grid[i64, 2, 3](0)
+    g[1, 2] = 2
+    return c1 + c2 + c3 + bv.at(1) + g.at(1, 2) // 42
+}`,
+    broken: `// Injected bugs: @total effectful/recursive violations (E0432),
+// unproved caller requires on @total .at() (E0507), and unproved .at(idx) bounds (E0508)!
+type TelemetryVec = { data: [4]i64, used: usize in 0..=4 }
+
+impl TelemetryVec {
+    @total
+    fn at(self, index: usize) -> i64
+        requires { index < self.now.used }
+        ensures { specs.IsAt self.now.data index result.now }
+    {
+        return self.data.at(index)
+    }
+}
+
+@total
+fn bad_impure_total(x: i64) -> i64 with !IO { // E0432: @total cannot declare !IO!
+    return x
+}
+
+fn main() -> i64 {
+    arr := [10, 20, 30, 40]
+    tv := TelemetryVec { data: arr, used: 2 }
+    bad1 := tv.at(3) // E0507: 3 < tv.used (2) violated!
+    bad2 := arr.at(9) // E0508: static .at(9) bounds violation!
+    return bad1 + bad2 + bad_impure_total(1)
+}`
+  },
   twelve: {
     file: 'examples/68_twelve_types_and_features.apsis',
     code: `// 12 Types & Features: u1..=u64/i128, char/never, Fixed[32,16], Complex/Quaternion,
@@ -543,7 +644,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261220c');
+    const resp = await fetch('/assets/apsis.wasm?v=20261220d');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -841,7 +942,7 @@ function initPlayground() {
       return;
     } catch (_) {}
   }
-  loadPreset('twelve');
+  loadPreset('totality');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

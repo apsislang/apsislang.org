@@ -702,7 +702,7 @@ return proposal.verify_or(
                   <span class="rm-kpi-sub">CPU &middot; GPU &middot; QPU &middot; Wasm &middot; ZK</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-amber-txt">68</span>
+                  <span class="rm-kpi-val rm-amber-txt">69</span>
                   <span class="rm-kpi-lbl">Verified Golden Suites</span>
                   <span class="rm-kpi-sub">~3 ms multi-core check</span>
                 </li>
@@ -737,7 +737,7 @@ return proposal.verify_or(
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Formal Prover &amp; Safety Gates</span>
-                        <p>Built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + modular <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0522</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> epistemic gates, constant-time <code>Secret[T]</code>, AURA/Austral/Koka effects, cycle-accurate <code>@envelope(wcet)</code>, and 8 cert profiles.</p>
+                        <p><code>@total</code> totality &amp; <code>specs.IsAt</code> / zero-check <code>.at()</code>, built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0522</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> gates, constant-time <code>Secret[T]</code>, exact prologue <code>@envelope(max_stack)</code> &amp; WCET, and 8 cert profiles.</p>
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 18 Backends</span>
@@ -745,7 +745,7 @@ return proposal.verify_or(
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Tooling &amp; Codegen Equivalence</span>
-                        <p><code>apsis verify-codegen</code> O3 determinism &amp; multi-ISA machine-code prover, zero-Clang C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, <code>apsis repair</code>, <code>.apsislog</code> replay, 29 <code>std.*</code> modules, native <code>!FS</code> syscalls, <code>apsis.toml</code> workspaces, and <code>apsis lsp</code> + VS Code extension.</p>
+                        <p>Multi-input <code>apsis verify-codegen</code> 5-ISA prover, <code>SHA3-256</code> sealed <code>apsis.lock --frozen</code>, <code>audit --tcb</code> &amp; <code>THREAT_MODEL.md</code>, official AI Agent Skills, zero-Clang C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, <code>apsis repair</code>, 29 <code>std.*</code> modules, and <code>apsis lsp</code> + VS Code extension.</p>
                       </li>
                     </ul>
                   </div>
@@ -833,7 +833,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 68 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 69 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
@@ -852,7 +852,7 @@ return proposal.verify_or(
             <p>
               Install a prebuilt single binary with <code>curl -fsSL https://apsislang.org/install.sh | sh</code>, or clone <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">github.com/apsislang/apsis</a>
               and run <code>cargo test</code>, <code>cargo run -p apsis-cli -- test examples</code>,
-              or <code>cargo run -p apsis-cli -- run examples/68_twelve_types_and_features.apsis --target all</code>.
+              or <code>cargo run -p apsis-cli -- run examples/69_rattle_totality_stack_and_at.apsis --target all</code>.
               Licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
             </p>
           </details>
