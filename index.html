@@ -710,8 +710,8 @@ return proposal.verify_or(
                 </li>
                 <li class="rm-kpi">
                   <span class="rm-kpi-val rm-violet-txt">SHA-256</span>
-                  <span class="rm-kpi-lbl">Stage-2 Fixed Point</span>
-                  <span class="rm-kpi-sub">Native ARM64 <code>apsisc</code></span>
+                  <span class="rm-kpi-lbl">Stage-2 == Stage-3</span>
+                  <span class="rm-kpi-sub">Pure-Apsis <code>apsisc</code></span>
                 </li>
               </ul>
 
@@ -754,6 +754,42 @@ return proposal.verify_or(
                 </li>
 
                 <!-- STAGE 1 -> 2 -->
+                <li class="rm-stage rm-stage-done">
+                  <div class="rm-rail" aria-hidden="true">
+                    <span class="rm-node rm-node-done">&#x2713;</span>
+                  </div>
+                  <div class="rm-card">
+                    <div class="rm-card-head">
+                      <div class="rm-title-group">
+                        <span class="rm-eyebrow rm-eyebrow-done">STAGE 1 &rarr; 2 &middot; SELF-HOSTED BOOTSTRAP</span>
+                        <h3 id="rm-s1-title" class="rm-title">Full <code>apsisc</code> Compiler &amp; Prover Written in Pure Apsis</h3>
+                      </div>
+                      <span class="rm-pill rm-pill-done">&#x2713; Shipped &middot; 100%</span>
+                    </div>
+                    <progress class="rm-progress rm-progress-done" value="100" max="100" aria-labelledby="rm-s1-title"></progress>
+
+                    <ul class="rm-subgrid" role="list">
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Pure-Apsis Surface Grammar &amp; Driver</span>
+                        <p><code>selfhost/lexer.apsis</code>, <code>selfhost/parser.apsis</code>, and <code>selfhost/compiler.apsis</code> (~15.7K LOC, 309 fns) lex all 10 <code>@literal</code> domains, resolve topological multi-file <code>import</code>s, and parse the full canonical &amp; polyglot surface grammar.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Tier-1 SI Physics, Frames &amp; Linearity</span>
+                        <p><code>selfhost/unifier.apsis</code> enforces 60-bit 15-D SI <code>unit</code> algebra (<code>E0204</code>), <code>Pose[A -&gt; B]</code> groupoids (<code>E0205</code>), <code>Tensor</code> <code>matmul</code> shapes (<code>E0211</code>), MVS <code>inout</code> (<code>E0304</code>), linear <code>~T</code> (<code>E0302</code>), and <code>!Effect</code>/<code>Claim</code>/<code>Secret</code> gates.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Pure-Apsis <code>omega</code> + <code>cc</code> + <code>grind</code> Prover</span>
+                        <p><code>selfhost/smt.apsis</code> runs a 36-vertex weighted-DBM <code>omega</code> solver interleaved with congruence closure (<code>cc</code>), path-sensitive <code>grind</code> splits, <code>@lemma</code>s, <code>ghost calc</code> chains (<code>E0519</code>), <code>@total</code> <code>decreases</code> (<code>E0512</code>), and SPARK AoRTE.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">All 23 Emitters &amp; Stage-2 == Stage-3 Fixed Point</span>
+                        <p><code>selfhost/ir.apsis</code> + <code>selfhost/codegen_*.apsis</code> emit all 23 Mach-O (<code>SHA-256</code> <code>LC_CODE_SIGNATURE</code>), ELF64, PE32+, Wasm/<code>contractmetav0</code> (<code>SHA3-256</code>), sBPF, eBPF, EVM (Keccak-256), GPU, QPU, and R1CS targets with <code>SHA-256(stage2) == SHA-256(stage3)</code>.</p>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+
+                <!-- STAGE 3 -->
                 <li class="rm-stage rm-stage-active">
                   <div class="rm-rail" aria-hidden="true">
                     <span class="rm-node rm-node-active"></span>
@@ -761,40 +797,12 @@ return proposal.verify_or(
                   <div class="rm-card">
                     <div class="rm-card-head">
                       <div class="rm-title-group">
-                        <span class="rm-eyebrow rm-eyebrow-active">STAGE 1 &rarr; 2 &middot; SELF-HOSTED BOOTSTRAP</span>
-                        <h3 id="rm-s1-title" class="rm-title">Full <code>apsisc</code> Compiler &amp; Prover Written in Pure Apsis</h3>
-                      </div>
-                      <span class="rm-pill rm-pill-active">In Progress &middot; 65%</span>
-                    </div>
-                    <progress class="rm-progress rm-progress-active" value="65" max="100" aria-labelledby="rm-s1-title"></progress>
-
-                    <div class="rm-split">
-                      <div class="rm-split-col rm-split-shipped">
-                        <span class="rm-split-tag rm-emerald-txt">&#x2713; Proved in CI Today</span>
-                        <p><code>selfhost/lexer.apsis</code> + <code>selfhost/compiler.apsis</code> compile multi-function recursive <code>.apsis</code> programs via <code>&lt;&lt;...&gt;&gt;</code> ARMv8-A encoders into runnable ARM64 ELF64 binaries with a byte-identical Stage-1/Stage-2 <code>SHA-256</code> fixed point.</p>
-                      </div>
-                      <div class="rm-split-col">
-                        <span class="rm-split-tag rm-cobalt-txt">&rarr; Active Milestone</span>
-                        <p>Port the full surface grammar, Tier-1 SI unit/frame/shape unifier, <code>omega</code>/<code>grind</code> SMT solver, and all 23 <code>apsis-codegen</code> emitters into pure <code>.apsis</code> so Stage-2 completely retires the Rust seed.</p>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-
-                <!-- STAGE 3 -->
-                <li class="rm-stage">
-                  <div class="rm-rail" aria-hidden="true">
-                    <span class="rm-node rm-node-amber"></span>
-                  </div>
-                  <div class="rm-card">
-                    <div class="rm-card-head">
-                      <div class="rm-title-group">
-                        <span class="rm-eyebrow rm-eyebrow-amber">STAGE 3 &middot; SILICON DMA &amp; CLUSTER RUNTIME</span>
+                        <span class="rm-eyebrow rm-eyebrow-active">STAGE 3 &middot; SILICON DMA &amp; CLUSTER RUNTIME</span>
                         <h3 id="rm-s3-title" class="rm-title">Hardware Sensor Drivers, RDMA Collectives &amp; Live <code>apsisd</code></h3>
                       </div>
-                      <span class="rm-pill rm-pill-amber">Hardware Bring-Up &middot; 25%</span>
+                      <span class="rm-pill rm-pill-active">In Progress &middot; 25%</span>
                     </div>
-                    <progress class="rm-progress rm-progress-amber" value="25" max="100" aria-labelledby="rm-s3-title"></progress>
+                    <progress class="rm-progress rm-progress-active" value="25" max="100" aria-labelledby="rm-s3-title"></progress>
 
                     <ul class="rm-checklist" role="list">
                       <li>Zero-copy MIPI/CSI-2 camera &amp; LiDAR DMA ring drivers backing <code>@perceive</code> unified memory arenas</li>

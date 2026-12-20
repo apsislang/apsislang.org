@@ -115,3 +115,11 @@ fn sum_slice(xs: Slice[i64]) -> i64 {
 - **AI, Quantum, Science & Finance:** `std.nn`, `std.optim`, `std.world`, `std.dsp`, `std.quantum` (`~Qubit`), `std.ui`, `std.fin`, `std.bio`, `std.chem`
 
 Query any symbol signature & contract live with: `apsis context --search <keyword> --json`.
+
+---
+
+## 6. Stage-2 Pure-Apsis Self-Hosted Compiler & Prover (`selfhost/*.apsis`)
+
+All 10 modules of the sovereign `apsisc` compiler (`selfhost/lexer.apsis`, `parser.apsis`, `unifier.apsis`, `smt.apsis`, `ir.apsis`, `codegen_arm64.apsis`, `codegen_x86_rv64.apsis`, `codegen_wasm_chain.apsis`, `codegen_accel.apsis`, `compiler.apsis`) are implemented in 100% pure `.apsis` (~15,700 LOC, 309 functions, zero external dependencies):
+- Compiles itself on Apple Silicon ARM64 with a byte-identical `SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)` fixed point.
+- Standalone CLI: `apsisc <check|smt|build> <file.apsis> [--target <target>] [-o <out>]` covering Tier-1 SI units/frames/shapes/linearity, `omega`+`cc`+`grind`+`ghost calc` proofs, and all 23 compilation targets.
