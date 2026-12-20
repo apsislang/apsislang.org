@@ -1,15 +1,19 @@
 // Apsis Developer Reference Portal — Powered by live `apsis doc --std-json` output
 
 const BUILTIN_TYPES = [
-  { name: 'i8 / i16 / i32 / i64', kind: 'primitive', desc: 'Signed two\'s-complement integers. Supports physical unit suffixes (e.g. 100_m) and refinement subtypes (i64 in 0..=100).' },
-  { name: 'u1..u64', kind: 'primitive', desc: 'Unsigned bit-exact integers, including sub-byte widths (u1, u2, u13) inside @layout(bits: N) MMIO registers.' },
-  { name: 'f32 / f64', kind: 'primitive', desc: 'Hardware IEEE-754 floating-point scalars with NaN-safe comparisons and reverse-mode autodiff (grad_*, grad2_*).' },
+  { name: 'i1..=i64 / isize / i128', kind: 'primitive', desc: 'Arbitrary bit-width signed two\'s-complement integers (`i5`, `i24`, `i64`, `isize`, `i128`) with static AoRTE bounds (`E0325`), SI unit suffixes, and refinement subtypes.' },
+  { name: 'u1..=u64 / usize / u128', kind: 'primitive', desc: 'Arbitrary bit-width unsigned integers (`u1`, `u3`, `u11`, `u64`, `usize`, `u128`), bit-exact `@layout` MMIO fields, and modular `+%`/`-%`/`*%` wrapping (`E0325`).' },
+  { name: 'char / never (!)', kind: 'primitive', desc: 'First-class Unicode scalar value (`\'A\'`, `\'\\u{03BB}\'`, `\'a\'..=\'z\'`, `.is_ascii_*`, `ord`, `char_from_u32`) and uninhabited bottom type `never` / `!` (`E0326`).' },
+  { name: 'f16 / bf16 / f32 / f64 / Fixed[Bits, Frac]', kind: 'primitive', desc: 'IEEE-754 floats with 1st/2nd-order reverse-mode autodiff (`grad_*`) plus deterministic Q-format fixed-point `Fixed[32, 16]` for zero-drift DSP & avionics (`E0327`).' },
+  { name: 'Complex[T] / Quaternion[T]', kind: 'physics', desc: 'Zero-heap SROA complex scalars (`3.0 + 4.0i`, `.conj()`, `.norm_sq()`) and 4D Hamilton `Quaternion[T]` attitude rotations (`.rotate_vec3(...)`, `E0328`).' },
   { name: 'bool / str / (T1, T2)', kind: 'primitive', desc: 'Booleans, UTF-8 string literals (len, str_len, str_byte_at, println), and zero-cost SROA tuples with destructuring.' },
-  { name: 'Result[T, E] / Option[T] / BitSet[Enum]', kind: 'adt', desc: 'Zero-heap tagged error & optional values (`?`, `okdefer`, `errdefer`, `E0310`) plus 1-word 64-bit enum bitsets (`in`, `|`, `&`, `-`, `^`, `<=`, `len`, `E0320`).' },
+  { name: 'Slice[T] / BoundedVec[T, Cap] / Fin[N]', kind: 'adt', desc: 'Zero-copy range views `arr[lo..hi]` (`E0329`), stack-inline `BoundedVec[T, Cap]` (`E0522`), and Lean-4-style dependent finite indices `Fin[N]` (`E0331`).' },
+  { name: 'Simd[T, Lanes] / Grid[T, Rows, Cols]', kind: 'physics', desc: 'Explicit 2/4/8-lane vector registers with `.xyzw`/`.rgba` swizzles & `simd_select` (`E0332`) plus 2D `Grid` multi-indexing `g[r, c]` with per-axis `$` (`E0333`).' },
+  { name: 'Result[T, E] / Option[T] / BitSet[Enum]', kind: 'adt', desc: 'Zero-heap tagged error & optional values (`?`, `okdefer`, `errdefer`, `E0310`) plus 1-word 64-bit enum bitsets (`in`, `!in`, `|`, `&`, `-`, `^`, `<=`, `len`, `E0320`).' },
   { name: 'Claim[T]', kind: 'epistemic', desc: 'Probabilistic / AI inference result. Cannot enter !Actuator, !DB, !Net, or !MMIO without `.verify_or(pred, fallback)` (E0402).' },
   { name: 'Untrusted[T]', kind: 'security', desc: 'Tainted external input. Propagates taint and must be explicitly sanitized before trusted sinks (E0403).' },
   { name: 'Secret[T]', kind: 'security', desc: 'Constant-time secret wrapper. Statically forbids secret-dependent branches, memory indexing, `/` `%`, and `!IO` leaks without `.declassify()` (E0406).' },
-  { name: '~Arena / ~Budget / ~Qubit / ~Tx / ~Task / ~Chan', kind: 'linear', desc: 'Substructural linear resources: cannot be duplicated or silently dropped—must be consumed via `take` along every control-flow path (E0401).' },
+  { name: '~Arena / ~Budget / ~Qubit / ~Tx / ~T[State]', kind: 'linear', desc: 'Substructural linear resources & linear typestate machines (`~Valve[Closed] -> ~Valve[Armed]`, `consume_linear`, `E0401`, `E0431`).' },
   { name: 'Pose[A -> B, unit] / Point3 / Vec3 / Tensor[Shape]', kind: 'physics', desc: 'Compile-time groupoid 3D coordinate transforms (Pose[Body->World] * Pose[Cam->Body]) and statically shape-checked tensors.' }
 ];
 
@@ -41,13 +45,15 @@ const ERROR_CODES = [
   { code: 'E0314', cat: 'Comptime', summary: '`const fn` must be pure and cannot declare side effects (`with !...`).' },
   { code: 'E0315 / E0316', cat: 'Control Flow', summary: 'Non-diverging `guard ... else` block (`E0315`) or `errdefer` / `okdefer` used outside a `Result`/`Option` function (`E0316`).' },
   { code: 'E0318 / E0319', cat: 'Cond & EnumArray', summary: '`cond { ... }` missing `_`/`else` fallback (`E0318`), or non-exhaustive/mis-indexed `[Enum]T` array (`E0319`).' },
-  { code: 'E0320–E0324', cat: 'D & Delphi Ergonomics', summary: 'Invalid `BitSet[Enum]` (`E0320`), ordinal `low`/`high`/`ord`/`succ`/`pred` misuse (`E0321`), non-constant `static if`/`static for` or invalid `typeof` (`E0322`), stray `$` outside `[...]` (`E0323`), or invalid `@property` signature (`E0324`).' },
+  { code: 'E0320–E0324', cat: 'D & Delphi Ergonomics', summary: 'Invalid `BitSet[Enum]` (`E0320`), ordinal `low`/`high`/`ord`/`succ`/`pred` misuse (`E0321`), non-constant `static if`/`static for`/`fields_of(T)` (`E0322`), stray `$` outside `[...]` (`E0323`), or invalid `@property` signature (`E0324`).' },
+  { code: 'E0325–E0328', cat: 'Scalar & Math Types', summary: 'Invalid arbitrary bit-width integer (`E0325`), invalid `char` surrogate or falling-through `never` (`!`) function (`E0326`), mismatched `Fixed[Bits, Frac]` scale (`E0327`), or invalid `Complex[T]` / `Quaternion[T]` operation (`E0328`).' },
+  { code: 'E0329–E0333', cat: 'Zero-Heap Compounds', summary: 'Invalid/mutated `Slice[T]` (`E0329`), malformed `BoundedVec[T, Cap]` (`E0330`), out-of-domain `Fin[N]` (`E0331`), invalid `Simd[T, Lanes]` lane count or swizzle (`E0332`), or wrong `Grid[T, Rows, Cols]` index arity (`E0333`).' },
   { code: 'E0401', cat: 'Linearity', summary: 'Linear resource (`~Arena`, `~Budget`, `~Qubit`, `~Tx`, `~Grant`) leaked, copied, or inconsistently consumed.' },
   { code: 'E0402', cat: 'Epistemic', summary: 'Unverified `Claim[T]` passed to effectful capability without `.verify_or(...)`.' },
   { code: 'E0403', cat: 'Security', summary: 'Unsanitized `Untrusted[T]` taint passed to a trusted sink or `@enclave` boundary.' },
   { code: 'E0406', cat: 'Crypto', summary: 'Constant-time violation: branching on, indexing with, or leaking `Secret[T]` to `!IO` without `.declassify()`.' },
   { code: 'E0414 / E0416', cat: 'Envelopes', summary: 'Static `@envelope(...)` / `@rate(hz)` / cycle-accurate WCET budget exceeded.' },
-  { code: 'E0420–E0430', cat: 'Profiles & HW', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), `@endian` (`E0429`), or `<<...>>` bitstring width (`E0430`) violation.' },
+  { code: 'E0420–E0431', cat: 'Profiles, HW & Typestate', summary: '`@profile`, `@enclave`, `@soa`, `@shard`, `@authorize` (`E0425`), `allow !Pure` (`E0426`), `@isr` (`E0427`), `@perceive` (`E0428`), `@endian` (`E0429`), `<<...>>` bitstring width (`E0430`), or linear typestate `~T[State]` mismatch (`E0431`).' },
   { code: 'E0501', cat: 'Omega / SMT', summary: 'Function `ensures` postcondition disproved by `omega`/`grind`/`cc` or interval SMT (with counterexample).' },
   { code: 'E0502', cat: 'SMT', summary: '`@rewrite` algebraic rule equivalence disproved.' },
   { code: 'E0503 / E0504', cat: 'SMT', summary: 'Refinement subtype (`T in lo..=hi`) or `type ... invariant` violation (at construction or across `inout` mutations).' },
@@ -57,13 +63,13 @@ const ERROR_CODES = [
   { code: 'E0510', cat: 'SPARK Flow', summary: '`@depends(...)` information-flow violation: return value depends on an undeclared parameter.' },
   { code: 'E0512–E0517', cat: 'Proofs', summary: 'Non-decreasing `decreases` (`E0512`), failed static `assert` (`E0513`), dead branch (`E0514`), unused binding (`E0515`), `@static_assert` (`E0516`), or reachable `unreachable()` (`E0517`).' },
   { code: 'E0518', cat: 'Proof Hole', summary: 'Interactive `proof_hole()` inspection: displays live interval bounds, path facts, and postcondition `ensures` goal.' },
-  { code: 'E0519–E0521', cat: 'Calc, Loops & Ordinals', summary: 'Unproved `calc { ... }` chain step (`E0519`), `@simd` / `@unroll(N)` loop contract violation (`E0520`), or unguarded `succ(x)` / `pred(x)` ordinal overflow (`E0521`).' },
+  { code: 'E0519–E0522', cat: 'Calc, Loops & Capacity', summary: 'Unproved `calc { ... }` chain step (`E0519`), `@simd` / `@unroll(N)` loop contract (`E0520`), unguarded `succ`/`pred` ordinal overflow (`E0521`), or `BoundedVec[T, Cap]` static push overflow / empty pop underflow (`E0522`).' },
   { code: 'E0601', cat: 'Traits', summary: 'Missing or incompatible method in `impl Trait for Type`.' },
   { code: 'E0610 / E0611', cat: 'Literals', summary: 'Compile-time invalid `regex"..."` or chemical `smiles"..."` literal.' }
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis check <path> [--lock]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification (~3 ms for all 67 examples).' },
+  { cmd: 'apsis check <path> [--lock]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, and `omega`/`grind`/`cc`/SMT verification (~3 ms for all 68 examples).' },
   { cmd: 'apsis test <path> | apsis bench <path> | apsis fuzz <path>', desc: 'Run `@test` suites in parallel, measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` property campaigns.' },
   { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism and multi-ISA machine-code semantic equivalence (`x86_64`, `ARM64`, `RV64IMFD`) vs `ApsisIR` VM with a SHA3-256 seal.' },
   { cmd: 'apsis run <file> [--native | --target all | --target <isa>]', desc: 'Run on the Apsis VM, natively on the host CPU (`--native`), or verify bit-exact agreement across all 5 ISAs (`--target all`).' },

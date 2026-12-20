@@ -702,7 +702,7 @@ return proposal.verify_or(
                   <span class="rm-kpi-sub">CPU &middot; GPU &middot; QPU &middot; Wasm &middot; ZK</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-amber-txt">67</span>
+                  <span class="rm-kpi-val rm-amber-txt">68</span>
                   <span class="rm-kpi-lbl">Verified Golden Suites</span>
                   <span class="rm-kpi-sub">~3 ms multi-core check</span>
                 </li>
@@ -733,11 +733,11 @@ return proposal.verify_or(
                     <ul class="rm-subgrid" role="list">
                       <li class="rm-subcard">
                         <span class="rm-subhead">Surface Language &amp; Ergonomics</span>
-                        <p>MVS (<code>let</code>/<code>inout</code>/<code>take</code>), <code>~Arena</code>/<code>~Qubit</code>/<code>~Budget</code> linearity, SI <code>unit</code>s &amp; <code>Pose[A -&gt; B]</code>, generics/<code>trait</code>/<code>where</code>, <code>BitSet[Enum]</code>, <code>@property</code>, <code>typeof</code>/<code>static if</code>/<code>static for</code>, Clojure transducers, Erlang <code>&lt;&lt;...&gt;&gt;</code> bitstrings, <code>defer</code>/<code>errdefer</code>/<code>okdefer</code>, and 10 <code>@literal</code> validators.</p>
+                        <p>MVS (<code>let</code>/<code>inout</code>/<code>take</code>), <code>~Arena</code>/<code>~Qubit</code>/<code>~T[State]</code> typestates, SI <code>unit</code>s &amp; <code>Pose[A -&gt; B]</code>, <code>u1..=u64</code>/<code>i128</code>/<code>char</code>/<code>Fixed</code>/<code>Complex</code>/<code>Quaternion</code>, <code>Slice</code>/<code>BoundedVec</code>/<code>Fin[N]</code>/<code>Simd</code>/<code>Grid</code>, <code>BitSet[Enum]</code>, <code>fields_of(T)</code> reflection, Clojure transducers, Erlang <code>&lt;&lt;...&gt;&gt;</code> bitstrings, and 10 <code>@literal</code> validators.</p>
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Formal Prover &amp; Safety Gates</span>
-                        <p>Built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + modular <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0521</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> epistemic gates, constant-time <code>Secret[T]</code>, AURA/Austral/Koka effects, cycle-accurate <code>@envelope(wcet)</code>, and 8 cert profiles.</p>
+                        <p>Built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + modular <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0522</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> epistemic gates, constant-time <code>Secret[T]</code>, AURA/Austral/Koka effects, cycle-accurate <code>@envelope(wcet)</code>, and 8 cert profiles.</p>
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 18 Backends</span>
@@ -833,7 +833,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 67 examples in ~3&nbsp;ms in parallel.
+              optimizer, and multi-target linker fit in a small dependency-free Rust workspace that checks all 68 examples in ~3&nbsp;ms in parallel.
             </p>
           </details>
 
@@ -852,7 +852,7 @@ return proposal.verify_or(
             <p>
               Install a prebuilt single binary with <code>curl -fsSL https://apsislang.org/install.sh | sh</code>, or clone <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">github.com/apsislang/apsis</a>
               and run <code>cargo test</code>, <code>cargo run -p apsis-cli -- test examples</code>,
-              or <code>cargo run -p apsis-cli -- run examples/67_dlang_and_delphi_seven.apsis --target all</code>.
+              or <code>cargo run -p apsis-cli -- run examples/68_twelve_types_and_features.apsis --target all</code>.
               Licensed under <strong>Apache-2.0 WITH LLVM-exception</strong>.
             </p>
           </details>

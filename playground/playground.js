@@ -1,6 +1,89 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  twelve: {
+    file: 'examples/68_twelve_types_and_features.apsis',
+    code: `// 12 Types & Features: u1..=u64/i128, char/never, Fixed[32,16], Complex/Quaternion,
+// Slice[T], BoundedVec[T,Cap], Fin[N], Simd Swizzles, 0<=x<n & !in, ~Typestate, Grid[T,R,C] & fields_of(T)
+type Closed = { tag: i64 }
+type Armed  = { tag: i64 }
+type Fired  = { tag: i64 }
+linear type PropValve[State] = { pressure_bar: i64, seq: i64 }
+type Telemetry = { roll: i64, pitch: i64, yaw: i64 }
+
+fn arm_valve(take v: ~PropValve[Closed]) -> ~PropValve[Armed] {
+    next := PropValve[Armed] { pressure_bar: v.pressure_bar, seq: v.seq + 1 }
+    consume_linear(take v)
+    return next
+}
+
+fn fire_and_retire(take v: ~PropValve[Armed]) -> i64 {
+    out := v.pressure_bar + v.seq
+    consume_linear(take v)
+    return out
+}
+
+fn lookup_gain(gains: [4]i64, idx: Fin[4]) -> i64 {
+    return gains[idx] // zero bounds checks needed: idx is statically proven in 0..4!
+}
+
+fn main() -> i64 {
+    // 1–4. Arbitrary-width ints, Unicode char, Q16.16 Fixed-Point, Complex & Quaternion
+    duty: u12 = 2500
+    glyph: char = '\\u{03BB}'
+    kp := Fixed[32, 16](1.5) * Fixed[32, 16](2.0)
+    z := (3 + 4i) * (1 - 2i)
+    (rx, ry, rz) := Quaternion[i64](0, 0, 0, 1).rotate_vec3(1, 2, 3)
+
+    // 5–8. Zero-copy Slice, stack BoundedVec, dependent Fin[4], Simd[i64, 4] + .zyxw swizzle
+    raw := [10, 20, 30, 40]
+    win: Slice[i64] = raw[1..$ - 1]
+    mut bvec := BoundedVec[i64, 3]()
+    bvec.push(win[0])
+    bvec.push(win[$ - 1])
+    gain := lookup_gain(raw, Fin[4](2))
+    sv := (Simd[i64, 4](1, 2, 3, 4).zyxw + Simd[i64, 4].splat(1)).reduce_add()
+
+    // 9–12. Chained 0 <= x < n & !in, linear ~PropValve[State], 2D Grid[r, c], fields_of(T)
+    v0 := PropValve[Closed] { pressure_bar: 10, seq: 1 }
+    v1 := arm_valve(take v0)
+    v_score := fire_and_retire(take v1)
+    mut g := Grid[i64, 2, 3](0)
+    g[$ - 1, $ - 1] = 7
+    mut pkt := Telemetry { roll: 2, pitch: 3, yaw: 5 }
+    mut refl := 0
+    static for f in fields_of(Telemetry) {
+        refl += pkt.(f) * (f.index + 1)
+    }
+
+    if (duty > 0) && (ord(glyph) == 955) && (0 <= bvec.len() <= 3) && (99 !in 0..=10) {
+        return kp.to_int() + (z.re - 11) + (rx + ry + rz - 6) + (bvec[0] - 20) + (gain - 30) + (sv - 14) + (v_score - 12) + g[1, 2] + refl + 15
+    }
+    return 0
+}`,
+    broken: `// Injected bugs: Linear typestate mismatch ~Valve[Closed] -> ~Valve[Armed] (E0431)
+// + BoundedVec[i64, 2] static capacity overflow (E0522) + Fin[4] out-of-range (E0503)!
+type Closed = { tag: i64 }
+type Armed  = { tag: i64 }
+linear type Valve[State] = { id: i64 }
+
+fn fire(take v: ~Valve[Armed]) -> i64 {
+    id := v.id
+    consume_linear(take v)
+    return id
+}
+
+fn main() -> i64 {
+    mut bv := BoundedVec[i64, 2]()
+    bv.push(10)
+    bv.push(20)
+    bv.push(30) // E0522: static capacity Cap = 2 exceeded!
+
+    bad_idx: Fin[4] = 4 // E0503: 4 is outside 0..4!
+    v := Valve[Closed] { id: bad_idx }
+    return fire(take v) // E0431: expected ~Valve[Armed], found ~Valve[Closed]!
+}`
+  },
   dlang: {
     file: 'examples/67_dlang_and_delphi_seven.apsis',
     code: `// BitSet[Enum], Ordinals (low/high/ord/succ/pred), okdefer, typeof/static if/for, arr[$ - 1], @property & inout invariant
@@ -460,7 +543,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261219g');
+    const resp = await fetch('/assets/apsis.wasm?v=20261220c');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -758,7 +841,7 @@ function initPlayground() {
       return;
     } catch (_) {}
   }
-  loadPreset('dlang');
+  loadPreset('twelve');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
