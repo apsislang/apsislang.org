@@ -205,11 +205,11 @@ function renderOverview() {
     <div class="ref-card">
       <h2>Editor Extension (VS Code &middot; Cursor &middot; Antigravity &middot; VSCodium)</h2>
       <p class="ref-lead">
-        Hover over a call to see the signature, comments and contracts. Get completions and parameter help offline. Install the compiler for live diagnostics, type hints and formatting. Download <a href="/assets/apsis-lang-0.3.1.vsix" download><code>apsis-lang-0.3.1.vsix</code></a> (Command Palette &rarr; <strong>Extensions: Install from VSIX&hellip;</strong>) or install via CLI (replace <code>code</code> with <code>cursor</code>, <code>agy</code>, <code>windsurf</code>, or <code>codium</code>):
+        Hover over a call to see the signature, comments and contracts. Get completions and parameter help offline. Install the compiler for live diagnostics, type hints and formatting. Download <a href="/assets/apsis-lang-0.4.0.vsix" download><code>apsis-lang-0.4.0.vsix</code></a> (Command Palette &rarr; <strong>Extensions: Install from VSIX&hellip;</strong>) or install via CLI (replace <code>code</code> with <code>cursor</code>, <code>agy</code>, <code>windsurf</code>, or <code>codium</code>):
       </p>
       <div class="ref-import-bar">
-        <span>curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.1.vsix -o /tmp/apsis-lang.vsix &amp;&amp; code --install-extension /tmp/apsis-lang.vsix</span>
-        <button type="button" class="copy-btn" data-copy="curl -fsSL https://apsislang.org/assets/apsis-lang-0.3.1.vsix -o /tmp/apsis-lang.vsix && code --install-extension /tmp/apsis-lang.vsix">Copy</button>
+        <span>curl -fsSL https://apsislang.org/assets/apsis-lang-0.4.0.vsix -o /tmp/apsis-lang.vsix &amp;&amp; code --install-extension /tmp/apsis-lang.vsix</span>
+        <button type="button" class="copy-btn" data-copy="curl -fsSL https://apsislang.org/assets/apsis-lang-0.4.0.vsix -o /tmp/apsis-lang.vsix && code --install-extension /tmp/apsis-lang.vsix">Copy</button>
       </div>
     </div>
 
