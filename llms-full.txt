@@ -121,8 +121,8 @@ Query any symbol signature & contract live with: `apsis context --search <keywor
 
 ---
 
-## 6. Stage-2 Pure-Apsis Self-Hosted Compiler & Prover (`selfhost/*.apsis`)
+## 6. Stage-3 Pure-Apsis Self-Hosted Compiler, Prover & Runtime (`selfhost/*.apsis`)
 
 All 11 modules of the sovereign `apsisc` compiler (`selfhost/lexer.apsis`, `parser.apsis`, `unifier.apsis`, `smt.apsis`, `ir.apsis`, `codegen_arm64.apsis`, `codegen_x86_rv64.apsis`, `codegen_wasm_chain.apsis`, `codegen_accel.apsis`, `runtime.apsis`, `compiler.apsis`) are implemented in 100% pure `.apsis` (~18,200 LOC, 384 functions, zero external dependencies):
 - Compiles itself on Apple Silicon ARM64 with a byte-identical `SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)` fixed point.
-- Standalone CLI: `apsisc <check|smt|build> <file.apsis> [--target <target>] [-o <out>]` covering Tier-1 SI units/frames/shapes/linearity, `omega`+`cc`+`grind`+`ghost calc` proofs, and all 23 compilation targets.
+- Standalone CLI: `apsisc <check|smt|build|perceive|shard|daemon> <file.apsis> [--target <target>] [-o <out>]` covering Tier-1 SI units/frames/shapes/linearity/`@perceive`/`@shard`, `omega`+`cc`+`grind`+`ghost calc` proofs, all 23 compilation targets, and pure-Apsis CSI-2/VLP-16 DMA, RoCEv2/IB RDMA all-reduce, and RCU `@crystallize` + conformal drift execution.

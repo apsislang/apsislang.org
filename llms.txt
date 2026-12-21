@@ -8,7 +8,7 @@
 - [Interactive Web Playground](https://apsislang.org/playground/): Browser `apsis.wasm` compiler with line-gutter diagnostics, 7 inspector tabs (`Run`, `O3 IR`, `Native ISA`, `On-Chain / BPF`, `GPU`, `QPU / ZK`, `SMT-LIB2`), and `#b64=` shareable proof links.
 - [Developer Reference Portal](https://apsislang.org/docs/): Searchable stdlib, built-in types, diagnostic codes (`E0001`–`E0611`), and CLI reference.
 - [Guided Language Tour](https://apsislang.org/tour/): Step-by-step walkthrough across 9 chapters and 71 verified golden examples.
-- [Compiler Repository](https://github.com/apsislang/apsis): Pure-Rust Stage-0 seed + 10-module pure-Apsis Stage-2 self-hosted `apsisc` compiler, prover & 23 backends (`SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)`), `AGENTS.md`, `skills/apsis-lang`, `skills/apsis-proofs`, GitHub Action (`action.yml`), and Homebrew formula (`Formula/apsis.rb`).
+- [Compiler Repository](https://github.com/apsislang/apsis): Pure-Rust Stage-0 seed + 11-module pure-Apsis Stage-3 self-hosted `apsisc` compiler, prover, 23 backends & runtime (`SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)`), `AGENTS.md`, `skills/apsis-lang`, `skills/apsis-proofs`, GitHub Action (`action.yml`), and Homebrew formula (`Formula/apsis.rb`).
 
 ## Quick Agent Loop (`apsis` CLI & Built-In MCP Server)
 - Install static binary: `curl -fsSL https://apsislang.org/install.sh | sh`
