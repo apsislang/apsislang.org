@@ -15,6 +15,7 @@
 - Attach stdio MCP server (`apsis_check`, `apsis_run`, `apsis_test`, `apsis_repair`, `apsis_search_std`, `apsis_context`): `apsis mcp` (or `apsis context --mcp-config > .mcp.json`)
 - Zero-tempfile 1-ms check/run: `apsis run -e 'pub fn main() -> i64 { let x = 21; x * 2 }' --target all --json`
 - Structured verification & self-healing repair: `apsis check file.apsis --json && apsis repair file.apsis --apply --json && apsis test file.apsis --json`
+- Stage-3 runtime: `apsis perceive file.apsis --frames 8 --json` (`@perceive` → CSI-2 / V4L2 / VLP-16 zero-copy DMA rings → `Claim[Frame]`), `apsis shard file.apsis --simulate --json` (`@shard(tp, dp)` → RoCEv2/IB RDMA all-reduce plan + execution), `apsis daemon serve --load file.apsis` (`apsisd` RCU `@crystallize` hot-swap + conformal drift telemetry)
 
 ## 23 Zero-LLVM Compilation Targets
 - Native / Mobile / Bare-Metal CPU: `macos-arm64`, `ios-arm64`, `linux-arm64`, `android-arm64`, `freestanding-arm64`, `linux-x86_64`, `windows-x86_64`, `linux-riscv64`, `freestanding-riscv64`

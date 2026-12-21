@@ -777,7 +777,7 @@ return proposal.verify_or(
                     <ul class="rm-subgrid" role="list">
                       <li class="rm-subcard">
                         <span class="rm-subhead">Pure-Apsis Surface Grammar &amp; Driver</span>
-                        <p><code>selfhost/lexer.apsis</code>, <code>selfhost/parser.apsis</code>, and <code>selfhost/compiler.apsis</code> (~15.7K LOC, 309 fns) lex all 10 <code>@literal</code> domains, resolve topological multi-file <code>import</code>s, and parse the full canonical &amp; polyglot surface grammar.</p>
+                        <p><code>selfhost/lexer.apsis</code>, <code>selfhost/parser.apsis</code>, <code>selfhost/runtime.apsis</code>, and <code>selfhost/compiler.apsis</code> (~18.2K LOC, 384 fns) lex all 10 <code>@literal</code> domains, resolve topological multi-file <code>import</code>s, and parse the full canonical &amp; polyglot surface grammar.</p>
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Tier-1 SI Physics, Frames &amp; Linearity</span>
@@ -796,24 +796,37 @@ return proposal.verify_or(
                 </li>
 
                 <!-- STAGE 3 -->
-                <li class="rm-stage rm-stage-active">
+                <li class="rm-stage rm-stage-done">
                   <div class="rm-rail" aria-hidden="true">
-                    <span class="rm-node rm-node-active"></span>
+                    <span class="rm-node rm-node-done">&#x2713;</span>
                   </div>
                   <div class="rm-card">
                     <div class="rm-card-head">
                       <div class="rm-title-group">
-                        <span class="rm-eyebrow rm-eyebrow-active">STAGE 3 &middot; SILICON DMA &amp; CLUSTER RUNTIME</span>
+                        <span class="rm-eyebrow rm-eyebrow-done">STAGE 3 &middot; SILICON DMA &amp; CLUSTER RUNTIME</span>
                         <h3 id="rm-s3-title" class="rm-title">Hardware Sensor Drivers, RDMA Collectives &amp; Live <code>apsisd</code></h3>
                       </div>
-                      <span class="rm-pill rm-pill-active">In Progress &middot; 25%</span>
+                      <span class="rm-pill rm-pill-done">&#x2713; Shipped &middot; 100%</span>
                     </div>
-                    <progress class="rm-progress rm-progress-active" value="25" max="100" aria-labelledby="rm-s3-title"></progress>
+                    <progress class="rm-progress rm-progress-done" value="100" max="100" aria-labelledby="rm-s3-title"></progress>
 
-                    <ul class="rm-checklist" role="list">
-                      <li>Zero-copy MIPI/CSI-2 camera &amp; LiDAR DMA ring drivers backing <code>@perceive</code> unified memory arenas</li>
-                      <li>Multi-node InfiniBand &amp; RoCEv2 RDMA collective scheduler for <code>@shard(tp, dp)</code> distributed tensor meshes</li>
-                      <li>Always-on <code>apsisd</code> daemon for lock-free RCU <code>@crystallize</code> hot-swapping &amp; conformal OOD drift telemetry</li>
+                    <ul class="rm-subgrid" role="list">
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Zero-Copy <code>@perceive</code> DMA Rings</span>
+                        <p><code>apsis perceive</code> (and pure-Apsis <code>selfhost/runtime.apsis</code>) lands MIPI CSI-2 frames (SEC-DED header ECC, CRC-16 payloads, RAW8&ndash;14/YUV/RGB), Linux V4L2 <code>MMAP</code> kernel buffers, and Velodyne VLP-16 rotations in page-aligned, wait-free SPSC rings. Each leased frame becomes an integrity-weighted <code>Claim[Frame]</code>.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">RoCEv2 &amp; InfiniBand RC Transport</span>
+                        <p>Bit-exact BTH/RETH/AETH/ImmDt with masked ICRC (plus IB LRH/VCRC) and a software RC HCA: <code>RTR&rarr;RTS</code> queue pairs, 24-bit PSNs, MTU segmentation, rkey checks, ACK/NAK/RNR and go-back-N recovery, carried over loopback or real UDP fabrics.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead"><code>@shard(tp, dp)</code> Collective Scheduler</span>
+                        <p><code>apsis shard</code> maps meshes onto tensor- and data-parallel groups and picks ring or halving-doubling all-reduce with an intra/inter-node &alpha;-&beta; model for IB HDR/NDR and RoCEv2. It overlaps gradient buckets with backward compute and runs every transfer as an RDMA WRITE-with-immediate, leaving all ranks bit-identical.</p>
+                      </li>
+                      <li class="rm-subcard">
+                        <span class="rm-subhead">Always-On <code>apsisd</code> Crystallization</span>
+                        <p>Epoch-based lock-free RCU hot-swaps split-conformal <code>@crystallize</code> kernels. Sampled fast-path hits are shadow-verified against the ApsisIR slow path, and an online-conformal power martingale demotes and re-distills kernels at <code>1/&delta;</code>. Telemetry is exported via Prometheus <code>/metrics</code>.</p>
+                      </li>
                     </ul>
                   </div>
                 </li>

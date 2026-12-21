@@ -36,6 +36,9 @@ apsis check file.apsis --json                                  # Structured diag
 apsis repair file.apsis --apply --json                         # Multi-pass self-healing repair
 apsis test file.apsis --json                                   # Run @test suite
 apsis verify-codegen file.apsis                                # Prove O3 determinism + @test/@fuzz 9-target equivalence
+apsis perceive file.apsis --frames 8 --json                    # @perceive -> CSI-2/V4L2/VLP-16 zero-copy DMA ring Claim[Frame]s
+apsis shard file.apsis --link ib-ndr --simulate --json         # @shard(tp, dp) -> RoCEv2/IB RDMA all-reduce plan + execution
+apsis daemon serve --load file.apsis --metrics 127.0.0.1:9464  # apsisd: RCU @crystallize hot-swap + conformal drift telemetry
 ```
 
 ---
@@ -120,6 +123,6 @@ Query any symbol signature & contract live with: `apsis context --search <keywor
 
 ## 6. Stage-2 Pure-Apsis Self-Hosted Compiler & Prover (`selfhost/*.apsis`)
 
-All 10 modules of the sovereign `apsisc` compiler (`selfhost/lexer.apsis`, `parser.apsis`, `unifier.apsis`, `smt.apsis`, `ir.apsis`, `codegen_arm64.apsis`, `codegen_x86_rv64.apsis`, `codegen_wasm_chain.apsis`, `codegen_accel.apsis`, `compiler.apsis`) are implemented in 100% pure `.apsis` (~15,700 LOC, 309 functions, zero external dependencies):
+All 11 modules of the sovereign `apsisc` compiler (`selfhost/lexer.apsis`, `parser.apsis`, `unifier.apsis`, `smt.apsis`, `ir.apsis`, `codegen_arm64.apsis`, `codegen_x86_rv64.apsis`, `codegen_wasm_chain.apsis`, `codegen_accel.apsis`, `runtime.apsis`, `compiler.apsis`) are implemented in 100% pure `.apsis` (~18,200 LOC, 384 functions, zero external dependencies):
 - Compiles itself on Apple Silicon ARM64 with a byte-identical `SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)` fixed point.
 - Standalone CLI: `apsisc <check|smt|build> <file.apsis> [--target <target>] [-o <out>]` covering Tier-1 SI units/frames/shapes/linearity, `omega`+`cc`+`grind`+`ghost calc` proofs, and all 23 compilation targets.
