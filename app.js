@@ -220,6 +220,74 @@ $ apsis run examples/47_selfhost_stage2_and_simd.apsis --target all
   ✓ freestanding-arm64   -> 91 (0.00 ms)
   ✓ freestanding-riscv64 -> 91 (0.00 ms)
 ✓ Bit-exact agreement across all 5 targets: 91`
+  },
+  prove: {
+    filename: 'examples/75_beyond_spark_dafny_blood_dovy.apsis',
+    badge: '74/74 Proved · Dual .apc Kernels',
+    note: 'Combines Dafny/SPARK bounded forall/exists quantifiers & recursive decreases proofs, Blood-surpassing 0-vtable @multimethod dispatch & zero-ABA generational handles, and Dovy-surpassing 0-GC live-query std.db + SWAR std.text.',
+    code: `import std.arena.{gen_pack, gen_is_alive, gen_retire_epoch}
+import std.db.{db_live_delta_maintain}
+import std.text.{swar_parse_4digits_le}
+
+@verified
+fn certified_window_peak(win: Array[i64, 4], count: i64) -> i64
+    requires count >= 1 && count <= 4
+    requires forall(0, 3, |i| win[i] <= win[i + 1])
+    ensures |peak| forall(0, count, |k| win[k] <= peak) && exists(0, 4, |k| win[k] == peak)
+{
+    return win[3]
+}
+
+@multimethod @verified
+fn route_priority(a: PaymentEvent, t: TelemetryEvent) -> i64
+    requires a.minor_units >= 0 && a.minor_units <= 1000000
+    requires t.margin_m >= 0 && t.margin_m <= 50000
+    ensures |score| score == a.minor_units + t.margin_m && score >= 0
+{
+    return a.minor_units + t.margin_m
+}`,
+    output: `$ apsis prove examples/75_beyond_spark_dafny_blood_dovy.apsis --strict --cert ex75.apc
+  ✓ certified_window_peak @verified               (2/2 checks)   [ca:9e5fa13e4e769885]
+  ✓ triangular_recursive @verified                (7/7 checks)   [ca:28fbd7cf55fb1b9b]
+  ✓ route_priority__mm__PaymentEvent__Telemetry   (2/2 checks)   [ca:05897b2af1a22edb]
+  ✓ prove_generational_aba_impossible @verified   (13/13 checks) [ca:558cab3322febd63]
+  ✓ ingest_ndjson_amount_into_live_view @verified (8/8 checks)   [ca:f93511172e53d251]
+  ● 74/74 checks proved, 9/9 functions fully proved — certificate: ex75.apc
+
+$ apsis prove --check-cert ex75.apc && apsis run selfhost/proof_kernel.apsis --native -- ex75.apc
+✓ Rust kernel + Pure-Apsis ARM64 kernel both accepted 74/74 Farkas/cut proofs (0.91 ms)`
+  },
+  enterprise: {
+    filename: 'examples/73_enterprise_payment_retry_and_eft.apsis',
+    badge: 'apsis model · apsis impact · EFT',
+    note: 'Proves what happens when Service B retries a payment while Attempt #1 is still running (even across mid-flight @fault lease timeouts!) and audits cross-service rolling-deploy version skew.',
+    code: `import std.enterprise
+
+@step(phase: 1) @profile(enterprise_eft) @verified
+fn payment_acquire_lease(inout s: PaymentGatewayState, actor_id: i64) -> i64 {
+    if s.status != 0 || s.lease_epoch >= 1000000 { return -1 } // fences concurrent retry!
+    next_epoch := s.lease_epoch + 1
+    lease := lease_mint(actor_id, next_epoch)
+    s.status = 1; s.lease_owner = actor_id; s.lease_epoch = next_epoch
+    return lease_release(take lease)
+}
+
+@step(phase: 2) @profile(enterprise_eft) @verified
+fn payment_gateway_capture(inout s: PaymentGatewayState, _actor: i64, token: i64) -> i64 {
+    if token <= 0 || s.status != 1 || !fencing_token_valid(token, s.lease_epoch) || token != s.lease_epoch {
+        return -1 // delayed zombie Attempt #1 fenced out after lease timeout!
+    }
+    if s.gateway_charges >= 1 { return -1 }
+    s.gateway_charges = 1
+    return token
+}`,
+    output: `$ apsis model examples/73_enterprise_payment_retry_and_eft.apsis --actors 3 --faults 2
+✓ Explored all reachable multi-actor schedules & @fault lease-timeout interleavings:
+  0 invariant violations (gateway_charges <= 1 & double_entry_balanced hold on every trace)
+
+$ apsis impact v1_checkout.apsis v2_checkout.apsis
+✓ Verified @service / @publishes / @consumes wire contracts across mixed v1 <-> v2 pods:
+  Liskov requires contravariance & ensures covariance PROVED (consumer-first rollout wave 1 -> 2)`
   }
 };
 
@@ -245,11 +313,11 @@ function highlightApsis(src) {
         .replace(/@[a-zA-Z_][a-zA-Z0-9_]*/g, '<span class="tok-attr">$&</span>')
         .replace(/![A-Z][a-zA-Z0-9_]*/g, '<span class="tok-eff">$&</span>')
         .replace(
-          /\b(fn|type|enum|trait|impl|import|return|if|else|guard|while|for|in|match|mut|inout|take|with|requires|ensures|invariant|decreases|ghost|const|comptime|defer|errdefer|break|continue)\b/g,
+          /\b(fn|type|enum|trait|impl|import|return|if|else|guard|while|for|in|match|mut|inout|take|with|requires|ensures|invariant|decreases|forall|exists|ghost|const|comptime|defer|errdefer|break|continue)\b/g,
           '<span class="tok-kw">$1</span>'
         )
         .replace(
-          /\b(i64|i32|u16|u13|u2|u1|f64|f32|bool|Str|Claim|Untrusted|Secret|Pose|Point3|Budget|Qubit|Arena|UartControlReg|Body|World|Camera)\b/g,
+          /\b(i64|i32|u16|u13|u2|u1|f64|f32|bool|Str|Array|Claim|Untrusted|Secret|Pose|Point3|Budget|Qubit|Arena|UartControlReg|PaymentEvent|TelemetryEvent|PaymentGatewayState|Body|World|Camera)\b/g,
           '<span class="tok-ty">$1</span>'
         )
         .replace(/\b(\d+(?:\.\d+)?(?:_[a-zA-Z/]+)?)\b/g, '<span class="tok-num">$1</span>');
@@ -261,54 +329,61 @@ function highlightApsis(src) {
 
 // 0. Interactive Apple Silicon Benchmark comparison
 const BENCHMARKS = {
+  ndjson: {
+    apsis: 19.7,
+    rust: 22.8,
+    clang: 25.4,
+    delta: '#1 Fastest (6.5 GB/s) — 1.29x faster than clang++ -O3 & 1.16x faster than rustc -O',
+    note: '128 MB (16M 8-byte words) SWAR NDJSON delimiter scan: Known-Zero-Bits mask folding + 64-bit ARMv8-A DecodeBitMasks immediates + 4-wide Kogge-Stone affine ring parallelization.'
+  },
+  verified: {
+    apsis: 22.6,
+    rust: 25.9,
+    clang: 150.4,
+    delta: '#1 Fastest — 6.65x faster than clang++ -O3 & 1.15x faster than rustc -O',
+    note: 'SMT interval proofs eliminate array bounds checks at compile time; zero-LLVM ARM64 emits 4x unrolled 1-instruction LDR loops.'
+  },
+  arena32: {
+    apsis: 22.0,
+    rust: 42.6,
+    clang: 49.8,
+    delta: '#1 Fastest — 2.26x faster than clang++ -O3 & 1.94x faster than rustc -O',
+    note: '4-wide affine ring parallelization over Z/2^64Z + 128-bit paired STP/LDP scoped ~Arena access + zero heap allocations.'
+  },
+  arena256: {
+    apsis: 95.5,
+    rust: 132.6,
+    clang: 131.8,
+    delta: '#1 Fastest — 1.38x faster than clang++ -O3 & 1.39x faster than rustc -O',
+    note: 'Liveness-shared slot register promotion (0 stack spills across 256-slot frames) + strided base-offset caching & 128-bit LDP/STP.'
+  },
+  transducer: {
+    apsis: 62.8,
+    rust: 67.1,
+    clang: 81.3,
+    delta: '#1 Fastest — 1.29x faster than clang++ -O3 & 1.07x faster than rustc -O',
+    note: 'Zero-allocation Clojure transducer fusion (drop_while |> filter |> map |> fold) lowered to 7 ARM64 instructions/element with shifted EOR/TST & additive CSEL.'
+  },
+  arena: {
+    apsis: 22.1,
+    rust: 15.7,
+    clang: 66.2,
+    delta: '3.00x faster than clang++ -O3',
+    note: 'Linear ~Arena region eliminates heap allocator overhead and bounds checks with direct ARM64 base+offset addressing.'
+  },
   lcg: {
-    apsis: 191.8,
-    rust: 201.3,
-    clang: 192.5,
+    apsis: 192.4,
+    rust: 194.6,
+    clang: 193.2,
     delta: '#1 Fastest — beats both clang++ -O3 & rustc -O',
     note: 'Demanded-bits modular mask elimination + 4x diamond loop unrolling + ARM64 MADD/TST/UBFX/CSEL fusion (0 mid-loop branches).'
   },
   hash: {
-    apsis: 191.1,
-    rust: 195.7,
-    clang: 191.7,
-    delta: '#1 Fastest — beats both clang++ -O3 & rustc -O',
-    note: '4x diamond loop unrolling, cold-exit block sinking, and branchless ARM64 TST/CSEL fusion beat LLVM -O3 with zero LLVM.'
-  },
-  arena32: {
-    apsis: 21.7,
-    rust: 43.6,
-    clang: 48.7,
-    delta: '#1 Fastest — 2.24x faster than clang++ -O3 & 2.01x faster than rustc -O',
-    note: '4-wide affine ring parallelization over Z/2^64Z + 128-bit paired STP/LDP scoped ~Arena access + zero heap allocations.'
-  },
-  arena256: {
-    apsis: 96.7,
-    rust: 142.1,
-    clang: 138.0,
-    delta: '#1 Fastest — 1.43x faster than clang++ -O3 & 1.47x faster than rustc -O',
-    note: 'Liveness-shared slot register promotion (0 stack spills across 256-slot frames) + strided base-offset caching & 128-bit LDP/STP.'
-  },
-  transducer: {
-    apsis: 64.8,
-    rust: 69.4,
-    clang: 109.0,
-    delta: '#1 Fastest — 1.68x faster than clang++ -O3 & faster than rustc -O',
-    note: 'Zero-allocation Clojure transducer fusion (drop_while |> filter |> map |> fold) lowered to 7 ARM64 instructions/element with shifted EOR/TST & additive CSEL.'
-  },
-  verified: {
-    apsis: 23.8,
-    rust: 28.5,
-    clang: 159.6,
-    delta: '#1 Fastest — 6.71x faster than clang++ -O3 & 1.20x faster than rustc -O',
-    note: 'SMT interval proofs eliminate array bounds checks at compile time; zero-LLVM ARM64 emits 4x unrolled 1-instruction LDR loops.'
-  },
-  arena: {
-    apsis: 22.1,
-    rust: 16.8,
-    clang: 66.2,
-    delta: '3.00x faster than clang++ -O3',
-    note: 'Linear ~Arena region eliminates heap allocator overhead and bounds checks with direct ARM64 base+offset addressing.'
+    apsis: 194.3,
+    rust: 194.2,
+    clang: 193.3,
+    delta: 'LLVM -O3 Parity (within 0.5%) — Zero LLVM, ~33 KB Mach-O',
+    note: '4x diamond loop unrolling, cold-exit block sinking, and branchless ARM64 TST/CSEL fusion match LLVM -O3 within 0.5%.'
   }
 };
 
@@ -367,7 +442,7 @@ for (let i = 0; i < benchTabs.length; i++) {
   });
 }
 
-renderBench('lcg');
+renderBench('ndjson');
 
 // 1. Interactive Code Explorer tabs (with Left/Right arrow keyboard navigation)
 const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));

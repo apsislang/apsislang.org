@@ -18,10 +18,11 @@ const BUILTIN_TYPES = [
 ];
 
 const BUILTIN_ATTRS = [
+  { name: '@verified / @idempotent / @multimethod', desc: 'Requires 100% sound deductive proof via `apsis prove` with dual-kernel `.apc` certificates (`@verified`), proves two-step retry idempotence `f(f(s)) == f(s)` (`@idempotent`, `E0526`), and enables zero-vtable compile-time multiple dispatch across all parameter types (`@multimethod`, `E0215`).' },
   { name: '@total', desc: 'Enforces strict mathematical totality: pure (zero `!Effect`s), acyclic call graph (`E0432`), mandatory `decreases` on `while` loops (`E0512`), positive caller `requires` proofs (`E0507`), positive `.at(idx)` / `arr[idx]` bounds proofs (`E0508`), and constructive `ensures` proofs (`E0501`).' },
   { name: '@layout(bits: N, endian: Little, align: A) / @endian(big | little)', desc: 'Packs struct fields into bit-exact hardware MMIO or network wire registers (E0429) with bswap16/32/64.' },
   { name: '@envelope(wcet, max_heap, max_stack, watts, max_temp)', desc: 'Static call-graph resource, cycle-accurate WCET (`E0416`), spill-compacted backend prologue `max_stack` (`ARM64`/`x86_64`/`RISC-V64`/4 KB `solana-sbpf`/512 B `ebpf`, `E0414`), & physical bounds enforcement.' },
-  { name: '@profile(freestanding | do178c_a | nasa_class_a | ecss_cat_b | iso26262_d | iec62304_c | iec61508_sil4)', desc: 'Mission-critical certification profiles enforcing zero-heap, acyclic calls, and determinism (E0420/E0421).' },
+  { name: '@profile(freestanding | do178c_a | do278a_al1 | nasa_class_a | ecss_cat_b | iso26262_d | iec62304_c | en50128_sil4 | iec61508_sil4 | enterprise_eft)', desc: '10 mission-critical & enterprise certification profiles enforcing zero-heap, acyclic calls, strict determinism, and float-free exact currency arithmetic (`enterprise_eft`, `E0420`/`E0421`/`E0433`).' },
   { name: '@lemma / ghost fn / ghost calc', desc: 'Modular proof lemmas and step-by-step `calc { ... }` equational/inequality proof chains (E0519) erased to `0` IR ops.' },
   { name: '@simd / @unroll(N) / @property', desc: 'Statically verified loop-independence/unrolling contracts (E0520) and zero-cost Delphi/D computed `@property` getters & `inout` setters (E0324).' },
   { name: '@depends(p1, p2, ...) / @authorize(Role) / @no_ambient_effects', desc: 'SPARK information-flow (E0510), AURA principal authorization with `~Grant` (E0425), and Austral capability firewalls (E0426).' },
@@ -70,19 +71,23 @@ const ERROR_CODES = [
   { code: 'E0518', cat: 'Proof Hole', summary: 'Interactive `proof_hole()` inspection: displays live interval bounds, path facts, and postcondition `ensures` goal.' },
   { code: 'E0523', cat: 'Typed Hole', summary: 'Interactive expression hole (`?goal`, `???`, `todo("goal")`): displays expected type/SI unit/frame, `*`-starred type-matching locals in scope, active effects, and `ensures` goal.' },
   { code: 'E0519–E0522', cat: 'Calc, Loops & Capacity', summary: 'Unproved `calc { ... }` chain step (`E0519`), `@simd` / `@unroll(N)` loop contract (`E0520`), unguarded `succ`/`pred` ordinal overflow (`E0521`), or `BoundedVec[T, Cap]` static push overflow / empty pop underflow (`E0522`).' },
+  { code: 'E0524–E0526', cat: 'Distributed & Retry Proofs', summary: 'Concurrent multi-actor retry/fault schedule invariant violation in `apsis model` (`E0524`), cross-service rolling-deploy Liskov wire skew violation in `apsis impact` (`E0525`), or non-idempotent `@idempotent` handler (`E0526`).' },
   { code: 'E0601', cat: 'Traits', summary: 'Missing or incompatible method in `impl Trait for Type`.' },
   { code: 'E0610 / E0611', cat: 'Literals', summary: 'Compile-time invalid `regex"..."` or chemical `smiles"..."` literal.' }
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis mcp | apsis context [--compact] [--search <q>] [--mcp-config]', desc: 'Zero-dependency stdio Model Context Protocol (MCP) server (`apsis_check`, `apsis_run`, `apsis_test`, `apsis_repair`, `apsis_search_std`, `apsis_context`) and token-dense LLM cheat-sheet / 31-module stdlib search.' },
-  { cmd: 'apsis check [path] [--json] [-e <code> | --stdin] [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, typed `?hole` (`E0523`), and `omega`/`grind`/`cc`/SMT verification with structured JSON + `help` hints (~3 ms for all 71 examples).' },
+  { cmd: 'apsis prove <file.apsis> [--strict] [--cert <out.apc>] [--check-cert <in.apc>] [--cache <dir>] [--compliance] [--sarif]', desc: 'Sound, certificate-producing deductive verifier (`forall`/`exists`, recursive `decreases`, `calc`, `@lemma`, `@idempotent`, `@depends` flow) with whole-function `ca:<sha256>` proof caching and dual zero-solver `.apc` kernels (Rust + pure-Apsis `selfhost/proof_kernel.apsis`).' },
+  { cmd: 'apsis model <file.apsis> [--actors <N>] [--faults <K>] [--json]', desc: 'Exhaustive multi-actor concurrent retry & `@fault` interleaving BFS model checker (`E0524`): verifies what happens when another service retries an operation while the first attempt is still in-flight.' },
+  { cmd: 'apsis impact <base.apsis> <head.apsis> [--fleet <dir>] [--mermaid] [--json]', desc: 'Cross-service PR blast-radius & rolling-deploy version-skew verifier (`E0525`): proves Liskov `requires` contravariance & `ensures` covariance across mixed `v1 <-> v2` pods and computes consumer-first rollout waves.' },
+  { cmd: 'apsis mcp | apsis context [--compact] [--search <q>] [--mcp-config]', desc: 'Zero-dependency stdio Model Context Protocol (MCP) server (`apsis_check`, `apsis_prove`, `apsis_model`, `apsis_impact`, `apsis_run`, `apsis_test`, `apsis_repair`, `apsis_search_std`, `apsis_context`) and token-dense LLM cheat-sheet / 37-module stdlib search.' },
+  { cmd: 'apsis check [path] [--json] [-e <code> | --stdin] [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, typed `?hole` (`E0523`), and `omega`/`grind`/`cc`/SMT verification with structured JSON + `help` hints (~3 ms for all 75 examples).' },
   { cmd: 'apsis add <github.com/org/pkg[@rev]> [--rev <r>] [--name <a>] | apsis fetch', desc: 'Zero-server Git package manager: clones into `.apsis/deps/` and pins `{ git, rev, sha3 }` Merkle `SHA3-256` digests in `apsis.toml` (`E0024`).' },
   { cmd: 'apsis test [path] [--json] [-e <code> | --stdin] | apsis bench | apsis fuzz', desc: 'Run `@test` suites in parallel (with `--json` / `-e` inline evaluation), measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` campaigns.' },
   { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism, exact prologue stack depth, and multi-input (`@test` + 16-vector `@fuzz`) 9-target semantic equivalence (`ApsisVM`, `x86_64`, `PE32+`, `ARM64`, `RV64`, `solana-sbpf`, `ebpf`, `evm`, `zkvm-rv64`) with a SHA3-256 seal.' },
   { cmd: 'apsis run [file] [--json] [-e <code> | --stdin] [--native | --target all | --target <isa>]', desc: 'Run inline `-e` snippets or files on ApsisVM, natively (`--native`), or verify bit-exact agreement across all 9 CPU/sBPF/eBPF/EVM/zkVM targets (`--target all`).' },
   { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 23 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI/EVM-ABI headers.' },
-  { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 31 `std.*` modules.' },
+  { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 37 `std.*` modules.' },
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
@@ -118,7 +123,7 @@ const TARGETS = [
 ];
 
 const CRATES = [
-  { name: 'crates/apsis-core', role: 'Frontend, Type System & Formal Verification', modules: 'lexer, parser, ast, checker, smt (omega / grind / cc / @lemma / AoRTE / interval prover), mono, loader (31 std.* modules + Git deps), sha3 (SHA3-256 + Keccak-256), literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
+  { name: 'crates/apsis-core', role: 'Frontend, Type System & Sound Deductive Verification', modules: 'lexer, parser, ast, checker, prove (vcgen, solver, kernel .apc, flow, model concurrent BFS, impact rolling-deploy skew), smt (omega / grind / cc / @lemma / AoRTE), mono (@multimethod), loader (37 std.* modules + Git deps), sha3, literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
   { name: 'crates/apsis-ir', role: '16-Byte SoA IR, O3 Optimizer, Autodiff & VM', modules: 'ir, opt (CTFE, inlining, demanded-bits mask elim, 4x diamond loop unrolling, LICM, CSE, DSE, jump-threading), autodiff (1st/2nd-order), crystallize, quantum, vm (hash-chained replay)' },
   { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64, arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64 (+ zkvm-rv64), rv64_emu, bpf (Solana sBPF + Linux eBPF + VM), evm (Cancun EVM + ABI + gas VM), wasm (wasm32 + wasip1 + wasm-contract), gpu, qasm, r1cs, bin_lift, concurrency' },
   { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver, MCP Server, Package Manager & LSP', modules: 'main (check/add/fetch/test/bench/fuzz/verify-codegen/run/build/context/doc/fmt/lift/repair/snap/audit), mcp (stdio JSON-RPC 2.0 MCP), lsp (JSON-RPC 2.0), repl, playground' },
@@ -454,7 +459,7 @@ function bindMainActions() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/docs/std-reference.json?v=20261220e');
+  const resp = await fetch('/docs/std-reference.json?v=20261222a');
   REF_DATA = await resp.json();
   renderSidebar();
 

@@ -1,6 +1,6 @@
 # Apsis Programming Language — Full Coding Agent Reference (`llms-full.txt`, v0.4.0)
 
-> Self-contained grammar, type system, verification, 31-module `std.*` index, 23-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
+> Self-contained grammar, type system, sound deductive verification (`apsis prove` / `model` / `impact`), 37-module `std.*` index, 23-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
 
 ---
 
@@ -20,17 +20,23 @@ Add to `.mcp.json` (Claude Code, Antigravity, Cursor, Windsurf, Codex, Zed):
 ```
 Exposed MCP tools:
 - `apsis_check({ source?, path? })` -> `{ ok, types, functions, contracts, diagnostics: [{ code, message, line, col, start, end, help, replacement }] }`
+- `apsis_prove({ source?, path?, strict? })` -> sound deductive `.apc` proof report (`forall`/`exists`, recursive `decreases`, `calc`, `@lemma`, `@idempotent`, `ca:<sha256>`)
+- `apsis_model({ source?, path?, actors?, faults? })` -> multi-actor concurrent retry & `@fault` schedule BFS report (`E0524`)
+- `apsis_impact({ base_path, head_path })` -> cross-service rolling-deploy Liskov wire skew & rollout wave report (`E0525`)
 - `apsis_run({ source?, path?, target?: "vm" | "all" })` -> `{ ok, result, stdout, targets }`
 - `apsis_test({ source?, path? })` -> `{ ok, passed, failed, tests }`
 - `apsis_repair({ source?, path?, apply? })` -> `{ ok, verified, patches, patched_source }` (auto-heals missing `import std.*`, `inout`/`take` call modes, and `ensures` bounds)
-- `apsis_search_std({ query, limit? })` -> fuzzy search across all 31 `std.*` modules
+- `apsis_search_std({ query, limit? })` -> fuzzy search across all 37 `std.*` modules
 - `apsis_context({ include_std? })` -> token-dense syntax & workspace summary
 
 ### Non-Interactive JSON CLI Commands
 ```bash
-apsis context                                                  # Print syntax, contract & 31-stdlib cheat-sheet
-apsis context --search lamports --json                         # Search std.* functions, types & constants
+apsis context                                                  # Print syntax, contract & 37-stdlib cheat-sheet
+apsis context --search payment --json                          # Search std.* functions, types & constants
 apsis check -e 'fn main() -> i64 { 42 }' --json                # Inline check (no temp file)
+apsis prove file.apsis --strict --cert out.apc --json          # Sound deductive proof + kernel-verified .apc certificate
+apsis model file.apsis --actors 2 --faults 1 --json            # Concurrent in-flight retry & fault interleaving explorer
+apsis impact v1.apsis v2.apsis --json                          # Cross-service rolling-deploy wire compatibility & rollout order
 apsis run   -e 'fn main() -> i64 { 21 * 2 }' --target all --json # Run across 9 CPU/sBPF/eBPF/EVM/zkVM engines
 apsis check file.apsis --json                                  # Structured diagnostics with `help` fix hints
 apsis repair file.apsis --apply --json                         # Multi-pass self-healing repair
@@ -104,17 +110,21 @@ fn sum_slice(xs: Slice[i64]) -> i64 {
 }
 ```
 
+- **Bounded Quantifiers, Recursive Termination & Multiple Dispatch:**
+  - Bounded quantifiers in `requires`/`ensures` and runtime code: `forall(0, n, |i| arr[i] <= peak)` and `exists(0, 4, |k| arr[k] == peak)`.
+  - Recursive function termination: `fn f(n: i64) -> i64 requires n >= 0 decreases n ensures |r| r >= 0 { ... }` (`E0512`).
+  - Zero-vtable compile-time multiple dispatch: multiple `@multimethod fn route(a: T1, b: T2) -> R` overloads resolve statically across all argument types (`E0215`).
 - **Typed Expression Holes (`[E0523]`):** Write `?goal_name`, `???`, or `todo("goal_name")` in *any* expression (`let y: i64 = ?goal_name`, `return ?ans`). Running `apsis check --json` reports expected type/SI unit/frame, `*`-starred type-matching locals in scope, active effects, and `ensures` postcondition!
 - **Proof-State Holes (`[E0518]`):** Write `proof_hole()` at statement level to inspect live SMT intervals and path facts.
 
 ---
 
-## 5. All 31 Embedded `std.*` Modules (`import std.<name>`)
+## 5. All 37 Embedded `std.*` Modules (`import std.<name>`)
 
-- **Core & Numerics:** `std.core`, `std.math`, `std.bits`, `std.simd`, `std.vec`, `std.arena`
-- **Physics, Robotics & Aerospace:** `std.units` (`m`, `s`, `kg`, `N`, `J`, `W`, `Hz`, ...), `std.space` (`World`, `Body`, `Camera`, `Pose`), `std.orbit`, `std.safety`, `std.control`
-- **On-Chain, Kernel eBPF, Crypto & Transactions:** `std.chain` (`~Lamports`, `lamports_mint`/`split`/`merge`/`settle`, `amm_quote_out`, `solana_rent_exempt_min`, `verify_account_gate`), `std.bpf` (`XDP_PASS`/`XDP_DROP`, `XdpFlowKey`, `xdp_filter_port`, `bpf_token_bucket_step`, `bpf_csum_fold16`), `std.crypto`, `std.tx` (`~Tx`)
-- **Systems, Networking & Distributed:** `std.os`, `std.sync`, `std.io`, `std.net`, `std.dist`, `std.db`, `std.arrow`
+- **Core, SWAR Text & Generational Memory:** `std.core`, `std.math`, `std.bits`, `std.simd`, `std.text` (64-bit SWAR parallel NDJSON/ASCII scanners), `std.vec`, `std.arena` (linear `~Arena` + zero-ABA generational handles `gen_pack`/`gen_is_alive`/`gen_retire_epoch`/`gen_pool_*`)
+- **Aviation, ATC, Space, Rail, Medical & Universal Retry Resilience:** `std.aviation` (FBW envelope, RVSM/TCAS ATC, `cpdlc_uplink_fenced_accept`), `std.launch` (Ariane/ULA staging, ISS/Canadarm2 GN&C, `ccsds_farm1_accept` COP-1 telecommand anti-replay), `std.rail` (SIL-4 ATP braking, interlocking, `etcs_ma_fenced_limit_cm` GSM-R handover retry fence), `std.medical` (Therac-25 radiation interlock, pacemaker VVI, `bolus_retry_safe_ul` Wi-Fi/button retry lockout), `std.safety` (TMR voting, Hamming(7,4), `replay_window_accept`, `monotonic_epoch_accept`, `retry_deadline_allows`, `idempotent_cmd_apply`), `std.units`, `std.space`, `std.orbit`, `std.control`
+- **Enterprise EFT, On-Chain, Kernel eBPF, Crypto & Transactions:** `std.enterprise` (fencing-token payment retry leases, double-entry & ISO 20022 EFT), `std.chain` (`~Lamports`), `std.bpf` (XDP), `std.crypto`, `std.tx` (`~Tx`)
+- **Systems, Networking & Embedded Live-Query DB:** `std.os`, `std.sync`, `std.io`, `std.net`, `std.dist`, `std.db` (zero-GC MVCC tables + incremental $O(1)$ live-query views `db_live_delta_maintain`), `std.arrow`
 - **AI, Quantum, Science & Finance:** `std.nn`, `std.optim`, `std.world`, `std.dsp`, `std.quantum` (`~Qubit`), `std.ui`, `std.fin`, `std.bio`, `std.chem`
 
 Query any symbol signature & contract live with: `apsis context --search <keyword> --json`.
@@ -123,6 +133,6 @@ Query any symbol signature & contract live with: `apsis context --search <keywor
 
 ## 6. Stage-3 Pure-Apsis Self-Hosted Compiler, Prover & Runtime (`selfhost/*.apsis`)
 
-All 11 modules of the sovereign `apsisc` compiler (`selfhost/lexer.apsis`, `parser.apsis`, `unifier.apsis`, `smt.apsis`, `ir.apsis`, `codegen_arm64.apsis`, `codegen_x86_rv64.apsis`, `codegen_wasm_chain.apsis`, `codegen_accel.apsis`, `runtime.apsis`, `compiler.apsis`) are implemented in 100% pure `.apsis` (~18,200 LOC, 384 functions, zero external dependencies):
+All 11 modules of the sovereign `apsisc` compiler (`selfhost/lexer.apsis`, `parser.apsis`, `unifier.apsis`, `smt.apsis`, `ir.apsis`, `codegen_arm64.apsis`, `codegen_x86_rv64.apsis`, `codegen_wasm_chain.apsis`, `codegen_accel.apsis`, `runtime.apsis`, `compiler.apsis`, plus `proof_kernel.apsis` and 5-domain `protocol_model.apsis`) are implemented in 100% pure `.apsis` (~19,500 LOC, zero external dependencies):
 - Compiles itself on Apple Silicon ARM64 with a byte-identical `SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)` fixed point.
-- Standalone CLI: `apsisc <check|smt|build|perceive|shard|daemon> <file.apsis> [--target <target>] [-o <out>]` covering Tier-1 SI units/frames/shapes/linearity/`@perceive`/`@shard`, `omega`+`cc`+`grind`+`ghost calc` proofs, all 23 compilation targets, and pure-Apsis CSI-2/VLP-16 DMA, RoCEv2/IB RDMA all-reduce, and RCU `@crystallize` + conformal drift execution.
+- Standalone CLI: `apsisc <check|smt|prove|build|perceive|shard|daemon> <file.apsis> [--target <target>] [-o <out>]` covering Tier-1 SI units/frames/shapes/linearity/`@perceive`/`@shard`, 0-vtable `@multimethod` dispatch, `@profile(enterprise_eft)` float-free checking, bounded `forall`/`exists` quantifiers, recursive & loop `decreases` termination, `omega`+`cc`+`grind`+`ghost calc` proofs, `.apc` certificate emission (`apsisc prove -o cert.apc`), 5-domain concurrent retry BFS (`protocol_model.apsis`), all 23 compilation targets, and pure-Apsis CSI-2/VLP-16 DMA, RoCEv2/IB RDMA all-reduce, and RCU `@crystallize` + conformal drift execution.

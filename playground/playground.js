@@ -1,6 +1,282 @@
 // Apsis Interactive Web Playground — WASM Bridge + Zero-Dependency Client Verifier/Runner
 
 const PRESETS = {
+  beyond: {
+    file: 'examples/75_beyond_spark_dafny_blood_dovy.apsis',
+    code: `// Beyond Ada/SPARK, Dafny, Anomalyco's Blood & Dovy — 100% Proved (.apc Certified):
+// 1. Bounded forall/exists quantifiers + recursive decreases termination (0 Z3 flakiness, 0 GC)
+// 2. Zero-vtable compile-time @multimethod dispatch + zero-ABA generational handles (std.arena)
+// 3. 64-bit SWAR ASCII digit parsing (std.text) + O(1) embedded live-query view delta (std.db)
+import std.arena.{gen_pack, gen_is_alive, gen_retire_epoch}
+import std.db.{db_live_delta_maintain}
+import std.text.{swar_parse_4digits_le}
+
+type PaymentEvent   = { minor_units: i64, risk_bps: i64 }
+type TelemetryEvent = { altitude_m: i64, margin_m: i64 }
+
+@verified
+fn certified_window_peak(win: Array[i64, 4], count: i64) -> i64
+    requires count >= 1 && count <= 4
+    requires forall(0, 3, |i| win[i] <= win[i + 1])
+    ensures |peak| forall(0, count, |k| win[k] <= peak) && exists(0, 4, |k| win[k] == peak)
+{
+    return win[3]
+}
+
+@verified
+fn triangular_recursive(n: i64) -> i64
+    requires n >= 0 && n <= 500
+    decreases n
+    ensures |r| r >= n && r <= n * 500
+{
+    if n == 0 { return 0 }
+    return n + triangular_recursive(n - 1)
+}
+
+@multimethod
+@verified
+fn route_priority(a: PaymentEvent, t: TelemetryEvent) -> i64
+    requires a.minor_units >= 0 && a.minor_units <= 1000000
+    requires t.margin_m >= 0 && t.margin_m <= 50000
+    ensures |score| score == a.minor_units + t.margin_m && score >= 0
+{
+    return a.minor_units + t.margin_m
+}
+
+@multimethod
+@verified
+fn route_priority(t: TelemetryEvent, a: PaymentEvent) -> i64
+    requires a.minor_units >= 0 && a.minor_units <= 1000000
+    requires t.altitude_m >= 0 && t.altitude_m <= 50000
+    ensures |score| score == t.altitude_m + a.minor_units && score >= 0
+{
+    return t.altitude_m + a.minor_units
+}
+
+@verified
+fn prove_generational_aba_impossible(slot: i64, old_gen: i64) -> i64
+    requires slot >= 0 && slot <= 1024 && old_gen >= 1 && old_gen <= 100000
+    ensures |stale_ok| stale_ok == 0
+{
+    _h := gen_pack(slot, old_gen)
+    next_gen := gen_retire_epoch(old_gen)
+    return gen_is_alive(old_gen, next_gen)
+}
+
+fn main() -> i64 {
+    // Click the "Proofs / SMT" tab to see live deductive .apc kernel verification!
+    win := [120, 240, 360, 480]
+    peak := certified_window_peak(win, 4)
+    p := PaymentEvent { minor_units: 2500, risk_bps: 40 }
+    t := TelemetryEvent { altitude_m: 10500, margin_m: 350 }
+    amt := swar_parse_4digits_le(48, 57, 53, 48) // "0950" -> 950
+    live := db_live_delta_maintain(10000, amt, 500)
+    return peak + route_priority(p, t) + route_priority(t, p) + live + prove_generational_aba_impossible(7, 42)
+}`,
+    broken: `// Injected bug: returning win[2] instead of win[3] violates forall(0, count, |k| win[k] <= peak)
+// when count == 4 (click "Proofs / SMT" to see the exact counterexample model!), plus missing @multimethod!
+type PaymentEvent = { minor_units: i64 }
+
+@multimethod
+fn dispatch_only_pair(a: PaymentEvent, b: PaymentEvent) -> i64 {
+    return a.minor_units + b.minor_units
+}
+
+fn broken_peak(win: [4]i64) -> i64 {
+    return win[9] // E0508: static out-of-bounds array index!
+}
+
+fn main() -> i64 {
+    return dispatch_only_pair(PaymentEvent { minor_units: 10 }, 42) // E0215: no matching @multimethod overload!
+}`
+  },
+  retry: {
+    file: 'examples/76_universal_retry_space_atc_rail_medical.apsis',
+    code: `// Universal Retry, Anti-Replay & Mid-Flight Fencing (Space + ATC + SIL-4 Rail + Medical):
+// Switch to "Proofs / SMT" to see BOTH .apc deductive proofs AND live 3-actor BFS model checking!
+import std.safety
+import std.launch
+import std.aviation
+import std.rail
+import std.medical
+
+@protocol_state
+type CcsdsFarm1State = {
+    vr: i64,          // CCSDS COP-1 FARM-1 expected sequence V(R)
+    in_flight: i64,   // 0 = idle, 1 = command latched on spacecraft bus
+    bus_epoch: i64,   // Monotonic bus fencing token
+    lockout: bool,
+    burns_fired: i64, // Orbit-insertion burns fired for V(R)=1 (MUST stay <= 1)
+    total_dv_mm_s: i64,
+}
+invariant {
+    self.vr >= 1 && self.vr <= 255
+        && self.burns_fired >= 0 && self.burns_fired <= 1
+        && self.bus_epoch >= 0 && self.bus_epoch <= 100000
+        && self.total_dv_mm_s >= 0 && self.total_dv_mm_s <= 25000
+}
+
+@protocol_init
+@profile(ecss_cat_b)
+@verified
+fn init_ccsds_farm1() -> CcsdsFarm1State {
+    return CcsdsFarm1State {
+        vr: 1, in_flight: 0, bus_epoch: 0, lockout: false, burns_fired: 0, total_dv_mm_s: 0,
+    }
+}
+
+@step(phase: 1)
+@profile(ecss_cat_b)
+@verified
+fn ccsds_uplink_latch(inout s: CcsdsFarm1State, _dsn_antenna: i64) -> i64 {
+    if !ccsds_farm1_accept(1, s.vr, s.lockout, s.in_flight != 0) || s.bus_epoch >= 100000 {
+        return -1
+    }
+    next_ep := s.bus_epoch + 1
+    s.in_flight = 1
+    s.bus_epoch = next_ep
+    return next_ep
+}
+
+@fault
+@profile(ecss_cat_b)
+@verified
+fn fault_space_bus_timeout(inout s: CcsdsFarm1State) {
+    if s.in_flight == 1 { s.in_flight = 0 }
+}
+
+@step(phase: 2)
+@profile(ecss_cat_b)
+@verified
+fn ccsds_execute_burn(inout s: CcsdsFarm1State, _dsn_antenna: i64, tok: i64) -> i64 {
+    if s.in_flight != 1 || (!monotonic_epoch_accept(tok, s.bus_epoch)) || tok != s.bus_epoch {
+        return -1
+    }
+    if s.vr != 1 || s.burns_fired >= 1 || s.total_dv_mm_s > 20000 { return -1 }
+    s.burns_fired = 1
+    s.total_dv_mm_s += 5000
+    s.vr = 2
+    s.in_flight = 0
+    return 1
+}
+
+@protocol_invariant
+@profile(ecss_cat_b)
+@verified
+fn inv_space_single_burn(s: CcsdsFarm1State) -> bool {
+    return s.burns_fired >= 0 && s.burns_fired <= 1 && s.total_dv_mm_s == s.burns_fired * 5000
+}
+
+fn main() -> i64 {
+    mut sp := init_ccsds_farm1()
+    t1 := ccsds_uplink_latch(inout sp, 1)
+    _retry := ccsds_uplink_latch(inout sp, 2) // concurrent DSN RF retry fenced out (-1)
+    _ := ccsds_execute_burn(inout sp, 1, t1)
+    atc_ok := cpdlc_uplink_fenced_accept(12, 11, false)
+    ma_cm := etcs_ma_fenced_limit_cm(0, 250000, 110, 120, true) // emergency stop -> 0 cm!
+    bolus_ul := bolus_retry_safe_ul(500, 1, 1, 180, 600, 1000)  // duplicate retry in lockout -> 0 uL!
+    if sp.total_dv_mm_s == 5000 && atc_ok && ma_cm == 0 && bolus_ul == 0 {
+        return 42
+    }
+    return 0
+}`,
+    broken: `// Injected bug: unfenced thruster execution ignores bus_epoch & V(R), allowing a delayed
+// DSN RF retry after bus timeout to fire the orbit-insertion burn TWICE (click "Proofs / SMT"!)
+@protocol_state
+type BrokenFarm1 = { vr: i64, in_flight: i64, bus_epoch: i64, burns_fired: i64 }
+
+@protocol_init
+fn init_b() -> BrokenFarm1 { return BrokenFarm1 { vr: 1, in_flight: 0, bus_epoch: 0, burns_fired: 0 } }
+
+@step(phase: 1)
+fn latch_b(inout s: BrokenFarm1, _ant: i64) -> i64 {
+    if s.in_flight != 0 { return -1 }
+    s.in_flight = 1
+    s.bus_epoch += 1
+    return s.bus_epoch
+}
+
+@fault
+fn timeout_b(inout s: BrokenFarm1) { s.in_flight = 0 }
+
+@step(phase: 2)
+fn burn_unfenced(inout s: BrokenFarm1, _ant: i64, tok: i64) -> i64 {
+    if tok <= 0 { return -1 }
+    // BUG: missing \`tok == s.bus_epoch\` and \`s.vr == 1\` fencing check!
+    s.burns_fired += 1
+    s.in_flight = 0
+    return 1
+}
+
+@protocol_invariant
+fn inv_at_most_one_burn(s: BrokenFarm1) -> bool {
+    return s.burns_fired <= 1
+}
+
+fn main() -> i64 { return 0 }`
+  },
+  enterprise: {
+    file: 'examples/73_74_enterprise_aviation_rail_medical.apsis',
+    code: `// Enterprise EFT (@profile(enterprise_eft)) + Aviation/ATC + Space + SIL-4 Rail + Medical:
+// Switch to "Proofs / SMT" to inspect per-function ca:<sha256> deductive .apc certification!
+import std.enterprise
+import std.aviation
+import std.rail
+import std.medical
+
+@profile(enterprise_eft)
+@verified
+fn fenced_eft_settlement(gross_cents: i64 in 100..=500000) -> i64
+    ensures |net| net >= 0 && net <= gross_cents
+{
+    lease := lease_mint(1, 1)
+    tok := lease_release(take lease)
+    assert(fencing_token_valid(tok, 1))
+    fee := round_half_even_bps(gross_cents, 25)
+    net := gross_cents - fee
+    if net < 0 { return 0 }
+    assert(double_entry_balanced(gross_cents, net, fee))
+    return net
+}
+
+@profile(do278a_al1)
+@verified
+fn atc_tcas_anti_conflict(alt_a: i64 in 0..=50000, alt_b: i64 in 0..=50000) -> i64
+    ensures |sum| sum == 0
+{
+    // TCAS II theorem: distinct ICAO addresses never get same-sense climb/descend RAs!
+    return tcas_coordinated_ra(alt_a, alt_b, 1001, 2002) + tcas_coordinated_ra(alt_b, alt_a, 2002, 1001)
+}
+
+@verified
+fn verify_aviation_rail_and_medical() -> i64
+    ensures |code| code >= -11120 && code <= 20080
+{
+    voted := fbw_triplex_mid_value(12000, 12000, 19500)
+    fbw := fbw_pitch_envelope_clamp(voted, 8000, 14000, -10000, 20000) // Airbus/Boeing FBW -> 12000
+    route_ok := rail_interlock_route_grant(false, true, false, true)   // SIL-4 interlocking -> true
+    ato := if route_ok { ato_command_accel(1500, 2200, 120, 400000, 80) } else { -120 } // -> 80
+    rad := radiation_beam_interlock_mgy(500, 1000, 2000, true, false, true) // Therac-25 guard -> 0!
+    assert(rad == 0)
+    bolus := infusion_safe_bolus_ul(1000, 2000, 10000, 1000)           // IEC 62304 -> 1000 (subtracted)
+    return fbw + ato + rad - bolus
+}
+
+fn main() -> i64 {
+    return fenced_eft_settlement(10000) + atc_tcas_anti_conflict(35000, 35400) + verify_aviation_rail_and_medical()
+}`,
+    broken: `// Injected Enterprise EFT bug: IEEE-754 floating-point arithmetic inside @profile(enterprise_eft)
+// is rejected at compile time with E0433 (prevents binary rounding drift on currency)!
+@profile(enterprise_eft)
+fn unsafe_float_fee(amount: f64) -> f64 {
+    return amount * 0.029
+}
+
+fn main() -> i64 {
+    _ := unsafe_float_fee(100.0)
+    return 0
+}`
+  },
   contracts: {
     file: 'throttle.apsis',
     code: `@total
@@ -808,7 +1084,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261220f');
+    const resp = await fetch('/assets/apsis.wasm?v=20261222a');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});

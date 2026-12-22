@@ -350,6 +350,7 @@
         <ul role="list">
           <li><a href="/">Home</a></li>
           <li><a href="/tour/">Tour</a></li>
+          <li><a href="/specs/">Specs</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/playground/" aria-current="page">Playground</a></li>
         </ul>
@@ -384,12 +385,13 @@
         <ul class="nav-drawer-list" role="list">
           <li><a href="/">Home</a></li>
           <li><a href="/tour/">Language Tour</a></li>
-          <li><a href="/docs/">Reference Docs (31 std.*)</a></li>
+          <li><a href="/specs/">Official Specs &amp; Grammar</a></li>
+          <li><a href="/docs/">Reference Docs (37 std.*)</a></li>
           <li><a href="/playground/" aria-current="page">Browser Playground</a></li>
         </ul>
       </nav>
       <div class="nav-drawer-foot">
-        <a href="/docs/" class="btn btn-secondary">Browse 31 std.* Modules</a>
+        <a href="/docs/" class="btn btn-secondary">Browse 37 std.* Modules</a>
         <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
       </div>
     </div>
@@ -403,6 +405,9 @@
       <div class="pg-controls">
         <label for="pg-preset" class="visually-hidden">Choose example preset</label>
         <select id="pg-preset" class="pg-select">
+          <option value="beyond">Certified Proof (.apc): SPARK/Dafny forall, Blood @multimethod &amp; Dovy Live DB</option>
+          <option value="retry">Universal Retry &amp; Fencing BFS: Space CCSDS, ATC CPDLC, SIL-4 Rail &amp; Medical</option>
+          <option value="enterprise">Enterprise EFT, Aviation ATC &amp; SIL-4 Rail (std.enterprise / aviation / rail)</option>
           <option value="solana">Solana sBPF, Linux eBPF, EVM &amp; Linear ~Lamports</option>
           <option value="agent">Agent-Native: Polyglot Syntax, Typed ?hole (E0523) &amp; Auto-Repair</option>
           <option value="contracts">Design by contract · Throttle limit</option>
@@ -451,7 +456,7 @@
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="chain">On-Chain / BPF</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="gpu">GPU (WGSL/PTX)</button>
           <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="qasm">QPU / ZK</button>
-          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="smt">SMT-LIB2</button>
+          <button type="button" class="pg-view-tab" role="tab" aria-selected="false" data-pg-tab="smt">Proofs / SMT</button>
         </div>
         <pre id="pg-output" class="pg-output" aria-live="polite"></pre>
       </div>
@@ -482,6 +487,6 @@
   </footer>
 
   <script src="/nav.js?v=20261219f" defer></script>
-  <script src="/playground/playground.js?v=20261220f" defer></script>
+  <script src="/playground/playground.js?v=20261222a" defer></script>
 </body>
 </html>

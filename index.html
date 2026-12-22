@@ -94,10 +94,12 @@
       <nav aria-label="Primary" class="primary-nav">
         <ul role="list">
           <li><a href="#design">Design</a></li>
+          <li><a href="#features">Features</a></li>
           <li><a href="#benchmarks">Benchmarks</a></li>
-          <li><a href="#explorer">Examples</a></li>
+          <li><a href="#comparison">Comparisons</a></li>
           <li><a href="#targets">Targets</a></li>
           <li><a href="/tour/">Tour</a></li>
+          <li><a href="/specs/">Specs</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/playground/">Playground</a></li>
         </ul>
@@ -133,13 +135,16 @@
         <ul class="nav-drawer-list" role="list">
           <li><a href="/" aria-current="page">Home</a></li>
           <li><a href="/tour/">Language Tour</a></li>
-          <li><a href="/docs/">Reference Docs (31 std.*)</a></li>
+          <li><a href="/specs/">Official Specs &amp; Grammar</a></li>
+          <li><a href="/docs/">Reference Docs (37 std.*)</a></li>
           <li><a href="/playground/">Browser Playground</a></li>
         </ul>
         <div class="nav-drawer-section">On This Page</div>
         <ul class="nav-drawer-list" role="list">
           <li><a href="#design">Language Design</a></li>
+          <li><a href="#features">Complete Feature Atlas</a></li>
           <li><a href="#benchmarks">Native Benchmarks</a></li>
+          <li><a href="#comparison">Language Comparisons &amp; Sectors</a></li>
           <li><a href="#explorer">Code Examples</a></li>
           <li><a href="#targets">23 Compilation Targets</a></li>
           <li><a href="#faq">Roadmap &amp; FAQ</a></li>
@@ -236,11 +241,11 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">71 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">75 verified (~3 ms parallel)</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">157 unit + 84 @test fns</dd>
+            <dd class="fact-accent-violet">219 unit + 86 @test fns</dd>
           </div>
         </dl>
       </div>
@@ -483,13 +488,14 @@ return proposal.verify_or(
 
         <div class="bench-shell">
           <div class="bench-tabs" role="tablist" aria-label="Apple Silicon benchmarks">
-            <button type="button" role="tab" id="btab-lcg" aria-selected="true" aria-controls="bench-panel" class="bench-tab is-active" data-bench="lcg">bench_lcg</button>
-            <button type="button" role="tab" id="btab-hash" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="hash">bench_hash_mix</button>
+            <button type="button" role="tab" id="btab-ndjson" aria-selected="true" aria-controls="bench-panel" class="bench-tab is-active" data-bench="ndjson">bench_ndjson</button>
+            <button type="button" role="tab" id="btab-verified" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="verified">bench_verified_index</button>
             <button type="button" role="tab" id="btab-arena32" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena32">bench_arena_32</button>
             <button type="button" role="tab" id="btab-arena256" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena256">bench_arena_256</button>
             <button type="button" role="tab" id="btab-transducer" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="transducer">bench_transducer</button>
-            <button type="button" role="tab" id="btab-verified" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="verified">bench_verified_index</button>
             <button type="button" role="tab" id="btab-arena" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="arena">bench_arena</button>
+            <button type="button" role="tab" id="btab-lcg" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="lcg">bench_lcg</button>
+            <button type="button" role="tab" id="btab-hash" aria-selected="false" aria-controls="bench-panel" tabindex="-1" class="bench-tab" data-bench="hash">bench_hash_mix</button>
           </div>
 
           <div id="bench-panel" role="tabpanel" aria-labelledby="btab-lcg" class="bench-body">
@@ -555,6 +561,8 @@ return proposal.verify_or(
             <button type="button" role="tab" id="tab-quantum" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="quantum">05 &middot; Quantum &amp; Proofs</button>
             <button type="button" role="tab" id="tab-orbit" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="orbit">06 &middot; Orbital &amp; CCSDS</button>
             <button type="button" role="tab" id="tab-comptime" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="comptime">07 &middot; Comptime &amp; SIMD</button>
+            <button type="button" role="tab" id="tab-prove" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="prove">08 &middot; Certified Proof (.apc)</button>
+            <button type="button" role="tab" id="tab-enterprise" aria-selected="false" aria-controls="panel-code" tabindex="-1" class="tab-btn" data-example="enterprise">09 &middot; Enterprise Retry &amp; Skew</button>
           </div>
 
           <div id="panel-code" role="tabpanel" aria-labelledby="tab-mmio" class="explorer-grid">
@@ -581,8 +589,238 @@ return proposal.verify_or(
       </div>
     </section>
 
+    <!-- HEAD-TO-HEAD LANGUAGE COMPARISONS & SAFETY-CRITICAL SECTORS -->
+    <section id="comparison" class="section section-alt">
+      <div class="container">
+        <header class="section-head">
+          <h2>Beyond Ada/SPARK, Dafny, Blood, Dovy, Rattle &amp; Verus</h2>
+          <p>
+            Apsis delivers sound, source-level deductive verification at industrial scale without external C++ SMT solver flakiness, garbage collection, or borrow-checker lifetime virality—and pairs single-service Hoare proofs with multi-actor concurrent retry checking (<code>apsis model</code>) and cross-service rolling-deploy skew analysis (<code>apsis impact</code>).
+          </p>
+        </header>
+
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Language comparison matrix">
+          <table class="target-table">
+            <caption>Head-to-head comparison across sound formal verification, memory model, throughput, and distributed assurance</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col">Apsis (<code>v0.4.0</code>)</th>
+                <th scope="col">Ada / SPARK</th>
+                <th scope="col">Dafny</th>
+                <th scope="col">Anomalyco Blood</th>
+                <th scope="col">Dovy / Rattle / Rust</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="cat-tag cat-emerald">Sound AoRTE &amp; Proofs</span></td>
+                <td data-label="Apsis"><strong>Yes</strong> &mdash; <code>apsis prove</code>, <code>forall</code>/<code>exists</code>, <code>calc</code>, <code>@lemma</code>, recursive <code>decreases</code>, <code>@depends</code> flow</td>
+                <td data-label="Ada/SPARK">Yes (GNATprove + CVC5/Z3/Alt-Ergo)</td>
+                <td data-label="Dafny">Yes (Boogie + Z3 triggers)</td>
+                <td data-label="Blood">Effect/type checks; no proof certificates</td>
+                <td data-label="Dovy/Rattle/Rust">Rattle (AnTT); Dovy &amp; Rust (runtime checks)</td>
+              </tr>
+              <tr>
+                <td><span class="cat-tag cat-violet">Proof TCB &amp; Speed</span></td>
+                <td data-label="Apsis"><strong>Dual <code>.apc</code> kernels</strong> (~350-LOC Rust + pure-Apsis ARM64), <strong>~6 ms/file warm</strong> via <code>ca:&lt;sha256&gt;</code></td>
+                <td data-label="Ada/SPARK">Large C++ SMT solvers in TCB; wall-clock timeouts</td>
+                <td data-label="Dafny">Z3 quantifier trigger timeouts</td>
+                <td data-label="Blood">Content-addressed cache; no proof kernel</td>
+                <td data-label="Dovy/Rattle/Rust">Rattle small kernel; Rust/Dovy no prover</td>
+              </tr>
+              <tr>
+                <td><span class="cat-tag cat-cobalt">Memory &amp; Dispatch</span></td>
+                <td data-label="Apsis"><strong>0-GC MVS</strong> + <code>~Arena</code> + <strong>proved generational handles</strong> (0 ABA) + 0-vtable <code>@multimethod</code></td>
+                <td data-label="Ada/SPARK">Ownership pointers; single tagged dispatch</td>
+                <td data-label="Dafny">Garbage-collected C#/Java/Go/JS runtimes</td>
+                <td data-label="Blood">Runtime generational checks + runtime multimethods</td>
+                <td data-label="Dovy/Rattle/Rust">Dovy ~12 MB VM; Rust/Rattle <code>'a</code> borrow lifetimes</td>
+              </tr>
+              <tr>
+                <td><span class="cat-tag cat-amber">SWAR, DB &amp; Binary</span></td>
+                <td data-label="Apsis"><strong>6.5 GB/s SWAR NDJSON</strong> (<code>19.7 ms</code>/128 MB, beats Clang &amp; Rust), 0-GC live-query <code>std.db</code>, <strong>~33 KB Mach-O</strong></td>
+                <td data-label="Ada/SPARK">Manual buffers; external DB &amp; GCC/LLVM</td>
+                <td data-label="Dafny">Managed runtime &amp; sequence boxing</td>
+                <td data-label="Blood"><code>bjq</code>/<code>bgrep</code> CLI tools; LLVM dependency</td>
+                <td data-label="Dovy/Rattle/Rust">Dovy built-in DB (~12 MB VM); Rust external crates + LLVM</td>
+              </tr>
+              <tr>
+                <td><span class="cat-tag cat-emerald">Universal Retries &amp; Skew</span></td>
+                <td data-label="Apsis"><strong>Built-in <code>apsis model</code></strong> (Space CCSDS, ATC CPDLC, SIL-4 Rail, Medical &amp; EFT retry fencing) &amp; <strong><code>apsis impact</code></strong> (rolling-deploy <code>v1&harr;v2</code> skew)</td>
+                <td data-label="Ada/SPARK">Ravenscar single-image concurrency only</td>
+                <td data-label="Dafny">Single-program verification</td>
+                <td data-label="Blood">Algebraic effects only</td>
+                <td data-label="Dovy/Rattle/Rust">External TLA+ &amp; manual staging rollouts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="design-grid" style="margin-top: 1.75rem;">
+          <article class="design-item card-amber">
+            <div class="card-head"><span class="card-chip chip-amber">DO-178C DAL-A &middot; DO-278A AL-1</span></div>
+            <h3>Aviation &amp; Air Traffic Control</h3>
+            <p>
+              <code>@profile(do178c_a | do278a_al1)</code> and <code>std.aviation</code> target Boeing 777/787 &amp; Airbus A320/A350 fly-by-wire flight envelopes, fighter avionics, FAA ERAM / NATS / Eurocontrol RVSM separation, TCAS II RAs, and <code>cpdlc_uplink_fenced_accept</code> (preventing delayed Satcom/VDL2 retries from overriding tactical clearances).
+            </p>
+          </article>
+
+          <article class="design-item card-cobalt">
+            <div class="card-head"><span class="card-chip chip-cobalt">ECSS Cat-B &middot; NASA Class-A</span></div>
+            <h3>Space, Rockets &amp; Orbital GN&amp;C</h3>
+            <p>
+              <code>@profile(ecss_cat_b | nasa_class_a)</code>, <code>std.launch</code>, and <code>std.orbit</code> verify Ariane/Atlas/Delta flight loops, ISS &amp; Canadarm2 singularity limits, CCSDS 133.0-B-2 packets, and <code>ccsds_farm1_accept</code> COP-1 FARM-1 telecommand anti-replay so DSN uplink retries never double-fire thruster burns.
+            </p>
+          </article>
+
+          <article class="design-item card-emerald">
+            <div class="card-head"><span class="card-chip chip-emerald">EN 50128 SIL-4 &middot; IEC 62304 C &middot; ASIL-D</span></div>
+            <h3>High-Speed Rail, Medical &amp; Autonomous</h3>
+            <p>
+              <code>std.rail</code> proves ATP braking curves, interlocking, and <code>etcs_ma_fenced_limit_cm</code> (GSM-R handover retries never unlatch e-brakes); <code>std.medical</code> proves Therac-25 radiation interlocks and <code>bolus_retry_safe_ul</code> Wi-Fi/button retry lockouts; <code>iso26262_d</code> verifies autonomous RSS safety.
+            </p>
+          </article>
+
+          <article class="design-item card-violet">
+            <div class="card-head"><span class="card-chip chip-violet">Enterprise EFT &middot; Model &middot; Impact</span></div>
+            <h3>Banking EFT &amp; Distributed Microservices</h3>
+            <p>
+              <code>@profile(enterprise_eft)</code> forbids IEEE-754 float rounding on money (<code>E0433</code>), <code>std.enterprise</code> + <code>std.safety</code> + <code>apsis model</code> prove zero double-execution under concurrent retries across payments and mission-critical buses, and <code>apsis impact</code> verifies rolling-deploy wire skew.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLETE FEATURE ATLAS -->
+    <section id="features" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Complete Feature Atlas &mdash; Everything in Apsis</h2>
+          <p>
+            Every language construct, proof engine, Stage-3 silicon runtime subsystem, and zero-LLVM backend shipped in <code>v0.4.0</code>—verified across both the pure-Rust seed and the pure-Apsis Stage-3 self-hosted compiler.
+          </p>
+        </header>
+
+        <div class="atlas-grid">
+          <article class="atlas-card">
+            <div class="card-head"><span class="card-chip chip-cobalt">01 &middot; Memory, MVS &amp; Dispatch</span></div>
+            <h3>Zero-GC Ownership Without <code>'a</code> Lifetimes</h3>
+            <ul class="atlas-list">
+              <li><strong>Mutable Value Semantics:</strong> <code>let</code> / <code>inout</code> / <code>take</code> parameters with Hylo zero-copy projections (<code>E0304</code>) and zero borrow-checker lifetime virality.</li>
+              <li><strong>Linear &amp; Generational Regions:</strong> <code>~Arena</code> lexical bump pools + formally proved zero-ABA generational handles (<code>std.arena</code> <code>gen_pack</code> / <code>gen_is_alive</code>).</li>
+              <li><strong>Linear Typestates &amp; Cleanup:</strong> User <code>linear type ~T[State]</code> protocol machines (<code>E0431</code>) and deterministic <code>defer</code> / <code>errdefer</code> / <code>okdefer</code>.</li>
+              <li><strong>0-Vtable Multiple Dispatch &amp; Layouts:</strong> Compile-time <code>@multimethod</code> dispatch across all argument types, bit-exact <code>@layout(bits, endian, align)</code> MMIO, and <code>@soa</code> tables.</li>
+            </ul>
+            <div class="atlas-links">
+              <a href="/specs/#specification">Spec &sect;3 &rarr;</a>
+              <a href="/playground/#beyond">Try in Playground &rarr;</a>
+            </div>
+          </article>
+
+          <article class="atlas-card">
+            <div class="card-head"><span class="card-chip chip-violet">02 &middot; Dual-Kernel Proofs &amp; Retries</span></div>
+            <h3>Certified Hoare Proofs, Universal Retries &amp; Skew</h3>
+            <ul class="atlas-list">
+              <li><strong>Dual <code>.apc</code> Proof Kernels:</strong> <code>apsis prove</code> + $O(n)$ 1-step Farkas synthesis checked by ~350-LOC Rust <em>and</em> pure-Apsis ARM64 kernels, cached per function via <code>ca:&lt;sha256&gt;</code> (~6&nbsp;ms warm).</li>
+              <li><strong>Quantifiers &amp; Termination:</strong> Bounded <code>forall(lo, hi, |i| P)</code> &amp; <code>exists</code>, recursive &amp; loop <code>decreases</code> (<code>E0512</code>), Dafny <code>ghost calc</code> chains (<code>E0519</code>), <code>@lemma</code>s, Rattle <code>@total</code> + <code>specs.IsAt</code>, and <code>@idempotent</code> (<code>E0526</code>).</li>
+              <li><strong>Universal Concurrent Retry BFS (<code>apsis model</code>):</strong> Explores multi-actor retries, RF retransmissions &amp; <code>@fault</code>/<code>@replay</code> races across Space CCSDS, ATC CPDLC, SIL-4 Rail, Medical &amp; EFT.</li>
+              <li><strong>Rolling-Deploy Fleet Skew (<code>apsis impact</code>):</strong> Proves Liskov <code>v1&harr;v2</code> wire compatibility and safe rollout waves across microservice PRs.</li>
+            </ul>
+            <div class="atlas-links">
+              <a href="/specs/#threat-model">Proof TCB &rarr;</a>
+              <a href="/playground/#retry">Live Retry Model &rarr;</a>
+            </div>
+          </article>
+
+          <article class="atlas-card">
+            <div class="card-head"><span class="card-chip chip-amber">03 &middot; Physics, Frames &amp; Autodiff</span></div>
+            <h3>SI Units, 3D SE(3) Spaces &amp; Differentiable Tensors</h3>
+            <ul class="atlas-list">
+              <li><strong>Abelian SI Dimensional Algebra:</strong> Sub-ms compile-time checking of <code>unit</code> exponents (<code>m</code>, <code>s</code>, <code>kg</code>, <code>W</code>, <code>J</code>, <code>V</code>, <code>Hz</code>, <code>rad</code>, <code>E0204</code>) with zero runtime representation cost.</li>
+              <li><strong>Chain-Canceling 3D Frames:</strong> <code>space</code> declarations &amp; <code>Pose[Body -&gt; World, m] * Pose[Camera -&gt; Body, m]</code> groupoid composition (<code>E0205</code>) on <code>Point3</code> &amp; <code>Vec3</code>.</li>
+              <li><strong>Symbolic Tensors &amp; Numerics:</strong> <code>Tensor[bf16 | mxfp4 | i4, [B, N, D]]</code> shape proofs (<code>E0211</code>), <code>Grid[T, R, C]</code>, <code>Fixed[B, F, u]</code>, <code>Complex</code>, <code>Quaternion</code>, <code>Fin[N]</code>, and <code>Simd[T, Lanes]</code> swizzles.</li>
+              <li><strong>1st &amp; 2nd-Order Autodiff:</strong> Stateless functional <code>value_and_grad</code>, <code>grad2</code>, FlashAttention, and SMT-verified <code>@rewrite</code> kernel fusion.</li>
+            </ul>
+            <div class="atlas-links">
+              <a href="/specs/#specification">Spec &sect;5&ndash;7 &rarr;</a>
+              <a href="/playground/#pose">Try Units &amp; Pose &rarr;</a>
+            </div>
+          </article>
+
+          <article class="atlas-card">
+            <div class="card-head"><span class="card-chip chip-emerald">04 &middot; Epistemic AI &amp; Crypto Security</span></div>
+            <h3>Hallucination Gates, Capabilities &amp; Constant-Time PQC</h3>
+            <ul class="atlas-list">
+              <li><strong>Epistemic Provenance (<code>Claim[T]</code>):</strong> LLM, sensor &amp; world-model outputs return <code>Claim[T]</code> and physically cannot enter <code>!Actuator</code>, <code>!DB</code>, <code>!Net</code>, or <code>!MMIO</code> without <code>.verify_or(...)</code> (<code>E0403</code>).</li>
+              <li><strong>Taint &amp; Constant-Time Secrets:</strong> <code>Untrusted[T]</code> requires <code>.sanitize()</code>; <code>Secret[T]</code> forbids secret branches, array indexing &amp; variable-time division (<code>E0406</code>, FIPS 203 ML-KEM in <code>std.crypto</code>), paired with SPARK <code>@depends</code> flow (<code>E0510</code>).</li>
+              <li><strong>Algebraic Effects &amp; Firewalls:</strong> Koka <code>with !Effect</code> rows &amp; <code>handle</code>, Austral <code>import ... allow !Pure</code> capability firewalls, <code>@no_ambient_effects</code>, AURA <code>@authorize</code> + linear <code>~Grant</code>, linear <code>~Budget[Tokens, Time]</code>, and <code>@enclave</code>.</li>
+            </ul>
+            <div class="atlas-links">
+              <a href="/specs/#threat-model">Threat Model &rarr;</a>
+              <a href="/playground/#epistemic">Try Claim[T] Gate &rarr;</a>
+            </div>
+          </article>
+
+          <article class="atlas-card">
+            <div class="card-head"><span class="card-chip chip-cobalt">05 &middot; Quantum, Polyglot, SWAR &amp; Live DB</span></div>
+            <h3>No-Cloning Qubits, 10 <code>@literal</code> Domains &amp; 6.5 GB/s SWAR</h3>
+            <ul class="atlas-list">
+              <li><strong>Linear Quantum Circuits:</strong> <code>~Qubit</code> enforces No-Cloning (<code>E0301</code>/<code>E0302</code>) and <code>with_ancilla</code> synthesizes exact inverse <code>adjoint</code> uncomputation to OpenQASM 3.0 &amp; QIR 1.0.</li>
+              <li><strong>10 Compile-Time <code>@literal</code> Domains:</strong> Verified <code>dna"..."</code> (2-bit), <code>rna</code>, <code>smiles</code>, <code>sql</code>, <code>json</code>, <code>regex</code>, <code>ip</code>, <code>ipv6</code>, <code>uuid</code>, <code>semver</code>, and <code>hex</code> literals.</li>
+              <li><strong>Polyglot Systems Ergonomics:</strong> Erlang <code>&lt;&lt;...&gt;&gt;</code> bitstring packing/matching, Clojure loop-fused transducers, <code>[Enum]T</code> arrays &amp; <code>BitSet[Enum]</code>, <code>static if</code> / <code>static for</code> <code>fields_of(T)</code> reflection, and <code>comptime</code> CTFE.</li>
+              <li><strong>SWAR &amp; Embedded Live-Query DB:</strong> 6.5&nbsp;GB/s 64-bit SWAR <code>std.text</code> scanners (faster than Clang &amp; Rust) and zero-GC MVCC + $O(1)$ delta-maintained live-query <code>std.db</code>.</li>
+            </ul>
+            <div class="atlas-links">
+              <a href="/specs/#grammar">EBNF Grammar &rarr;</a>
+              <a href="/docs/">Browse 37 std.* &rarr;</a>
+            </div>
+          </article>
+
+          <article class="atlas-card">
+            <div class="card-head"><span class="card-chip chip-amber">06 &middot; 23 Targets, Silicon DMA &amp; Stage-3</span></div>
+            <h3>Zero-LLVM Sovereignty, RDMA, Agent MCP &amp; Self-Hosting</h3>
+            <ul class="atlas-list">
+              <li><strong>23 Direct Targets &amp; Envelopes:</strong> Native ARM64/x86_64/RV64 (Mach-O, ELF64, PE32+, bare-metal), Wasm/WASI/Soroban, Solana sBPF, Linux eBPF, EVM, zkVM-RV64, PTX/Metal/SPIR-V/WGSL, QASM3/QIR, and BN254 R1CS—with exact prologue <code>@envelope(max_stack)</code> (<code>E0414</code>) &amp; WCET (<code>E0416</code>).</li>
+              <li><strong>Stage-3 Silicon &amp; Cluster Runtime:</strong> <code>@perceive</code> CSI-2/V4L2/VLP-16 zero-copy DMA rings, <code>@shard(tp, dp)</code> RoCEv2/InfiniBand RC RDMA collectives, and <code>apsisd</code> <code>@crystallize</code> conformal RCU hot-swap.</li>
+              <li><strong>C/Binary Lifter &amp; Agent-Native MCP:</strong> Zero-Clang <code>@import_c</code>, C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, 9-ISA <code>apsis verify-codegen</code>, 9-tool <code>apsis mcp</code>, typed <code>?hole</code> (<code>E0523</code>), and <code>apsis repair --apply</code>.</li>
+              <li><strong>Pure-Apsis Self-Hosting:</strong> ~19.5K LOC in <code>selfhost/*.apsis</code> with <code>SHA-256(stage2) == SHA-256(stage3)</code> and 10 safety/enterprise <code>@profile</code>s.</li>
+            </ul>
+            <div class="atlas-links">
+              <a href="/specs/#architecture">Architecture &amp; Stage-3 &rarr;</a>
+              <a href="/playground/#solana">Try On-Chain/eBPF &rarr;</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="atlas-diagrams">
+          <figure class="atlas-figure">
+            <img src="/assets/diagrams/apsis-quartet.svg" alt="The Apsis Quartet: Value Exclusivity, Unified Static Physics and Geometry, Epistemic Provenance, and Linear Conservation" loading="lazy">
+            <figcaption>The Apsis Quartet &mdash; four orthogonal compile-time conservation laws from bare MMIO to frontier AI</figcaption>
+          </figure>
+          <figure class="atlas-figure">
+            <img src="/assets/diagrams/apsis-pipeline.svg" alt="Apsis Zero-LLVM Sovereign Compiler Pipeline across 23 CPU, Chain/eBPF, GPU, Quantum, WebAssembly, and ZK targets" loading="lazy">
+            <figcaption>Zero-LLVM Sovereign Pipeline &mdash; 16-byte SoA ApsisIR direct to 23 native, chain, GPU, QPU &amp; ZK targets</figcaption>
+          </figure>
+        </div>
+
+        <div class="atlas-specs-cta">
+          <div class="atlas-specs-cta-copy">
+            <h3>Read the Full Official Specifications, Threat Model &amp; EBNF Grammar</h3>
+            <p>All 6 repository specification documents (<code>SPECIFICATION.md</code>, <code>ARCHITECTURE.md</code>, <code>THREAT_MODEL.md</code>, <code>GRAMMAR.ebnf</code>, <code>TOUR.md</code>, <code>PITCH.md</code>) are rendered with cross-document search and scrollspy navigation.</p>
+          </div>
+          <div class="atlas-specs-cta-btns">
+            <a href="/specs/#specification" class="btn btn-primary">Open Specs Reader</a>
+            <a href="/specs/#grammar" class="btn btn-secondary">Formal EBNF Grammar</a>
+            <a href="/docs/" class="btn btn-secondary">37 std.* API Reference</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TARGETS -->
-    <section id="targets" class="section section-alt">
+    <section id="targets" class="section">
       <div class="container">
         <header class="section-head">
           <h2>Targets &amp; Verification</h2>
@@ -710,7 +948,7 @@ return proposal.verify_or(
                   <span class="rm-kpi-sub">CPU &middot; Chain/BPF &middot; GPU &middot; QPU &middot; ZK</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-amber-txt">71</span>
+                  <span class="rm-kpi-val rm-amber-txt">76</span>
                   <span class="rm-kpi-lbl">Verified Golden Suites</span>
                   <span class="rm-kpi-sub">~3 ms multi-core check</span>
                 </li>
@@ -745,7 +983,7 @@ return proposal.verify_or(
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Formal Prover &amp; Safety Gates</span>
-                        <p><code>@total</code> totality &amp; <code>specs.IsAt</code> / zero-check <code>.at()</code>, built-in <code>omega</code>/<code>grind</code>/<code>cc</code> + <code>ghost calc</code> + <code>@lemma</code> + <code>proof_hole()</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0522</code>), SMT-LIB2/Z3 bridge, <code>Claim[T]</code> gates, constant-time <code>Secret[T]</code>, exact prologue <code>@envelope(max_stack)</code> &amp; WCET, and 8 cert profiles.</p>
+                        <p>Sound <code>apsis prove</code> + dual <code>.apc</code> proof kernels, <code>forall</code>/<code>exists</code>, recursive <code>decreases</code>, <code>@multimethod</code>, <code>apsis model</code> concurrent retry BFS, <code>apsis impact</code> rolling-deploy skew, <code>@total</code> &amp; <code>specs.IsAt</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0526</code>), <code>Claim[T]</code> gates, constant-time <code>Secret[T]</code>, exact prologue <code>@envelope(max_stack)</code> &amp; WCET, and 10 cert profiles.</p>
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 23 Backends</span>
@@ -753,7 +991,7 @@ return proposal.verify_or(
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Agent-Native MCP, Packages &amp; Proofs</span>
-                        <p>Built-in <code>apsis mcp</code> stdio server, <code>apsis context</code>, <code>--json</code>/<code>-e</code>/<code>--stdin</code> CLI, typed <code>?hole</code> (<code>E0523</code>), multi-pass <code>apsis repair --apply</code>, 9-target <code>apsis verify-codegen</code>, <code>apsis add</code> Git packages + <code>SHA3-256</code> <code>apsis.lock --frozen</code>, 31 <code>std.*</code> modules, and <code>apsis lsp</code>.</p>
+                        <p>Built-in <code>apsis mcp</code> stdio server (9 tools including <code>apsis_prove</code>, <code>apsis_model</code>, <code>apsis_impact</code>), <code>apsis context</code>, <code>--json</code>/<code>-e</code>/<code>--stdin</code> CLI, typed <code>?hole</code> (<code>E0523</code>), multi-pass <code>apsis repair --apply</code>, 9-target <code>apsis verify-codegen</code>, <code>apsis add</code> Git packages + <code>SHA3-256</code> <code>apsis.lock --frozen</code>, 37 <code>std.*</code> modules, and <code>apsis lsp</code>.</p>
                       </li>
                     </ul>
                   </div>
@@ -884,12 +1122,12 @@ return proposal.verify_or(
           </details>
 
           <details>
-            <summary>How does Apsis relate to Rust, Zig, Hylo, Koka, and SPARK?</summary>
+            <summary>How does Apsis relate to Ada/SPARK, Dafny, Blood, Dovy, Rust, Zig, Hylo, and Koka?</summary>
             <p>
-              Apsis combines Hylo/Swift-style Mutable Value Semantics (no <code>'a</code> lifetimes),
-              Austral-style linear types and import capability firewalls, Koka-style algebraic effects and effect polymorphism,
-              Zig/D-style freestanding clarity and <code>defer</code>/<code>errdefer</code>/<code>okdefer</code>, and AdaCore SPARK-style static AoRTE/contract proofs—alongside
-              compile-time SI units, 3D frames, tensor shapes, and epistemic <code>Claim[T]</code> gates.
+              Apsis combines AdaCore SPARK- and Dafny-grade deductive proofs (<code>requires</code>/<code>ensures</code>, <code>forall</code>/<code>exists</code>, <code>calc</code>, <code>@lemma</code>, recursive <code>decreases</code>, <code>@depends</code> flow—checked by two independent <code>.apc</code> proof kernels without GC or Z3 trigger flakiness),
+              Hylo/Swift Mutable Value Semantics + Blood/Vale-surpassing formally proved zero-GC generational handles and 0-vtable <code>@multimethod</code> dispatch,
+              Dovy-surpassing zero-GC embedded MVCC live-query <code>std.db</code> + 6.5&nbsp;GB/s SWAR <code>std.text</code> in ~33&nbsp;KB native binaries,
+              Austral linear types and capability firewalls, Koka algebraic effects, and Zig/D freestanding clarity—plus <code>apsis model</code> concurrent retry verification and <code>apsis impact</code> cross-service version-skew analysis.
             </p>
           </details>
 
@@ -936,9 +1174,10 @@ return proposal.verify_or(
           <li><a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub</a></li>
           <li><a href="https://x.com/apsislang" target="_blank" rel="noopener noreferrer">X (@apsislang)</a></li>
           <li><a href="#vscode">VS Code Extension</a></li>
-          <li><a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">Specification</a></li>
-          <li><a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a></li>
-          <li><a href="https://github.com/apsislang/apsis/blob/main/docs/GRAMMAR.ebnf" target="_blank" rel="noopener noreferrer">Grammar</a></li>
+          <li><a href="/specs/#specification">Specification</a></li>
+          <li><a href="/specs/#architecture">Architecture</a></li>
+          <li><a href="/specs/#threat-model">Threat Model</a></li>
+          <li><a href="/specs/#grammar">Grammar</a></li>
           <li><a href="/llms.txt">llms.txt</a></li>
           <li><a href="/llms-full.txt">llms-full.txt</a></li>
         </ul>
@@ -947,6 +1186,6 @@ return proposal.verify_or(
   </footer>
 
   <script src="/nav.js?v=20261221a" defer></script>
-  <script type="module" src="/app.js?v=20261219g"></script>
+  <script type="module" src="/app.js?v=20261222a"></script>
 </body>
 </html>

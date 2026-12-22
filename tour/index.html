@@ -270,6 +270,7 @@
         <ul role="list">
           <li><a href="/">Home</a></li>
           <li><a href="/tour/" aria-current="page">Tour</a></li>
+          <li><a href="/specs/">Specs</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/playground/">Playground</a></li>
         </ul>
@@ -303,7 +304,8 @@
         <ul class="nav-drawer-list" role="list">
           <li><a href="/">Home</a></li>
           <li><a href="/tour/" aria-current="page">Language Tour</a></li>
-          <li><a href="/docs/">Reference Docs (31 std.*)</a></li>
+          <li><a href="/specs/">Official Specs &amp; Grammar</a></li>
+          <li><a href="/docs/">Reference Docs (37 std.*)</a></li>
           <li><a href="/playground/">Browser Playground</a></li>
         </ul>
         <div class="nav-drawer-section">Tour Chapters</div>
@@ -511,15 +513,15 @@ pkt := &lt;&lt;4:4, 5:4, 0:8, 60:16&gt;&gt;
       </section>
 
       <section id="targets" class="docs-section">
-        <h2>9. 23 Compilation Targets &amp; 31 Standard Library Modules</h2>
+        <h2>9. 23 Compilation Targets &amp; 37 Standard Library Modules</h2>
         <p>
-          <strong>O3 Optimizer &amp; Codegen:</strong> CTFE, leaf + multi-block inlining, demanded-bits recurrence mask elimination, 4&times; diamond loop unrolling, exact-dominance LICM, store-to-load forwarding, CSE, DSE, batched <code>~Arena</code> coalescing, and Poletto&ndash;Sarkar linear-scan register allocation.
+          <strong>O3 Optimizer &amp; Codegen:</strong> CTFE, leaf + multi-block inlining, demanded-bits recurrence mask elimination, Known-Zero-Bits &amp; 64-bit ARMv8-A <code>DecodeBitMasks</code> immediates, 4-wide Kogge-Stone affine ring parallelization, 4&times; diamond loop unrolling, exact-dominance LICM, store-to-load forwarding, CSE, DSE, batched <code>~Arena</code> coalescing, and Poletto&ndash;Sarkar linear-scan register allocation.
         </p>
         <p>
           <strong>23 Targets:</strong> <code>macos-arm64</code>, <code>ios-arm64</code>, <code>linux-arm64</code>, <code>android-arm64</code>, <code>freestanding-arm64</code>, <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>linux-riscv64</code>, <code>freestanding-riscv64</code>, <code>solana-sbpf</code>, <code>ebpf</code>, <code>evm</code>, <code>zkvm-rv64</code>, <code>wasm-contract</code>, <code>wasm32</code>, <code>wasip1</code>, <code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code>, <code>qasm3</code>, <code>qir</code>, <code>r1cs</code>.
         </p>
         <p>
-          <strong>31 Embedded <code>std.*</code> Modules:</strong> <code>std.core</code>, <code>std.math</code>, <code>std.bits</code>, <code>std.simd</code>, <code>std.vec</code>, <code>std.arena</code>, <code>std.units</code>, <code>std.space</code>, <code>std.orbit</code>, <code>std.safety</code>, <code>std.control</code>, <code>std.crypto</code>, <code>std.quantum</code>, <code>std.tx</code>, <code>std.chain</code>, <code>std.bpf</code>, <code>std.os</code>, <code>std.sync</code>, <code>std.io</code>, <code>std.net</code>, <code>std.dsp</code>, <code>std.optim</code>, <code>std.nn</code>, <code>std.world</code>, <code>std.db</code>, <code>std.arrow</code>, <code>std.dist</code>, <code>std.ui</code>, <code>std.fin</code>, <code>std.bio</code>, <code>std.chem</code>.
+          <strong>37 Embedded <code>std.*</code> Modules:</strong> <code>std.core</code>, <code>std.math</code>, <code>std.bits</code>, <code>std.simd</code>, <code>std.text</code>, <code>std.vec</code>, <code>std.arena</code>, <code>std.units</code>, <code>std.space</code>, <code>std.orbit</code>, <code>std.safety</code>, <code>std.control</code>, <code>std.aviation</code>, <code>std.launch</code>, <code>std.rail</code>, <code>std.medical</code>, <code>std.enterprise</code>, <code>std.crypto</code>, <code>std.quantum</code>, <code>std.tx</code>, <code>std.chain</code>, <code>std.bpf</code>, <code>std.os</code>, <code>std.sync</code>, <code>std.io</code>, <code>std.net</code>, <code>std.dsp</code>, <code>std.optim</code>, <code>std.nn</code>, <code>std.world</code>, <code>std.db</code>, <code>std.arrow</code>, <code>std.dist</code>, <code>std.ui</code>, <code>std.fin</code>, <code>std.bio</code>, <code>std.chem</code>.
         </p>
         <p>
           Full specification on GitHub: <a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">SPECIFICATION.md</a> &middot; <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md</a> &middot; <a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">VS Code Extension</a>.
