@@ -90,6 +90,186 @@ fn main() -> i64 {
     return dispatch_only_pair(PaymentEvent { minor_units: 10 }, 42) // E0215: no matching @multimethod overload!
 }`
   },
+  mobility: {
+    file: 'examples/77_booster_ev_robotics.apsis',
+    code: `// Independent simulations inspired by SpaceX booster reuse and Tesla EVs.
+// All values below are illustrative. These are offline models without hardware interfaces.
+
+import std.bytes
+import std.time
+import std.recovery
+import std.ev
+import std.robotics
+
+// A maintenance record stores the cycle count as two big-endian bytes.
+@verified
+fn depot_delay_min(hi: i64 in 0..=255, lo: i64 in 0..=255, complete: bool, damage: bool) -> i64
+    ensures |delay| delay == 0 || delay == 150
+    ensures |delay| (delay == 150) == (!complete || damage || hi * 256 + lo >= 300)
+{
+    flown := read_be16(hi, lo)
+    left := booster_cycles_left(flown, 300)
+    if booster_review_due(complete, damage, left) {
+        return booster_turnaround_min(90, 120, 30)
+    }
+    return 0
+}
+
+// The sum of recovered and dissipated joules must equal the original energy.
+@verified
+fn braking_balance(request: i64 in 0..=1000000, stored: i64 in 0..=10000000, budget: i64 in 0..=1000000) -> i64
+    ensures |total| total == request
+{
+    free := pack_headroom_j(stored, 10000000)
+    recovered := regen_energy_j(request, budget, free)
+    return recovered + unrecovered_energy_j(request, recovered)
+}
+
+// Hold the simulated arm still when the command timestamp is stale or in the future.
+@verified
+fn arm_tick(position: i64 in -90000..=90000, goal: i64 in -180000..=180000, now: i64 in 0..=1000000, stamp: i64 in 0..=1000000) -> i64
+    ensures |p| p >= -90000 && p <= 90000 && p >= position - 500 && p <= position + 500
+    ensures |p| (stamp <= now && now - stamp <= 10) || p == position
+    ensures |p| (stamp > now || now - stamp > 10) || ((p >= goal || p == 90000 || p == position + 500) && (p <= goal || p == -90000 || p == position - 500))
+{
+    if !sample_fresh(now, stamp, 10) { return position }
+    return joint_step_mdeg(position, goal, -90000, 90000, 500)
+}
+
+@test
+fn test_wire_bytes() {
+    assert(read_be16(18, 52) == 4660)
+    assert(read_le16(52, 18) == 4660)
+    assert(read_be16(high_byte16(65535), low_byte16(65535)) == 65535)
+    assert(high_byte16(256) == 1)
+    assert(low_byte16(256) == 0)
+}
+
+@test
+fn test_monotonic_clock() {
+    assert(ticks_remaining(12, deadline_after(10, 5)) == 3)
+    assert(ticks_remaining(15, 15) == 0)
+    assert(ticks_remaining(16, 15) == 0)
+    assert(deadline_after(9223372036854775806, 2) == 9223372036854775807)
+    assert(sample_fresh(0, 0, 0))
+    assert(!sample_fresh(0, 1, 10))
+}
+
+@test
+fn test_booster_records() {
+    assert(depot_delay_min(1, 43, true, false) == 0)
+    assert(depot_delay_min(1, 44, true, false) == 150)
+    assert(depot_delay_min(1, 45, true, false) == 150)
+    assert(depot_delay_min(0, 1, false, false) == 150)
+    assert(depot_delay_min(0, 1, true, true) == 150)
+    assert(booster_turnaround_min(100, 50, 25) == 125)
+}
+
+@test
+fn test_regen_limits() {
+    assert(regen_energy_j(10, 20, 30) == 10)
+    assert(regen_energy_j(30, 10, 20) == 10)
+    assert(regen_energy_j(30, 20, 10) == 10)
+    assert(regen_energy_j(30, 20, pack_headroom_j(101, 100)) == 0)
+    assert(unrecovered_energy_j(30, 10) == 20)
+    assert(braking_balance(3000, 10000000, 1000) == 3000)
+}
+
+@test
+fn test_robot_limits() {
+    assert(arm_tick(89900, 120000, 100, 90) == 90000)
+    assert(arm_tick(-89900, -120000, 100, 90) == -90000)
+    assert(arm_tick(0, -3000, 100, 90) == -500)
+    assert(arm_tick(0, 3000, 100, 89) == 0)
+    assert(arm_tick(0, 3000, 100, 101) == 0)
+    assert(joint_step_mdeg(50, 80, 0, 100, 0) == 50)
+    assert(wheel_permille(800, 300, true) == 500)
+    assert(wheel_permille(800, 300, false) == 1000)
+    assert(wheel_permille(-800, 300, true) == -1000)
+}
+
+fn main() -> i64 {
+    return depot_delay_min(1, 44, true, false) + braking_balance(3000, 9999000, 2000) + arm_tick(0, 1200, 100, 90)
+}`
+  },
+  codecs: {
+    file: 'examples/78_hex_utf8_stream.apsis',
+    code: `// A hex stream may split a UTF-8 character across two input chunks.
+// Carry state between chunks and check for truncation only at the end.
+
+import std.ascii
+import std.hex
+import std.utf8
+
+/// Validate one ASCII hex pair and feed its byte into the UTF-8 stream.
+@verified
+fn feed_pair(state: i64 in -1..=7, hi: i64 in 0..=255, lo: i64 in 0..=255) -> i64
+    ensures |s| s >= -1 && s <= 7
+    ensures |s| (hex_value(hi) >= 0 && hex_value(lo) >= 0) || s == -1
+{
+    b := hex_byte(hi, lo)
+    if b < 0 { return -1 }
+    return utf8_step(state, b)
+}
+
+@verified
+fn hex_round_trip(n: i64 in 0..=15, upper: bool) -> i64
+    ensures |digit| digit == n
+{
+    return hex_value(hex_digit(n, upper))
+}
+
+@test
+fn test_ascii_bytes() {
+    assert(ascii_lower(65) == 97)
+    assert(ascii_upper(122) == 90)
+    assert(ascii_lower(255) == 255)
+    assert(ascii_is_space(9) && !ascii_is_space(160))
+    assert(ascii_is_alpha(90) && !ascii_is_alpha(91))
+    assert(ascii_digit(48) == 0 && ascii_digit(57) == 9)
+    assert(ascii_digit(58) == -1)
+}
+
+@test
+fn test_hex_pairs() {
+    assert(hex_round_trip(10, true) == 10)
+    assert(hex_round_trip(15, false) == 15)
+    assert(hex_byte(70, 102) == 255)
+    assert(hex_byte(48, 48) == 0)
+    assert(hex_byte(47, 48) == -1)
+    assert(hex_byte(48, 71) == -1)
+}
+
+@test
+fn test_utf8_boundaries() {
+    assert(utf8_width(127) == 1 && utf8_width(128) == 2)
+    assert(utf8_width(2048) == 3 && utf8_width(65536) == 4)
+    assert(utf8_width(55296) == 0 && utf8_width(1114112) == 0)
+    assert(!utf8_complete(utf8_step(0, 226)))
+    assert(utf8_step(0, 192) == -1)
+    assert(utf8_step(utf8_step(0, 224), 159) == -1)
+    assert(utf8_step(utf8_step(0, 237), 160) == -1)
+    assert(utf8_step(utf8_step(0, 240), 143) == -1)
+    assert(utf8_step(utf8_step(0, 244), 144) == -1)
+    assert(utf8_step(-1, 65) == -1)
+}
+
+fn main() -> i64 {
+    // U+1F680 ROCKET as ASCII hex, split after "f09F".
+    first := feed_pair(0, ascii_lower(70), 48)
+    chunk := feed_pair(first, 57, 70)
+    if utf8_complete(chunk) { return -1 }
+    third := feed_pair(chunk, 57, 65)
+    last := feed_pair(third, 56, 48)
+    if !utf8_complete(last) { return -1 }
+    return utf8_width(128640)
+}
+
+@test
+fn test_chunked_stream() -> bool {
+    return main() == 4 && feed_pair(0, 71, 48) == -1 && feed_pair(-1, 52, 49) == -1
+}`
+  },
   retry: {
     file: 'examples/76_universal_retry_space_atc_rail_medical.apsis',
     code: `// Universal Retry, Anti-Replay & Mid-Flight Fencing (Space + ATC + SIL-4 Rail + Medical):
@@ -1084,7 +1264,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261223c');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224a');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
