@@ -8,7 +8,7 @@
 - [Interactive Web Playground](https://apsislang.org/playground/): Browser `apsis.wasm` compiler with line-gutter diagnostics, 7 inspector tabs (`Run`, `O3 IR`, `Native ISA`, `On-Chain / BPF`, `GPU`, `QPU / ZK`, `Proofs / SMT`), and `#b64=` shareable proof links.
 - [Official Specifications, Threat Model & EBNF Grammar (`/specs/`)](https://apsislang.org/specs/): Interactive reader for `SPECIFICATION.md`, `ARCHITECTURE.md`, `THREAT_MODEL.md`, `GRAMMAR.ebnf`, `TOUR.md`, and `PITCH.md`.
 - [Developer Reference Portal](https://apsislang.org/docs/): Searchable stdlib, built-in types, diagnostic codes (`E0001`–`E0611`), and CLI reference.
-- [Guided Language Tour](https://apsislang.org/tour/): Step-by-step walkthrough across 9 chapters and 78 verified golden examples.
+- [Guided Language Tour](https://apsislang.org/tour/): Step-by-step walkthrough across 9 chapters and 79 verified golden examples.
 - [Compiler Repository](https://github.com/apsislang/apsis): Pure-Rust Stage-0 seed + pure-Apsis Stage-3 self-hosted `apsisc` compiler, prover, `.apc` proof kernel, protocol model checker, 25 backends & runtime (`SHA-256(apsisc_stage2) == SHA-256(apsisc_stage3)`), `AGENTS.md`, `skills/apsis-lang`, `skills/apsis-proofs`, GitHub Action (`action.yml`), and Homebrew formula (`Formula/apsis.rb`).
 
 ## Quick Agent Loop (`apsis` CLI & Built-In MCP Server)

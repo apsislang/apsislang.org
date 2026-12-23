@@ -270,6 +270,77 @@ fn test_chunked_stream() -> bool {
     return main() == 4 && feed_pair(0, 71, 48) == -1 && feed_pair(-1, 52, 49) == -1
 }`
   },
+  telemetry: {
+    file: 'examples/79_selective_imports_and_telemetry.apsis',
+    code: `// A sensor sends a little-endian timestamp and a signed big-endian sample.
+// Import only the public operations we use. The loader resolves their helpers.
+import std.bytes.{read_le32, read_be24}
+import std.bytes.{sign_extend24}
+import std.time.{ticks_elapsed32, deadline_reached32}
+import std.robotics.{heading_delta_mdeg, heading_after_mdeg}
+import std.ascii.{ascii_is_ident_start, ascii_is_ident_continue}
+import std.hex.{hex_byte, hex_high_digit, hex_low_digit}
+import std.utf8.{utf8_lead_width, utf8_remaining, utf8_step, utf8_is_continuation}
+
+@verified
+fn sample_i24(a: i64 in 0..=255, b: i64 in 0..=255, c: i64 in 0..=255) -> i64
+    ensures |sample| sample >= -8388608 && sample <= 8388607
+    ensures |sample| sample == (if a < 128 { a } else { a - 256 }) * 65536 + b * 256 + c
+{
+    return sign_extend24(read_be24(a, b, c))
+}
+
+@verified
+fn aim_at(current: i64 in 0..=359999, goal: i64 in 0..=359999) -> i64
+    ensures |angle| angle == goal
+{
+    turn := heading_delta_mdeg(current, goal)
+    return heading_after_mdeg(current, turn)
+}
+
+@test
+fn test_signed_samples() {
+    assert(sign_extend24(read_be24(128, 0, 0)) == -8388608)
+    assert(sign_extend24(read_be24(127, 255, 255)) == 8388607)
+    assert(sample_i24(255, 255, 255) == -1)
+}
+
+@test
+fn test_rollover() {
+    stamp := read_le32(254, 255, 255, 255)
+    assert(ticks_elapsed32(3, stamp) == 5)
+    assert(deadline_reached32(0, 4294967295))
+    assert(!deadline_reached32(4294967295, 0))
+    assert(deadline_reached32(42, 42))
+    assert(!deadline_reached32(2147483648, 0))
+}
+
+@test
+fn test_heading_wrap() {
+    assert(heading_delta_mdeg(359000, 1000) == 2000)
+    assert(heading_delta_mdeg(1000, 359000) == -2000)
+    assert(heading_delta_mdeg(0, 180000) == -180000)
+    assert(aim_at(359000, 1000) == 1000)
+}
+
+@test
+fn test_sensor_label() {
+    assert(ascii_is_ident_start(95))
+    assert(!ascii_is_ident_start(55) && ascii_is_ident_continue(55))
+    assert(hex_high_digit(10, true) == 48)
+    assert(hex_low_digit(10, true) == 65)
+    assert(hex_byte(48, 65) == 10)
+    assert(utf8_lead_width(240) == 4)
+    assert(utf8_remaining(utf8_step(0, 240)) == 3)
+    assert(utf8_is_continuation(159))
+}
+
+fn main() -> i64 {
+    stamp := read_le32(254, 255, 255, 255)
+    if ticks_elapsed32(3, stamp) > 5 { return 0 }
+    return sample_i24(255, 255, 254)
+}`
+  },
   retry: {
     file: 'examples/76_universal_retry_space_atc_rail_medical.apsis',
     code: `// Universal Retry, Anti-Replay & Mid-Flight Fencing (Space + ATC + SIL-4 Rail + Medical):
@@ -1264,7 +1335,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224a');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224b');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});

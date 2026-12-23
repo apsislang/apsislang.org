@@ -374,7 +374,7 @@
 
     <div class="docs-content">
       <section id="quickstart" tabindex="-1" class="docs-section">
-        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 78 GOLDEN EXAMPLES</p>
+        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 79 GOLDEN EXAMPLES</p>
         <h1>Tour of Apsis</h1>
         <p>
           <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 25 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
@@ -382,7 +382,7 @@
 <pre><code># Install prebuilt binary in one line (macOS ARM64 / Linux x86_64 &amp; ARM64) or via Homebrew
 curl -fsSL https://apsislang.org/install.sh | sh
 
-# Or clone &amp; verify all 78 golden examples in parallel
+# Or clone &amp; verify all 79 golden examples in parallel
 git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
 cargo run -p apsis-cli -- check examples --lock
 cargo run -p apsis-cli -- test examples
@@ -551,6 +551,7 @@ apsis build examples/47_selfhost_stage2_and_simd.apsis --target freestanding-x86
         </p>
         <p><a href="/playground/#mobility">Run example 77 in the playground</a> to explore SpaceX-inspired booster maintenance, Tesla-inspired energy recovery and robot joint limits. Change the timestamp in <code>arm_tick</code> to see the simulated arm hold its position when a command expires.</p>
         <p><a href="/playground/#codecs">Run example 78</a> to decode a UTF-8 character split across chunks of hex input. The validator carries the incomplete character into the next chunk and rejects malformed or truncated sequences.</p>
+        <p><a href="/playground/#telemetry">Run example 79</a> to import individual functions, decode signed 24-bit sensor data and measure elapsed time across a 32-bit clock rollover. The compiler resolves helper functions automatically.</p>
         <p>
           Full specification on GitHub: <a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">SPECIFICATION.md</a> &middot; <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md</a> &middot; <a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">VS Code Extension</a>.
         </p>
