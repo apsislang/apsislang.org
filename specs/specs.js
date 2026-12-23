@@ -1,3 +1,5 @@
+import '/diagrams.js?v=20261223a';
+
 // Official Apsis Markdown & EBNF Specification Reader (`/specs/specs.js`)
 // Zero external dependencies; HTML-escapes all raw source text prior to token formatting.
 
@@ -52,24 +54,6 @@ const DOCS = [
   },
 ];
 
-const DIAGRAMS = {
-  quartet: {
-    src: '/assets/diagrams/apsis-quartet.svg',
-    alt: 'The Apsis Quartet: Value Exclusivity, Unified Static Physics & Geometry, Epistemic Provenance, and Linear Conservation',
-    caption: 'Figure — The Apsis Quartet: four orthogonal type-system laws eliminating lifetime virality, unit/frame bugs, AI hallucination side effects, and resource leaks.',
-  },
-  pipeline: {
-    src: '/assets/diagrams/apsis-pipeline.svg',
-    alt: 'Apsis Sovereign Zero-LLVM Compiler Pipeline across 23 direct CPU, eBPF/Solana/EVM, GPU, Quantum, WebAssembly, and ZK targets',
-    caption: 'Figure — Sovereign Zero-LLVM Pipeline: 16-byte Struct-of-Arrays ApsisIR lowering directly to 23 native CPU, chain/eBPF, GPU, QPU, and ZK targets.',
-  },
-  benchmarks: {
-    src: '/assets/diagrams/apsis-benchmarks.svg',
-    alt: 'Apsis Zero-LLVM Native ARM64 Benchmarks vs Apple Clang -O3 and Rust rustc -O',
-    caption: 'Figure — Zero-LLVM Apple Silicon ARM64 execution & 6.5 GB/s SWAR throughput vs. Clang -O3 and Rust.',
-  },
-};
-
 const FILE_LINK_TO_DOC = {
   'SPECIFICATION.md': 'specification',
   'ARCHITECTURE.md': 'architecture',
@@ -83,6 +67,9 @@ const docCache = new Map();
 const parsedIndex = []; // { docId, docTitle, slug, heading, plainText }
 let activeDocId = 'specification';
 let spyObserver = null;
+const desktopMq = window.matchMedia('(min-width: 961px)');
+const tocDetails = document.getElementById('specs-toc-details');
+desktopMq.addEventListener('change', () => { tocDetails.open = desktopMq.matches; });
 
 function escHtml(str) {
   return String(str)
@@ -124,6 +111,10 @@ function formatInline(raw) {
       const targetDoc = FILE_LINK_TO_DOC[filePart];
       const suffix = hashPart ? `/${encodeURIComponent(hashPart)}` : '';
       return `<a href="#${targetDoc}${suffix}" data-spec-jump="${targetDoc}">${label}</a>`;
+    }
+    // Source documents live in the compiler's docs/ directory.
+    if (href.startsWith('../')) {
+      href = 'https://github.com/apsislang/apsis/blob/main/' + href.slice(3);
     }
     if (href.startsWith('http://') || href.startsWith('https://')) {
       return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -188,18 +179,17 @@ function splitTableRow(line) {
 }
 
 function renderDiagramsHtml(keys) {
-  if (!keys || keys.length === 0) return '';
-  const items = keys
-    .map((k) => DIAGRAMS[k])
-    .filter(Boolean)
-    .map(
-      (d) => `<figure class="specs-diagram-card">
-        <img src="${d.src}" alt="${escHtml(d.alt)}" loading="lazy">
-        <figcaption>${escHtml(d.caption)}</figcaption>
-      </figure>`
-    )
-    .join('');
-  return items ? `<div class="specs-diagram-grid">${items}</div>` : '';
+  const items = keys.map((kind) => kind === 'benchmarks'
+    ? `<figure class="specs-diagram-card">
+         <a href="/assets/diagrams/apsis-benchmarks.svg">
+           <img src="/assets/diagrams/apsis-benchmarks.svg" alt="Apple Silicon ARM64 benchmark results" loading="lazy">
+           View the full chart ↗
+         </a>
+         <a href="/#benchmarks">Explore benchmarks →</a>
+       </figure>`
+    : `<apsis-diagram kind="${kind}"></apsis-diagram>`
+  );
+  return `<div class="specs-diagrams">${items.join('')}</div>`;
 }
 
 function renderEbnfDoc(doc, rawText) {
@@ -532,6 +522,9 @@ function activateDoc(docId, optionalSlug, pushHash = true) {
   if (!cached) return;
   activeDocId = doc.id;
 
+  document.getElementById('specs-search-results').hidden = true;
+  document.getElementById('specs-search').value = '';
+
   // Update ARIA tab states + roving tabindex
   const tabs = Array.from(document.querySelectorAll('.specs-tab'));
   for (const t of tabs) {
@@ -558,25 +551,19 @@ function activateDoc(docId, optionalSlug, pushHash = true) {
   tocList.innerHTML = cached.toc
     .map(
       (item) =>
-        `<li><a href="#${item.slug}" data-slug="${item.slug}" class="${item.level === 3 ? 'toc-h3' : 'toc-h2'}">${escHtml(item.text)}</a></li>`
+        `<li><a href="#${doc.id}/${item.slug}" data-slug="${item.slug}" class="${item.level === 3 ? 'toc-h3' : 'toc-h2'}">${escHtml(item.text)}</a></li>`
     )
     .join('');
 
   // Responsive TOC collapse on mobile click
-  const tocDetails = document.getElementById('specs-toc-details');
-  const desktopMq = window.matchMedia('(min-width: 961px)');
   tocDetails.open = desktopMq.matches;
   tocList.querySelectorAll('a[data-slug]').forEach((a) => {
     a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      const slug = a.getAttribute('data-slug');
-      const target = document.getElementById(slug);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        target.focus({ preventScroll: true });
-        history.replaceState(null, '', `#${doc.id}/${slug}`);
-      }
       if (!desktopMq.matches) tocDetails.open = false;
+      jumpToHeading(a.dataset.slug);
+      recordLocation(a.hash);
     });
   });
 
@@ -588,35 +575,27 @@ function activateDoc(docId, optionalSlug, pushHash = true) {
       try {
         await navigator.clipboard.writeText(codeEl.textContent || '');
         btn.textContent = 'Copied ✓';
-        setTimeout(() => {
-          btn.textContent = 'Copy';
-        }, 1400);
       } catch (_) {
-        btn.textContent = 'Failed';
+        btn.textContent = 'Copy failed';
       }
-    });
-  });
-
-  article.querySelectorAll('a[data-spec-jump]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      activateDoc(a.dataset.specJump, null, true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
     });
   });
 
   setupScrollspy();
+  if (optionalSlug) jumpToHeading(optionalSlug);
+  if (pushHash) recordLocation(`#${doc.id}${optionalSlug ? '/' + optionalSlug : ''}`);
+}
 
-  if (optionalSlug) {
-    const target = document.getElementById(optionalSlug);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      target.focus({ preventScroll: true });
-    }
-    if (pushHash) history.replaceState(null, '', `#${doc.id}/${optionalSlug}`);
-  } else if (pushHash) {
-    history.replaceState(null, '', `#${doc.id}`);
-  }
+function recordLocation(hash) {
+  if (location.hash !== hash) history.pushState(null, '', hash);
+}
+
+function jumpToHeading(slug) {
+  const target = document.getElementById(slug);
+  if (!target || !target.closest('#specs-article')) return;
+  target.scrollIntoView({ block: 'start' });
+  target.focus({ preventScroll: true });
 }
 
 function parseLocationHash() {
@@ -667,11 +646,11 @@ function runSearch(query) {
   hits.sort((a, b) => b.score - a.score);
   const topHits = hits.slice(0, 18);
 
-  countEl.textContent = `${hits.length} section match${hits.length === 1 ? '' : 'es'} across all 6 documents`;
+  countEl.textContent = `${hits.length > topHits.length ? 'Top ' + topHits.length + ' of ' : ''}${hits.length} section match${hits.length === 1 ? '' : 'es'} across all 6 documents`;
   const escRe = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
   listEl.innerHTML = topHits
     .map(({ entry, snippet }) => {
-      const safeSnippet = escHtml(snippet).replace(escRe, '<mark>$1</mark>');
+      const safeSnippet = snippet.split(escRe).map((part, i) => i % 2 ? `<mark>${escHtml(part)}</mark>` : escHtml(part)).join('');
       return `<li>
         <button type="button" class="specs-hit-btn" data-hit-doc="${entry.docId}" data-hit-slug="${entry.slug}">
           <div class="specs-hit-meta"><span>${escHtml(entry.docTitle)}</span> &middot; <span>${escHtml(entry.heading)}</span></div>
@@ -711,8 +690,11 @@ async function initSpecsReader() {
   const searchInput = document.getElementById('specs-search');
   const clearBtn = document.getElementById('specs-search-clear');
   searchInput.addEventListener('input', () => runSearch(searchInput.value));
+  searchInput.addEventListener('focus', () => runSearch(searchInput.value));
   searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Enter') {
+      document.querySelector('.specs-hit-btn')?.click();
+    } else if (e.key === 'Escape') {
       searchInput.value = '';
       runSearch('');
       searchInput.blur();
@@ -721,6 +703,7 @@ async function initSpecsReader() {
   clearBtn.addEventListener('click', () => {
     searchInput.value = '';
     runSearch('');
+    searchInput.focus();
   });
   document.addEventListener('keydown', (e) => {
     if (
@@ -738,10 +721,11 @@ async function initSpecsReader() {
     const { docId, slug } = parseLocationHash();
     activateDoc(docId, slug, false);
     window.addEventListener('hashchange', () => {
+      if (location.hash === '#specs-article') return;
       const next = parseLocationHash();
-      if (next.docId !== activeDocId || next.slug) {
-        activateDoc(next.docId, next.slug, false);
-      }
+      if (next.docId !== activeDocId) activateDoc(next.docId, next.slug, false);
+      else if (next.slug) jumpToHeading(next.slug);
+      if (!next.slug) window.scrollTo({ top: 0 });
     });
   } catch (err) {
     document.getElementById('specs-article').innerHTML =

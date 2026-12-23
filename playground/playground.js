@@ -1299,6 +1299,8 @@ function initPlayground() {
   let lastViews = { run: '', ir: '', native: '', chain: '', gpu: '', qasm: '', smt: '' };
   let lastDiagnostics = [];
   let lastOk = true;
+  let dirty = false;
+  let leaveEditor = false;
 
   function jumpToLine(lineNum) {
     const lines = editor.value.split('\n');
@@ -1374,16 +1376,24 @@ function initPlayground() {
     if (gutter) gutter.scrollTop = editor.scrollTop;
   });
   editor.addEventListener('input', () => {
-    if (lastDiagnostics.length > 0) {
+    if (!dirty) {
+      dirty = true;
+      presetSel.value = 'custom';
+      breakBtn.disabled = true;
+      statusBadge.textContent = 'Edited · Run to update';
+      statusBadge.className = 'pg-badge';
       lastDiagnostics = [];
+      renderActiveTab();
     }
     renderGutterAndDiagnostics();
   });
 
   function setActiveTab(nextTab) {
-    activeTab = nextTab || 'run';
+    activeTab = tabBtns.some((b) => b.dataset.pgTab === nextTab) ? nextTab : 'run';
+    output.setAttribute('aria-labelledby', 'pg-tab-' + activeTab);
     tabBtns.forEach((b) => {
       const on = (b.dataset.pgTab || 'run') === activeTab;
+      b.tabIndex = on ? 0 : -1;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
@@ -1391,6 +1401,11 @@ function initPlayground() {
   }
 
   function renderActiveTab() {
+    output.scrollTop = 0;
+    if (dirty) {
+      output.textContent = 'The source has changed. Select Verify & Run to update the results.';
+      return;
+    }
     if (!lastOk) {
       output.textContent = lastViews.run;
       return;
@@ -1398,24 +1413,44 @@ function initPlayground() {
     output.textContent = lastViews[activeTab] || lastViews.run;
   }
 
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      setActiveTab(btn.dataset.pgTab || 'run');
+  tabBtns.forEach((btn, i) => {
+    btn.addEventListener('click', () => setActiveTab(btn.dataset.pgTab));
+    btn.addEventListener('keydown', (e) => {
+      const n = tabBtns.length;
+      const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      tabBtns[next].focus();
+      setActiveTab(tabBtns[next].dataset.pgTab);
     });
   });
 
   function loadPreset(key) {
     const p = PRESETS[key] || PRESETS.solana;
     editor.value = p.code;
+    editor.scrollTop = editor.scrollLeft = 0;
     fileLbl.textContent = p.file;
     execute();
   }
 
   function execute() {
+    dirty = false;
     const src = editor.value;
     if (wasmExports) {
       const t0 = performance.now();
-      const res = runWasm(src);
+      let res;
+      try {
+        res = runWasm(src);
+      } catch (err) {
+        lastOk = false;
+        lastDiagnostics = [];
+        statusBadge.textContent = 'Compiler error';
+        statusBadge.className = 'pg-badge err';
+        lastViews.run = 'The browser compiler could not process this program. Copy your code before reloading.\n\n' + err.message;
+        renderGutterAndDiagnostics();
+        renderActiveTab();
+        return;
+      }
       const dt = (performance.now() - t0).toFixed(2);
       if (res.ok) {
         lastOk = true;
@@ -1462,11 +1497,15 @@ function initPlayground() {
   const outputPane = document.getElementById('pg-output-pane');
   function scrollOutputOnMobile() {
     if (outputPane && window.innerWidth <= 960) {
-      outputPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      outputPane.scrollIntoView({ block: 'start' });
     }
   }
 
-  presetSel.addEventListener('change', () => loadPreset(presetSel.value));
+  presetSel.addEventListener('change', () => {
+    history.replaceState(null, '', '#' + presetSel.value);
+    breakBtn.disabled = false;
+    loadPreset(presetSel.value);
+  });
   runBtn.addEventListener('click', () => {
     execute();
     scrollOutputOnMobile();
@@ -1474,6 +1513,9 @@ function initPlayground() {
   breakBtn.addEventListener('click', () => {
     const p = PRESETS[presetSel.value] || PRESETS.solana;
     editor.value = p.broken;
+    editor.scrollTop = editor.scrollLeft = 0;
+    presetSel.value = 'custom';
+    breakBtn.disabled = true;
     execute();
     scrollOutputOnMobile();
   });
@@ -1485,53 +1527,72 @@ function initPlayground() {
     history.replaceState(null, '', `#${hash}`);
     try {
       await navigator.clipboard.writeText(url);
-      shareBtn.textContent = 'Copied Proof Link!';
-      setTimeout(() => { shareBtn.textContent = 'Copy Link'; }, 1500);
+      shareBtn.textContent = 'Link copied';
     } catch (_) {
-      location.hash = hash;
+      shareBtn.textContent = 'Link in URL';
     }
+    setTimeout(() => { shareBtn.textContent = 'Copy Link'; }, 1800);
   });
 
   editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      leaveEditor = true;
+      return;
+    }
+    const canTabOut = leaveEditor || e.shiftKey;
+    leaveEditor = false;
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
       execute();
-    } else if (e.key === 'Tab') {
+    } else if (e.key === 'Tab' && !canTabOut) {
       e.preventDefault();
       const s = editor.selectionStart;
       editor.value = `${editor.value.slice(0, s)}    ${editor.value.slice(editor.selectionEnd)}`;
       editor.selectionStart = editor.selectionEnd = s + 4;
-      renderGutterAndDiagnostics();
+      editor.dispatchEvent(new Event('input'));
     }
   });
 
-  // Restore shared proof link (#b64=...&tab=... or legacy #code=...)
-  if (location.hash.length > 1) {
-    const rawHash = location.hash.slice(1);
-    if (rawHash.startsWith('b64=')) {
-      try {
-        const params = new URLSearchParams(rawHash);
-        const b64 = params.get('b64');
-        const tab = params.get('tab');
-        if (b64) {
-          editor.value = decodeBase64Url(b64);
-          fileLbl.textContent = 'shared_proof.apsis';
+  function restoreExample() {
+    breakBtn.disabled = false;
+    setActiveTab('run');
+    // Restore shared proof link (#b64=...&tab=... or legacy #code=...)
+    if (location.hash.length > 1) {
+      const rawHash = location.hash.slice(1);
+      if (rawHash.startsWith('b64=')) {
+        try {
+          const params = new URLSearchParams(rawHash);
+          const b64 = params.get('b64');
+          const tab = params.get('tab');
+          if (b64) {
+            editor.value = decodeBase64Url(b64);
+            presetSel.value = 'shared';
+            breakBtn.disabled = true;
+            fileLbl.textContent = 'shared_proof.apsis';
+            execute();
+            if (tab) setActiveTab(tab);
+            return;
+          }
+        } catch (_) {}
+      } else if (rawHash.startsWith('code=')) {
+        try {
+          editor.value = decodeURIComponent(rawHash.slice(5));
+          presetSel.value = 'shared';
+          breakBtn.disabled = true;
+          fileLbl.textContent = 'shared.apsis';
           execute();
-          if (tab) setActiveTab(tab);
           return;
-        }
-      } catch (_) {}
-    } else if (rawHash.startsWith('code=')) {
-      try {
-        editor.value = decodeURIComponent(rawHash.slice(5));
-        fileLbl.textContent = 'shared.apsis';
-        execute();
-        return;
-      } catch (_) {}
+        } catch (_) {}
+      }
     }
+    const preset = location.hash.slice(1);
+    presetSel.value = Object.hasOwn(PRESETS, preset) ? preset : 'solana';
+    loadPreset(presetSel.value);
   }
-  presetSel.value = location.hash === '#contracts' ? 'contracts' : 'solana';
-  loadPreset(presetSel.value);
+  restoreExample();
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#pg-editor') restoreExample();
+  });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

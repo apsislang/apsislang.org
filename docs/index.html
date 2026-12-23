@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css?v=20261220a">
+  <link rel="stylesheet" href="/styles.css?v=20261223a">
   <style>
     .ref-layout {
       display: grid;
@@ -156,12 +156,20 @@
       min-width: 0;
     }
     .ref-card {
+      overflow-wrap: anywhere;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.75rem 2rem;
       margin-bottom: 1.5rem;
       box-shadow: var(--shadow-card);
+    }
+    .ref-card .eyebrow {
+      margin: 0 0 0.55rem;
+      color: var(--accent);
+      font: 600 0.75rem/1.5 var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
     .ref-card h1 {
       font-size: clamp(1.65rem, 3.2vw, 2.35rem);
@@ -237,6 +245,18 @@
       padding: 0.85rem 1rem;
       margin-bottom: 0.65rem;
     }
+    .ref-result {
+      display: block;
+      text-decoration: none;
+    }
+    .ref-result:hover, .ref-result:focus-visible {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+    .ref-card [tabindex="-1"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
     .ref-sig {
       font-family: var(--font-mono);
       font-size: 0.85rem;
@@ -247,6 +267,10 @@
       padding: 0.45rem 0.65rem;
       overflow-x: auto;
       word-break: break-word;
+    }
+    .ref-sig .ref-pill {
+      background: #25344a;
+      color: #bfdbfe;
     }
     .ref-sig .kw { color: #c4b5fd; }
     .ref-sig .fn { color: #93c5fd; font-weight: 650; }
@@ -457,7 +481,10 @@
         </ul>
       </nav>
       <div class="header-actions">
-        <a href="/playground/" class="btn btn-primary header-cta-desktop" style="padding: 0.4rem 0.85rem; font-size: 0.84rem;">Open Playground</a>
+        <a class="nav-ext nav-x" href="https://x.com/apsislang" target="_blank" rel="noopener noreferrer" aria-label="Apsis on X" title="@apsislang on X">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M1 2h5.7L11 7.8 16 2h2.2l-6.1 7.2L19 18h-5.7l-4.7-6.3L3.2 18H1l6.6-7.7L1 2Zm3.1 1.5 10 13H16l-10-13H4.1Z"/></svg>
+        </a>
+        <a class="nav-ext" href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&nearr;</span></a>
         <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16"/>
@@ -493,6 +520,7 @@
       <div class="nav-drawer-foot">
         <a href="/playground/" class="btn btn-primary">Open Playground</a>
         <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
+        <a href="https://x.com/apsislang" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">X (@apsislang) &nearr;</a>
       </div>
     </div>
   </dialog>
@@ -542,6 +570,7 @@
         <ul role="list">
           <li><a href="/">Home</a></li>
           <li><a href="/tour/">Tour</a></li>
+          <li><a href="/specs/">Specs</a></li>
           <li><a href="/docs/">Docs</a></li>
           <li><a href="/playground/">Playground</a></li>
           <li><a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub</a></li>
@@ -551,7 +580,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261219f" defer></script>
-  <script src="/docs/docs.js?v=20261222a" defer></script>
+  <script src="/nav.js?v=20261223a" defer></script>
+  <script src="/docs/docs.js?v=20261223a" defer></script>
 </body>
 </html>

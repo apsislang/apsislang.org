@@ -7,7 +7,7 @@
 //     spine, armored faceted glass observation visor, twin forward sensor mandibles, glowing Engineer-cyan conduits,
 //     and 4 independently gimballing outrigger VTOL/ion-plasma engine nacelles — zero flying discs).
 //  3) Depth-tested 3D Keplerian elliptical orbit ribbon, safe orbital corridor, volumetric Mach-diamond ion plumes,
-//     epistemic hexagonal intercept shield, and projected 3D Periapsis (Pe) / Apoapsis (Ap) holographic markers.
+//     epistemic hexagonal intercept shield, and a vessel locator in the orbital overview.
 
 const R_PLANET_KM = 6000;
 
@@ -1052,9 +1052,6 @@ function computeKeplerOrbit(r, vr, vt, theta, incRad) {
   const periR = p / (1.0 + ecc);
   const apoR = ecc < 0.96 ? p / Math.max(0.04, 1.0 - ecc) : 4.2;
 
-  const periPos = planeToWorld(periR * Math.cos(argPeri), periR * Math.sin(argPeri));
-  const apoPos = planeToWorld(-apoR * Math.cos(argPeri), -apoR * Math.sin(argPeri));
-
   const shipPos = planeToWorld(rx, rz);
   const shipVelDir = vec3Norm(planeToWorld(vx, vz));
   const planeNormal = vec3Norm([0, ci, si]);
@@ -1066,8 +1063,6 @@ function computeKeplerOrbit(r, vr, vt, theta, incRad) {
     argPeri,
     periR,
     apoR,
-    periPos,
-    apoPos,
     shipPos,
     shipVelDir,
     planeNormal,
@@ -1235,8 +1230,6 @@ export async function initOrbitalSim3D() {
   const thrustEl = document.getElementById('sim-thrust');
   const interceptsEl = document.getElementById('sim-intercepts');
 
-  const markerPe = document.getElementById('sim-marker-pe');
-  const markerAp = document.getElementById('sim-marker-ap');
   const markerShip = document.getElementById('sim-marker-ship');
 
   const camBtns = Array.from(document.querySelectorAll('[data-cam-mode]'));
@@ -1422,6 +1415,7 @@ export async function initOrbitalSim3D() {
   canvas.addEventListener('pointermove', (e) => {
     const prev = activePointers.get(e.pointerId);
     if (!prev) return;
+    scheduleFrame();
     const dx = e.clientX - prev.x;
     const dy = e.clientY - prev.y;
     prev.x = e.clientX;
@@ -1449,13 +1443,13 @@ export async function initOrbitalSim3D() {
   canvas.addEventListener('pointercancel', endPointer);
   canvas.addEventListener('dblclick', () => setCamMode(camMode));
 
-  // Shift+Wheel or Pinch trackpad (`e.ctrlKey`) zooms 3D viewport without hijacking normal page scroll
+  // Leave ordinary scrolling and browser zoom to the page.
   canvas.addEventListener(
     'wheel',
     (e) => {
-      if (e.ctrlKey || e.shiftKey || document.activeElement === canvas) {
+      if (e.shiftKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        camZoom = Math.max(0.5, Math.min(2.6, camZoom + e.deltaY * 0.0016));
+        camZoom = Math.max(0.5, Math.min(2.6, camZoom + (e.deltaY || e.deltaX) * 0.0016));
         syncZoomUI();
       }
     },
@@ -1476,9 +1470,45 @@ export async function initOrbitalSim3D() {
     { x: 0.88, y: 0.06, z: -0.88, side: 1, fore: -1 },
   ];
 
+  // Redraw paused scenes on demand so the camera still works.
+  const pauseButton = document.getElementById('sim-pause');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches;
+  let visible = !('IntersectionObserver' in window);
+  let scheduled = false;
+
+  function scheduleFrame() {
+    if (!visible || scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(frame);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    pauseButton.textContent = paused ? 'Resume simulation' : 'Pause simulation';
+    scheduleFrame();
+  }
+  pauseButton.hidden = false;
+  pauseButton.addEventListener('click', () => setPaused(!paused));
+  motion.addEventListener('change', (event) => setPaused(event.matches));
+  const shell = canvas.closest('.sim-shell');
+  shell.addEventListener('click', scheduleFrame);
+  shell.addEventListener('input', scheduleFrame);
+  canvas.addEventListener('wheel', scheduleFrame, { passive: true });
+  window.addEventListener('resize', scheduleFrame);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      scheduleFrame();
+    }).observe(shell);
+  }
+
   function frame() {
-    const dtPhys = (1 / 60) * 0.38 * warp;
-    simTime += 1 / 60;
+    scheduled = false;
+    if (!visible) return;
+    const dt = paused ? 0 : 1 / 60;
+    const dtPhys = dt * 0.38 * warp;
+    simTime += dt;
 
     // 1. Synthesize nominal + manual + alien-override flight proposals
     const pdUr = Number(kernel.orbital_pd_radial(r, targetR, vr, vt));
@@ -1487,18 +1517,18 @@ export async function initOrbitalSim3D() {
 
     if (manualRadialFrames > 0) {
       propUr += manualRadialVal;
-      manualRadialFrames -= 1;
+      if (!paused) manualRadialFrames -= 1;
     }
     if (manualProgradeFrames > 0) {
       propUt += manualProgradeVal;
-      manualProgradeFrames -= 1;
+      if (!paused) manualProgradeFrames -= 1;
     }
 
     let rogueActive = false;
     if (spikeFrames > 0) {
       propUr = spikeUr;
       propUt = spikeUt;
-      spikeFrames -= 1;
+      if (!paused) spikeFrames -= 1;
       rogueActive = true;
     }
 
@@ -1509,17 +1539,17 @@ export async function initOrbitalSim3D() {
       actUr = Number(kernel.gated_orbital_radial(r, targetR, vr, vt, propUr));
       actUt = Number(kernel.gated_orbital_prograde(r, vt, propUt));
       if (Math.abs(actUr - propUr) > 0.12 || Math.abs(actUt - propUt) > 0.12) {
-        if (shieldFlash < 0.25) intercepts += 1;
+        if (!paused && shieldFlash < 0.25) intercepts += 1;
         shieldFlash = 1.0;
       }
     } else {
       actUr = Math.max(-2.8, Math.min(2.8, propUr));
       actUt = Math.max(-1.3, Math.min(1.3, propUt));
     }
-    shieldFlash = Math.max(0.0, shieldFlash - 0.026);
+    if (!paused) shieldFlash = Math.max(0.0, shieldFlash - 0.026);
 
     const distR = anomalyFrames > 0 ? -0.42 * Math.cos(anomalyFrames * 0.25) : 0.0;
-    if (anomalyFrames > 0) anomalyFrames -= 1;
+    if (!paused && anomalyFrames > 0) anomalyFrames -= 1;
 
     // 3. Step 2-body Keplerian physics inside Wasm32
     vr = Number(kernel.step_orb_vr(r, vr, vt, actUr, distR, dtPhys));
@@ -1532,7 +1562,7 @@ export async function initOrbitalSim3D() {
     const safe = Number(kernel.is_orbit_safe(r, orb.periR, orb.apoR)) === 1;
 
     // Record 3D wake trail
-    wakeTrail.push(orb.shipPos);
+    if (!paused) wakeTrail.push(orb.shipPos);
     if (wakeTrail.length > 110) wakeTrail.shift();
 
     // 4. Update Telemetry Readouts
@@ -1806,10 +1836,9 @@ export async function initOrbitalSim3D() {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
 
-    // --- Update Projected 3D Holographic HUD Pins (Periapsis, Apoapsis, Vessel) ---
-    const placePin = (el, worldPt, avoidPts = []) => {
-      if (!el) return null;
-      // Hide pin if occluded behind the planet sphere (R = 1.0)
+    // Only the wide orbital overview needs a locator for the distant ship.
+    if (camMode === 'orrery') {
+      const worldPt = orb.shipPos;
       const toPt = vec3Sub(worldPt, camEye);
       const distToPt = Math.hypot(toPt[0], toPt[1], toPt[2]);
       const dirToPt = vec3Scale(toPt, 1 / Math.max(1e-4, distToPt));
@@ -1819,33 +1848,18 @@ export async function initOrbitalSim3D() {
       const occluded = disc > 0 && -b - Math.sqrt(disc) > 0 && -b - Math.sqrt(disc) < distToPt;
 
       const scr = projectToScreen(viewProj, worldPt, w, h);
-      if (!scr || !scr.visible || occluded) {
-        el.style.opacity = '0';
-        return null;
+      markerShip.hidden = !scr?.visible || occluded;
+      if (!markerShip.hidden) {
+        const x = Math.max(6, Math.min(w - markerShip.offsetWidth - 14, scr.x));
+        const y = Math.max(56, Math.min(h - 28, scr.y));
+        markerShip.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       }
-      const pinW = el.offsetWidth || 88;
-      const clampedX = Math.max(6, Math.min(w - pinW - 14, scr.x));
-      let clampedY = Math.max(56, Math.min(h - 28, scr.y));
-      for (const ap of avoidPts) {
-        if (ap && Math.abs(clampedX - ap.x) < 78 && Math.abs(clampedY - ap.y) < 24) {
-          clampedY = ap.y > 90 ? ap.y - 26 : ap.y + 26;
-        }
-      }
-      el.style.opacity = '1';
-      el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`;
-      return { x: clampedX, y: clampedY };
-    };
-
-    const pePlaced = placePin(markerPe, orb.periPos);
-    const apPlaced = placePin(markerAp, orb.apoPos, [pePlaced]);
-    if (camMode === 'orrery') {
-      placePin(markerShip, orb.shipPos, [pePlaced, apPlaced]);
-    } else if (markerShip) {
-      markerShip.style.opacity = '0';
+    } else {
+      markerShip.hidden = true;
     }
 
-    requestAnimationFrame(frame);
+    if (!paused) scheduleFrame();
   }
 
-  requestAnimationFrame(frame);
+  setPaused(paused);
 }

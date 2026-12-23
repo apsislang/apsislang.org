@@ -38,7 +38,7 @@
   <meta name="twitter:description" content="Apsis is an experimental systems language with Ada/SPARK-style contracts and automated proofs. Check units, coordinate frames and memory budgets at compile time.">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
 
-  <link rel="stylesheet" href="/styles.css?v=20261220a">
+  <link rel="stylesheet" href="/styles.css?v=20261223a">
 
   <script type="application/ld+json">
     {
@@ -91,7 +91,7 @@
         <span class="brand-tag">stage-3</span>
       </a>
 
-      <nav aria-label="Primary" class="primary-nav">
+      <nav aria-label="Primary" class="primary-nav home-nav">
         <ul role="list">
           <li><a href="#design">Design</a></li>
           <li><a href="#features">Features</a></li>
@@ -106,8 +106,10 @@
       </nav>
 
       <div class="header-actions">
-        <a href="https://x.com/apsislang" class="nav-ext" target="_blank" rel="noopener noreferrer" aria-label="Apsis on X">@apsislang &nearr;</a>
-        <a href="https://github.com/apsislang/apsis" class="nav-ext" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+        <a class="nav-ext nav-x" href="https://x.com/apsislang" target="_blank" rel="noopener noreferrer" aria-label="Apsis on X" title="@apsislang on X">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M1 2h5.7L11 7.8 16 2h2.2l-6.1 7.2L19 18h-5.7l-4.7-6.3L3.2 18H1l6.6-7.7L1 2Zm3.1 1.5 10 13H16l-10-13H4.1Z"/></svg>
+        </a>
+        <a class="nav-ext" href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&nearr;</span></a>
         <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16"/>
@@ -143,6 +145,7 @@
         <ul class="nav-drawer-list" role="list">
           <li><a href="#design">Language Design</a></li>
           <li><a href="#features">Complete Feature Atlas</a></li>
+          <li><a href="#live-sim">Live simulation</a></li>
           <li><a href="#benchmarks">Native Benchmarks</a></li>
           <li><a href="#comparison">Language Comparisons &amp; Sectors</a></li>
           <li><a href="#explorer">Code Examples</a></li>
@@ -237,15 +240,15 @@
           </div>
           <div class="fact">
             <dt>Direct codegen targets</dt>
-            <dd class="fact-accent-amber">23 (CPU / Chain / BPF / GPU / QPU)</dd>
+            <dd class="fact-accent-amber">23 targets</dd>
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">75 verified (~3 ms parallel)</dd>
+            <dd class="fact-accent-emerald">76 examples verified</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">219 unit + 86 @test fns</dd>
+            <dd class="fact-accent-violet">230 Rust + 87 @test</dd>
           </div>
         </dl>
       </div>
@@ -324,7 +327,7 @@
         <header class="section-head">
           <h2>3D Exoplanet Orbit &amp; Deep-Space Epistemic Flight Deck</h2>
           <p>
-            Real-time WebGL2 3D exoplanet, atmosphere, rings, Keplerian <em>Periapsis</em>/<em>Apoapsis</em> orbit, and an articulated quad-nacelle exploratory vessel driven at 60 FPS by a <strong>7.9 KB zero-LLVM <code>wasm32</code> flight kernel</strong> compiled from <code>examples/66_orbital_safety_sim.apsis</code>. Drag to rotate 360&deg; in 3D, zoom in on the gimballing ion nacelles, or inject a rogue alien burn to test <code>Claim[f64].verify_or(...)</code>.
+            Fly a spacecraft around a ringed exoplanet. The altitude readout below the ship shows the lowest point of its orbit (<em>periapsis</em>) and the highest (<em>apoapsis</em>). Drag to rotate the camera, zoom in on the ion engines, or inject a rogue burn to test <code>Claim[f64].verify_or(...)</code>. The simulation runs a <strong>7.9 KB <code>wasm32</code> flight kernel</strong> compiled from <code>examples/66_orbital_safety_sim.apsis</code>.
           </p>
         </header>
 
@@ -332,6 +335,7 @@
           <div class="sim-stage">
             <div class="sim-stage-bar">
               <span>&#x23E3; USCSS APSIS-01 &middot; 66_orbital_safety_sim.apsis &rarr; drone_sim.wasm</span>
+              <button type="button" id="sim-pause" class="sim-cam-pill" hidden>Pause simulation</button>
               <span id="sim-hud-badge" style="color:#34d399;font-weight:600;">&#x25C8; Wasm32 Epistemic Gate ARMED &middot; 0 B Heap</span>
             </div>
 
@@ -353,13 +357,10 @@
                 </div>
               </div>
 
-              <!-- Projected 3D Holographic Orbital Pins -->
-              <div id="sim-marker-pe" class="sim-3d-pin sim-pin-pe" aria-hidden="true">&#x25C8; PERIAPSIS</div>
-              <div id="sim-marker-ap" class="sim-3d-pin sim-pin-ap" aria-hidden="true">&#x25C8; APOAPSIS</div>
-              <div id="sim-marker-ship" class="sim-3d-pin sim-pin-ship" aria-hidden="true">&#x27C1; APSIS-01</div>
+              <div id="sim-marker-ship" class="sim-pin-ship" hidden aria-hidden="true">&#x27C1; APSIS-01</div>
 
               <div class="sim-viewport-hint" aria-hidden="true">
-                Drag to orbit 360&deg; &middot; Pinch or Shift+Scroll to zoom &middot; Double-click to re-center
+                Drag to orbit 360&deg; &middot; Shift+Scroll to zoom &middot; Double-click to re-center
               </div>
             </div>
 
@@ -374,7 +375,7 @@
                 <dd id="sim-vel">6.63 km/s (e=0.09)</dd>
               </div>
               <div class="sim-metric">
-                <dt>Periapsis / Apoapsis</dt>
+                <dt>Lowest / highest altitude</dt>
                 <dd id="sim-apsis-pair">3,360 / 4,920 km</dd>
               </div>
               <div class="sim-metric">
@@ -795,14 +796,8 @@ return proposal.verify_or(
         </div>
 
         <div class="atlas-diagrams">
-          <figure class="atlas-figure">
-            <img src="/assets/diagrams/apsis-quartet.svg" alt="The Apsis Quartet: Value Exclusivity, Unified Static Physics and Geometry, Epistemic Provenance, and Linear Conservation" loading="lazy">
-            <figcaption>The Apsis Quartet &mdash; four orthogonal compile-time conservation laws from bare MMIO to frontier AI</figcaption>
-          </figure>
-          <figure class="atlas-figure">
-            <img src="/assets/diagrams/apsis-pipeline.svg" alt="Apsis Zero-LLVM Sovereign Compiler Pipeline across 23 CPU, Chain/eBPF, GPU, Quantum, WebAssembly, and ZK targets" loading="lazy">
-            <figcaption>Zero-LLVM Sovereign Pipeline &mdash; 16-byte SoA ApsisIR direct to 23 native, chain, GPU, QPU &amp; ZK targets</figcaption>
-          </figure>
+          <apsis-diagram kind="quartet"><a href="/specs/#specification">The Apsis Quartet</a></apsis-diagram>
+          <apsis-diagram kind="pipeline"><a href="/specs/#architecture">Compiler pipeline</a></apsis-diagram>
         </div>
 
         <div class="atlas-specs-cta">
@@ -1100,7 +1095,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and 23-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 71 examples in ~3&nbsp;ms in parallel.
+              optimizer, and 23-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 76 examples in parallel.
             </p>
           </details>
 
@@ -1185,7 +1180,8 @@ return proposal.verify_or(
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261221a" defer></script>
-  <script type="module" src="/app.js?v=20261222a"></script>
+  <script src="/nav.js?v=20261223a" defer></script>
+  <script type="module" src="/diagrams.js?v=20261223a"></script>
+  <script type="module" src="/app.js?v=20261223a"></script>
 </body>
 </html>

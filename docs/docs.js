@@ -42,6 +42,7 @@ const ERROR_CODES = [
   { code: 'E0209 / E0210', cat: 'Inference', summary: 'Ambiguous inferred struct literal `.{ ... }` (`E0209`) or enum shorthand `.Variant` (`E0210`) without target type context.' },
   { code: 'E0212–E0214', cat: 'Data & Broadcast', summary: 'Array destructuring `[a, b] := arr` length mismatch (`E0212`), broadcast `.+`/`.*` shape mismatch (`E0213`), or invalid struct spread `..base` (`E0214`).' },
   { code: 'E0215', cat: 'Resolution & Imports', summary: 'Unresolved standard library symbol (emits exact `import std.<mod>` hint for agents & `apsis repair`) or unverified callee inside `@total`.' },
+  { code: 'E0216', cat: 'Resolution & Imports', summary: 'Unresolved value. Check the spelling and make sure the name is defined in this scope.' },
   { code: 'E0301', cat: 'Ownership', summary: 'Use or mutation of a binding after move (`take` or `freeze(take draft)`).' },
   { code: 'E0310', cat: 'Control Flow', summary: 'Non-exhaustive `match` on enum, `Result`, or `Option`.' },
   { code: 'E0311 / E0317', cat: 'Control Flow', summary: '`break`/`continue` outside loop (`E0311`) or referencing an unknown `' + "'label" + '` (`E0317`).' },
@@ -134,7 +135,7 @@ let REF_DATA = null;
 let ACTIVE_VIEW = 'overview';
 
 function esc(s) {
-  return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
 function formatInlineCode(s) {
@@ -194,7 +195,7 @@ function renderOverview() {
 
   return `
     <div class="ref-card">
-      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> COMPILER-GENERATED REFERENCE &middot; LIVE FROM APSIS-CORE</p>
+      <p class="eyebrow">Generated from apsis-core</p>
       <h1>Apsis Developer Reference</h1>
       <p class="ref-lead">
         Complete API documentation for all <strong>${s.modules} embedded <code>std.*</code> modules</strong>, built-in types, SPARK AoRTE &amp; SMT diagnostic codes, CLI commands, 23 compilation targets, and compiler crates. Looking for a guided walkthrough first? Start with the <a href="/tour/">Tour of Apsis</a> or try the <a href="/playground/">Web Playground</a>.
@@ -220,9 +221,13 @@ function renderOverview() {
 
     <div class="ref-card">
       <h2>Standard Library Modules (A–Z by Domain)</h2>
-      <p class="ref-lead">Press <code>/</code> anywhere to fuzzy-search every function signature, type, unit, and error code.</p>
+      <p class="ref-lead">Press <code>/</code> anywhere to search every function signature, type, unit, and error code.</p>
       <div class="ref-grid-cards">${cards}</div>
     </div>`;
+}
+
+function entryKey(kind, name) {
+  return kind + '-' + encodeURIComponent(name);
 }
 
 function renderModule(mod) {
@@ -237,7 +242,7 @@ function renderModule(mod) {
       </div>`;
 
   if (mod.units.length) {
-    body += `<h3>SI Dimensional Units (${mod.units.length})</h3><div>${mod.units.map((u) => `<span class="ref-pill">unit ${esc(u)}</span>`).join('')}</div>`;
+    body += `<h3>SI Dimensional Units (${mod.units.length})</h3><div>${mod.units.map((u) => `<span class="ref-pill" id="${entryKey('unit', u)}" tabindex="-1">unit ${esc(u)}</span>`).join('')}</div>`;
   }
   if (mod.spaces.length) {
     body += `<h3>Coordinate Spaces (${mod.spaces.length})</h3><div>${mod.spaces.map((sp) => `<span class="ref-pill ok">space ${esc(sp)}</span>`).join('')}</div>`;
@@ -245,13 +250,13 @@ function renderModule(mod) {
   if (mod.types.length) {
     body += `<h3>Types &amp; Enums (${mod.types.length})</h3>`;
     for (const t of mod.types) {
-      body += `<div class="ref-item"><div class="ref-sig"><span class="kw">${esc(t.kind)}</span> <span class="fn">${esc(t.name)}</span> = ${esc(t.detail)}</div></div>`;
+      body += `<div class="ref-item" id="${entryKey('type', t.name)}" tabindex="-1"><div class="ref-sig"><span class="kw">${esc(t.kind)}</span> <span class="fn">${esc(t.name)}</span> = ${esc(t.detail)}</div></div>`;
     }
   }
   if (mod.consts.length) {
     body += `<h3>Constants (${mod.consts.length})</h3>`;
     for (const c of mod.consts) {
-      body += `<div class="ref-item"><div class="ref-sig"><span class="kw">const</span> <span class="fn">${esc(c.name)}</span>: <span class="ty">${esc(c.ty)}</span> = ${esc(c.value)}</div></div>`;
+      body += `<div class="ref-item" id="${entryKey('const', c.name)}" tabindex="-1"><div class="ref-sig"><span class="kw">const</span> <span class="fn">${esc(c.name)}</span>: <span class="ty">${esc(c.ty)}</span> = ${esc(c.value)}</div></div>`;
     }
   }
   if (mod.functions.length) {
@@ -263,7 +268,7 @@ function renderModule(mod) {
         ...f.ensures.map((e) => `<span class="ref-pill ok">ensures ${esc(e)}</span>`)
       ].join('');
       const docHtml = f.doc ? `<div class="ref-doc">${formatInlineCode(f.doc)}</div>` : '';
-      body += `<div class="ref-item"><div class="ref-sig">${highlightSig(f.sig)}</div>${docHtml}${badges ? `<div class="ref-meta">${badges}</div>` : ''}</div>`;
+      body += `<div class="ref-item" id="${entryKey('fn', f.name)}" tabindex="-1"><div class="ref-sig">${highlightSig(f.sig)}</div>${docHtml}${badges ? `<div class="ref-meta">${badges}</div>` : ''}</div>`;
     }
   }
   body += '</div>';
@@ -276,7 +281,7 @@ function renderBuiltins() {
       <h1>Built-in Types, Linear Resources &amp; Attributes</h1>
       <p class="ref-lead">Core language primitives enforced natively by <code>apsis-core</code> with zero external runtime.</p>
       <h3>Built-in Types</h3>
-      ${BUILTIN_TYPES.map((t) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(t.name)}</span> <span class="ref-pill">${esc(t.kind)}</span></div><div class="ref-meta">${esc(t.desc)}</div></div>`).join('')}
+      ${BUILTIN_TYPES.map((t) => `<div class="ref-item" id="${entryKey('builtin', t.name)}" tabindex="-1"><div class="ref-sig"><span class="fn">${esc(t.name)}</span> <span class="ref-pill">${esc(t.kind)}</span></div><div class="ref-meta">${esc(t.desc)}</div></div>`).join('')}
       <h3>Compiler Attributes</h3>
       ${BUILTIN_ATTRS.map((a) => `<div class="ref-item"><div class="ref-sig"><span class="kw">${esc(a.name)}</span></div><div class="ref-meta">${esc(a.desc)}</div></div>`).join('')}
     </div>`;
@@ -291,7 +296,7 @@ function renderErrors() {
         <table class="ref-table">
           <thead><tr><th>Code</th><th>Category</th><th>Meaning</th></tr></thead>
           <tbody>
-            ${ERROR_CODES.map((e) => `<tr><td><span class="ref-pill err">${esc(e.code)}</span></td><td data-label="Category">${esc(e.cat)}</td><td data-label="Meaning">${formatInlineCode(e.summary)}</td></tr>`).join('')}
+            ${ERROR_CODES.map((e) => `<tr id="${entryKey('error', e.code)}" tabindex="-1"><td><span class="ref-pill err">${esc(e.code)}</span></td><td data-label="Category">${esc(e.cat)}</td><td data-label="Meaning">${formatInlineCode(e.summary)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -337,39 +342,45 @@ function renderSearchResults(q) {
     for (const f of m.functions) {
       const fdoc = f.doc || '';
       if (f.name.toLowerCase().includes(needle) || f.sig.toLowerCase().includes(needle) || fdoc.toLowerCase().includes(needle)) {
-        hits.push({ kind: m.name, title: f.name, sig: f.sig, meta: fdoc || m.summary, jump: m.name });
+        hits.push({ kind: m.name, title: f.name, sig: f.sig, meta: fdoc || m.summary, jump: m.name + '/' + entryKey('fn', f.name) });
       }
     }
     for (const c of m.consts) {
       if (c.name.toLowerCase().includes(needle)) {
-        hits.push({ kind: m.name, title: c.name, sig: `const ${c.name}: ${c.ty} = ${c.value}`, meta: m.summary, jump: m.name });
+        hits.push({ kind: m.name, title: c.name, sig: `const ${c.name}: ${c.ty} = ${c.value}`, meta: m.summary, jump: m.name + '/' + entryKey('const', c.name) });
       }
     }
     for (const t of m.types) {
       if (t.name.toLowerCase().includes(needle)) {
-        hits.push({ kind: m.name, title: t.name, sig: `${t.kind} ${t.name} = ${t.detail}`, meta: m.summary, jump: m.name });
+        hits.push({ kind: m.name, title: t.name, sig: `${t.kind} ${t.name} = ${t.detail}`, meta: m.summary, jump: m.name + '/' + entryKey('type', t.name) });
       }
     }
     for (const u of m.units) {
       if (u.toLowerCase().includes(needle)) {
-        hits.push({ kind: m.name, title: `unit ${u}`, sig: `unit ${u}`, meta: m.summary, jump: m.name });
+        hits.push({ kind: m.name, title: `unit ${u}`, sig: `unit ${u}`, meta: m.summary, jump: m.name + '/' + entryKey('unit', u) });
       }
     }
   }
   for (const e of ERROR_CODES) {
     if (e.code.toLowerCase().includes(needle) || e.summary.toLowerCase().includes(needle) || e.cat.toLowerCase().includes(needle)) {
-      hits.push({ kind: 'error', title: e.code, sig: `${e.code} (${e.cat})`, meta: e.summary, jump: 'errors' });
+      hits.push({ kind: 'error', title: e.code, sig: `${e.code} (${e.cat})`, meta: e.summary, jump: 'errors/' + entryKey('error', e.code) });
     }
   }
   for (const t of BUILTIN_TYPES) {
     if (t.name.toLowerCase().includes(needle) || t.desc.toLowerCase().includes(needle)) {
-      hits.push({ kind: 'builtin', title: t.name, sig: t.name, meta: t.desc, jump: 'builtins' });
+      hits.push({ kind: 'builtin', title: t.name, sig: t.name, meta: t.desc, jump: 'builtins/' + entryKey('builtin', t.name) });
     }
   }
 
+  const rank = ({ title }) => {
+    const text = title.toLowerCase();
+    return text === needle ? 0 : text.startsWith(needle) ? 1 : text.includes(needle) ? 2 : 3;
+  };
+  hits.sort((a, b) => rank(a) - rank(b));
+
   return `
     <div class="ref-card">
-      <h2>Search Results for <code>${esc(q)}</code> (${hits.length})</h2>
+      <h2>Search results for <code>${esc(q)}</code> (${hits.length > 60 ? "first 60 of " : ""}${hits.length})</h2>
       ${
         hits.length === 0
           ? '<p class="ref-lead">No matching modules, functions, types, or error codes found.</p>'
@@ -377,10 +388,10 @@ function renderSearchResults(q) {
               .slice(0, 60)
               .map(
                 (h) => `
-          <div class="ref-item" style="cursor:pointer" data-jump="${esc(h.jump)}">
+          <a class="ref-item ref-result" href="#${esc(h.jump)}" data-jump="${esc(h.jump)}">
             <div class="ref-sig">${highlightSig(h.sig)} <span class="ref-pill">${esc(h.kind)}</span></div>
             <div class="ref-meta">${esc(h.meta)}</div>
-          </div>`
+          </a>`
               )
               .join('')
       }
@@ -404,7 +415,14 @@ function updateMobileLabel(view) {
   lbl.textContent = `Section: ${title.trim()}`;
 }
 
-function showView(view, pushHash = true) {
+function showView(fragment, pushHash = true) {
+  const [view, key] = fragment.split('/');
+  const search = document.getElementById('ref-search');
+  if (pushHash && location.hash !== '#' + fragment) {
+    if (search.value) history.replaceState({ query: search.value }, '');
+    history.pushState(null, '', '#' + fragment);
+  }
+  search.value = '';
   ACTIVE_VIEW = view;
   setActiveButton(view);
   updateMobileLabel(view);
@@ -424,17 +442,20 @@ function showView(view, pushHash = true) {
     const mod = REF_DATA.modules.find((m) => m.name === view);
     main.innerHTML = mod ? renderModule(mod) : renderOverview();
   }
-  if (pushHash) {
-    history.replaceState(null, '', view === 'overview' ? '#overview' : `#${view}`);
-  }
   bindMainActions();
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  const entry = key && document.getElementById(key);
+  if (entry && main.contains(entry)) {
+    entry.focus({ preventScroll: true });
+    entry.scrollIntoView({ block: 'center', behavior: 'instant' });
+  } else {
+    if (pushHash) main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 }
 
 function bindNavButtons() {
   document.querySelectorAll('.ref-nav-btn').forEach((btn) => {
     btn.onclick = () => {
-      document.getElementById('ref-search').value = '';
       showView(btn.dataset.view);
     };
   });
@@ -442,8 +463,9 @@ function bindNavButtons() {
 
 function bindMainActions() {
   document.querySelectorAll('[data-jump]').forEach((el) => {
-    el.onclick = () => {
-      document.getElementById('ref-search').value = '';
+    el.onclick = (e) => {
+      if (el.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+      e.preventDefault();
       showView(el.dataset.jump);
     };
   });
@@ -452,15 +474,23 @@ function bindMainActions() {
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
         btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
-      } catch (_) {}
+      } catch (_) {
+        btn.textContent = 'Copy failed';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
     };
   });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const resp = await fetch('/docs/std-reference.json?v=20261222a');
-  REF_DATA = await resp.json();
+  try {
+    const resp = await fetch('/docs/std-reference.json?v=20261222a');
+    if (!resp.ok) throw new Error('Reference unavailable');
+    REF_DATA = await resp.json();
+  } catch {
+    document.getElementById('ref-main').innerHTML = '<p role="alert">Could not load the reference. <a href="">Reload to try again</a></p>';
+    return;
+  }
   renderSidebar();
 
   const mobileToggle = document.getElementById('ref-mobile-toggle');
@@ -474,15 +504,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const search = document.getElementById('ref-search');
-  search.addEventListener('input', () => {
+  function updateSearch() {
     closeMobileSidebar();
     const q = search.value.trim();
     if (!q) {
-      showView(ACTIVE_VIEW, false);
+      showView(location.hash.slice(1) || 'overview', false);
       return;
     }
     document.getElementById('ref-main').innerHTML = renderSearchResults(q);
     bindMainActions();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  search.addEventListener('input', () => {
+    if (history.state?.query) history.replaceState(null, '');
+    updateSearch();
+  });
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.querySelector('.ref-result')?.click();
+    if (e.key === 'Escape') {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -493,6 +535,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  const initial = location.hash ? location.hash.slice(1) : 'overview';
-  showView(initial || 'overview', false);
+  function restoreView() {
+    showView(location.hash.slice(1) || 'overview', false);
+    if (history.state?.query) {
+      search.value = history.state.query;
+      updateSearch();
+    }
+  }
+  window.addEventListener('popstate', restoreView);
+  restoreView();
 });

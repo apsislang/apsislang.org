@@ -1,5 +1,5 @@
 // Apsis Language Website — Interactive Code Explorer & Copy Utilities
-import { initOrbitalSim3D } from './orbital3d.js?v=20261219g';
+import { initOrbitalSim3D } from './orbital3d.js?v=20261223a';
 
 const EXAMPLES = {
   mmio: {
@@ -426,7 +426,7 @@ for (let i = 0; i < benchTabs.length; i++) {
   const tab = benchTabs[i];
   tab.addEventListener('click', () => {
     renderBench(tab.dataset.bench);
-    tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   tab.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -437,7 +437,7 @@ for (let i = 0; i < benchTabs.length; i++) {
           : (i - 1 + benchTabs.length) % benchTabs.length;
       benchTabs[next].focus();
       renderBench(benchTabs[next].dataset.bench);
-      benchTabs[next].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      benchTabs[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   });
 }
@@ -484,7 +484,7 @@ for (let i = 0; i < tabButtons.length; i++) {
   const btn = tabButtons[i];
   btn.addEventListener('click', () => {
     renderExample(btn.dataset.example);
-    btn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   btn.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -495,7 +495,7 @@ for (let i = 0; i < tabButtons.length; i++) {
           : (i - 1 + tabButtons.length) % tabButtons.length;
       tabButtons[nextIdx].focus();
       renderExample(tabButtons[nextIdx].dataset.example);
-      tabButtons[nextIdx].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      tabButtons[nextIdx].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   });
 }
@@ -506,17 +506,21 @@ renderExample('mmio');
 const copyStatus = document.getElementById('copy-status');
 
 async function copyText(text, btn) {
+  if (btn.dataset.copying) return;
+  const original = btn.textContent;
+  btn.dataset.copying = 'true';
   try {
     await navigator.clipboard.writeText(text);
-    const orig = btn.textContent;
     btn.textContent = 'Copied';
     if (copyStatus) copyStatus.textContent = 'Copied to clipboard.';
-    setTimeout(() => {
-      btn.textContent = orig;
-    }, 1600);
   } catch {
-    btn.textContent = 'Failed';
+    btn.textContent = 'Copy failed';
+    if (copyStatus) copyStatus.textContent = 'Could not copy. Select the code and copy it manually.';
   }
+  setTimeout(() => {
+    btn.textContent = original;
+    delete btn.dataset.copying;
+  }, 1600);
 }
 
 for (const btn of document.querySelectorAll('[data-copy-target]')) {

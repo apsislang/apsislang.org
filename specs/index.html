@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css?v=20261222b">
+  <link rel="stylesheet" href="/styles.css?v=20261223a">
   <style>
     .specs-hero {
       padding: 2rem 0 1.25rem;
@@ -32,6 +32,9 @@
       justify-content: space-between;
       gap: 1rem;
       margin-bottom: 1.15rem;
+    }
+    .specs-hero-top > :first-child {
+      flex: 1 1 34rem;
     }
     .specs-kicker {
       margin: 0 0 0.35rem;
@@ -58,7 +61,7 @@
     .specs-search-box {
       position: relative;
       min-width: min(100%, 330px);
-      flex: 0 1 360px;
+      flex: 1 1 20rem;
     }
     .specs-search-input {
       width: 100%;
@@ -93,34 +96,27 @@
       pointer-events: none;
     }
 
-    /* Single-row horizontal document tablist with non-color 3px indicator (WCAG 1.4.1) */
     .specs-tablist {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0.35rem;
-      overflow-x: auto;
-      scrollbar-width: thin;
-      padding-bottom: 2px;
-      margin: 0;
+    }
+    @media (max-width: 960px) {
+      .specs-tablist { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .specs-tablist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .specs-tab {
       position: relative;
-      flex: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      min-height: 42px;
-      padding: 0.55rem 0.95rem;
-      border: 1px solid transparent;
-      border-bottom: none;
-      border-radius: var(--radius) var(--radius) 0 0;
-      background: transparent;
+      min-height: 44px;
+      padding: 0.55rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
       color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font: 600 0.92rem/1.4 var(--font-sans);
       cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.15s, background-color 0.15s;
     }
     .specs-tab:hover {
       color: var(--text);
@@ -131,32 +127,10 @@
       outline-offset: -2px;
     }
     .specs-tab[aria-selected="true"] {
-      color: var(--text);
-      background: var(--bg-elevated);
-      border-color: var(--border);
-      font-weight: 700;
-    }
-    .specs-tab[aria-selected="true"]::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      bottom: 0;
-      height: 3px;
-      background: var(--accent);
-      border-radius: 2px 2px 0 0;
-    }
-    .specs-tab-ext {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      padding: 0.08rem 0.36rem;
-      border-radius: 4px;
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-    .specs-tab[aria-selected="true"] .specs-tab-ext {
       color: var(--accent);
-      border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
+      background: var(--accent-soft);
+      border-color: currentColor;
+      box-shadow: inset 0 -2px currentColor;
     }
 
     /* Search results overlay panel */
@@ -276,8 +250,10 @@
     .specs-toc-details summary::-webkit-details-marker {
       display: none;
     }
+    .specs-toc-details[open] .specs-toc-chevron {
+      transform: rotate(180deg);
+    }
     .specs-toc-chevron {
-      display: none;
       font-family: var(--font-mono);
     }
     .specs-toc-list {
@@ -411,7 +387,6 @@
       padding-top: 1.35rem;
       border-top: 1px solid var(--border);
       line-height: 1.25;
-      scroll-margin-top: 5.5rem;
     }
     .specs-prose h2:first-child {
       margin-top: 0;
@@ -423,7 +398,6 @@
       margin: 1.55rem 0 0.5rem;
       line-height: 1.3;
       color: var(--text);
-      scroll-margin-top: 5.5rem;
     }
     .specs-prose h4 {
       font-size: 0.97rem;
@@ -551,15 +525,9 @@
       border-bottom: none;
     }
 
-    .specs-diagram-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.15rem;
-      margin: 1.25rem 0 1.5rem;
-    }
     .specs-diagram-card {
       margin: 0;
-      padding: 0.9rem;
+      padding: 1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: #0d1117;
@@ -567,15 +535,18 @@
     .specs-diagram-card img {
       display: block;
       width: 100%;
-      height: auto;
-      border-radius: 4px;
+      margin-bottom: 0.7rem;
     }
-    .specs-diagram-card figcaption {
-      margin-top: 0.55rem;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: #9fb0c6;
-      text-align: center;
+    .specs-diagram-card a {
+      color: #93c5fd;
+      margin-right: 1rem;
+      font-size: 0.93rem;
+    }
+    .specs-prose {
+      overflow-wrap: anywhere;
+    }
+    .specs-prose a:not(.specs-heading-anchor, .specs-diagram-card a) {
+      color: var(--accent);
     }
 
     @container (max-width: 560px) {
@@ -629,9 +600,15 @@
         position: static;
         max-height: none;
       }
-      .specs-toc-chevron {
-        display: inline;
+      .specs-toc-details summary {
+        min-height: 44px;
+        margin-bottom: 0;
       }
+      .specs-toc-aside {
+        padding: 0.35rem 1rem;
+      }
+      .specs-aside-links { display: none; }
+      .specs-toc-list { max-height: 50dvh; overflow-y: auto; }
       .specs-search-input {
         font-size: 1rem;
         min-height: 44px;
@@ -665,7 +642,10 @@
         </ul>
       </nav>
       <div class="header-actions">
-        <a href="/playground/" class="btn btn-primary header-cta-desktop" style="padding: 0.4rem 0.85rem; font-size: 0.84rem;">Open Playground</a>
+        <a class="nav-ext nav-x" href="https://x.com/apsislang" target="_blank" rel="noopener noreferrer" aria-label="Apsis on X" title="@apsislang on X">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M1 2h5.7L11 7.8 16 2h2.2l-6.1 7.2L19 18h-5.7l-4.7-6.3L3.2 18H1l6.6-7.7L1 2Zm3.1 1.5 10 13H16l-10-13H4.1Z"/></svg>
+        </a>
+        <a class="nav-ext" href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&nearr;</span></a>
         <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16"/>
@@ -701,6 +681,7 @@
       <div class="nav-drawer-foot">
         <a href="/playground/" class="btn btn-primary">Open Playground</a>
         <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
+        <a href="https://x.com/apsislang" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">X (@apsislang) &nearr;</a>
       </div>
     </div>
   </dialog>
@@ -709,50 +690,32 @@
     <div class="container">
       <div class="specs-hero-top">
         <div>
-          <p class="specs-kicker">Official Engineering Documents &middot; Synced from apsis/docs/</p>
-          <h1 id="specs-page-title">Specifications, Architecture, Threat Model &amp; Grammar</h1>
+          <p class="specs-kicker">Apsis documentation</p>
+          <h1 id="specs-page-title">Specifications and guides</h1>
           <p class="specs-hero-sub">
-            Rendered directly from the canonical Markdown and EBNF files in the Apsis compiler repository—covering every type rule, dual-kernel <code>.apc</code> proof certificate invariant, Stage-3 DMA/RDMA runtime boundary, and LL(k) production.
+            Browse the language rules, compiler architecture and proof system, or search all six documents from the compiler repository.
           </p>
         </div>
 
         <div class="specs-search-box">
           <label for="specs-search" class="visually-hidden">Search across all Apsis specifications</label>
-          <input id="specs-search" class="specs-search-input" type="search" placeholder="Search all 6 specs (Pose, .apc, EBNF, RoCEv2...)" autocomplete="off">
+          <input id="specs-search" class="specs-search-input" type="search" placeholder="Search all six documents" autocomplete="off">
           <span class="specs-kbd">/</span>
         </div>
       </div>
 
       <div class="specs-tablist" role="tablist" aria-label="Specification documents">
-        <button type="button" role="tab" id="tab-specification" class="specs-tab" aria-selected="true" aria-controls="specs-panel" data-doc="specification">
-          <span>Language Specification</span>
-          <span class="specs-tab-ext">SPECIFICATION.md</span>
-        </button>
-        <button type="button" role="tab" id="tab-architecture" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="architecture">
-          <span>Compiler &amp; Stage-3 Architecture</span>
-          <span class="specs-tab-ext">ARCHITECTURE.md</span>
-        </button>
-        <button type="button" role="tab" id="tab-threat-model" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="threat-model">
-          <span>Security &amp; Proof TCB</span>
-          <span class="specs-tab-ext">THREAT_MODEL.md</span>
-        </button>
-        <button type="button" role="tab" id="tab-grammar" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="grammar">
-          <span>Formal EBNF Grammar</span>
-          <span class="specs-tab-ext">GRAMMAR.ebnf</span>
-        </button>
-        <button type="button" role="tab" id="tab-tour" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="tour">
-          <span>Quickstart Guide</span>
-          <span class="specs-tab-ext">TOUR.md</span>
-        </button>
-        <button type="button" role="tab" id="tab-pitch" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="pitch">
-          <span>Why Apsis &amp; Diagrams</span>
-          <span class="specs-tab-ext">PITCH.md</span>
-        </button>
+        <button type="button" role="tab" id="tab-specification" class="specs-tab" aria-selected="true" aria-controls="specs-panel" data-doc="specification">Language spec</button>
+        <button type="button" role="tab" id="tab-architecture" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="architecture">Architecture</button>
+        <button type="button" role="tab" id="tab-threat-model" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="threat-model">Threat model</button>
+        <button type="button" role="tab" id="tab-grammar" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="grammar">Grammar</button>
+        <button type="button" role="tab" id="tab-tour" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="tour">Quickstart</button>
+        <button type="button" role="tab" id="tab-pitch" class="specs-tab" aria-selected="false" tabindex="-1" aria-controls="specs-panel" data-doc="pitch">Why Apsis</button>
       </div>
 
       <div id="specs-search-results" class="specs-search-results" role="region" aria-label="Cross-specification search results" hidden>
         <div class="specs-search-head">
-          <span id="specs-search-count">0 matches</span>
+          <span id="specs-search-count" role="status">0 matches</span>
           <button type="button" id="specs-search-clear" class="specs-search-clear">Clear (Esc)</button>
         </div>
         <ul id="specs-hit-list" class="specs-hit-list"></ul>
@@ -775,7 +738,7 @@
       <div class="specs-aside-links">
         <a href="/#features">&larr; Complete Feature Atlas</a>
         <a href="/docs/">&rarr; 37 std.* API &amp; Error Codes</a>
-        <a href="/playground/">&rarr; Live 6-Tab Wasm Playground</a>
+        <a href="/playground/">&rarr; Wasm Playground</a>
       </div>
     </aside>
 
@@ -815,7 +778,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261222b" defer></script>
-  <script type="module" src="/specs/specs.js?v=20261222b"></script>
+  <script src="/nav.js?v=20261223a" defer></script>
+  <script type="module" src="/specs/specs.js?v=20261223a"></script>
 </body>
 </html>
