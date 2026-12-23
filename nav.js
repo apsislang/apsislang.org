@@ -13,49 +13,56 @@
   const drawer = document.getElementById('nav-drawer');
 
   if (toggle && drawer && typeof drawer.showModal === 'function') {
-    const syncExpanded = (open) => {
-      toggle.setAttribute('aria-expanded', String(open));
-    };
+    // Derive the mobile menu from this page's actual links and current-page state.
+    const pages = drawer.querySelector('#drawer-pages');
+    const sections = drawer.querySelector('#drawer-sections');
+    const body = drawer.querySelector('.nav-drawer-body');
+    const firstExtra = sections.firstElementChild;
+    for (const item of document.querySelectorAll('.primary-nav li')) {
+      const copy = item.cloneNode(true);
+      if (item.classList.contains('nav-section')) sections.insertBefore(copy, firstExtra);
+      else pages.append(copy);
+    }
 
+    toggle.closest('.site-header').classList.add('drawer-ready');
     toggle.addEventListener('click', () => {
-      if (drawer.open) {
-        drawer.close();
-      } else {
-        drawer.showModal();
-        syncExpanded(true);
-      }
+      drawer.showModal();
+      body.scrollTop = 0;
+      toggle.setAttribute('aria-expanded', 'true');
     });
 
     drawer.addEventListener('close', () => {
-      syncExpanded(false);
+      toggle.setAttribute('aria-expanded', 'false');
     });
 
-    // Backdrop click dismiss (clicks outside `.nav-drawer-sheet` hit `<dialog>` directly)
-    drawer.addEventListener('click', (e) => {
-      if (e.target === drawer) {
-        drawer.close();
-      }
+    // Native dialogs handle focus containment, Escape and the close form.
+    drawer.addEventListener('click', (event) => {
+      if (event.target === drawer || event.target.closest('a[href]')) drawer.close();
     });
 
-    // Close drawer automatically when activating any in-page or cross-page link
-    drawer.querySelectorAll('a[href]').forEach((link) => {
-      link.addEventListener('click', () => {
-        if (drawer.open) drawer.close();
-      });
-    });
+    // A deliberate rightward swipe closes the panel without blocking vertical scroll.
+    let start;
+    drawer.addEventListener('touchstart', (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    drawer.addEventListener('touchend', (event) => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (dx > 80 && dx > 2 * Math.abs(dy)) drawer.close();
+      start = null;
+    }, { passive: true });
 
-    // Close modal drawer if viewport expands back to desktop layout
     window.addEventListener('resize', () => {
-      if (drawer.open && !toggle.getClientRects().length) {
-        drawer.close();
-      }
+      if (drawer.open && !toggle.getClientRects().length) drawer.close();
     });
   }
 
   // Tour page: keep `<details class="tour-toc">` expanded on desktop, collapsed by default on mobile
   const tourToc = document.querySelector('details.tour-toc');
   if (tourToc) {
-    const tocMq = window.matchMedia('(min-width: 901px)');
+    const tocMq = window.matchMedia('(min-width: 961px)');
     const syncToc = (isDesktop) => {
       tourToc.open = isDesktop;
     };

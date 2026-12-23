@@ -18,10 +18,10 @@
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
-  <link rel="stylesheet" href="/styles.css?v=20261223a">
+  <link rel="stylesheet" href="/styles.css?v=20261223b">
   <style>
     .specs-hero {
-      padding: 2rem 0 1.25rem;
+      padding-block: 2rem 1.25rem;
       border-bottom: 1px solid var(--border);
       background: linear-gradient(180deg, color-mix(in oklab, var(--bg-alt) 60%, transparent), transparent);
     }
@@ -218,7 +218,7 @@
       display: grid;
       grid-template-columns: 276px minmax(0, 1fr);
       gap: 2rem;
-      padding: 1.85rem 0 5rem;
+      padding-block: 1.85rem 5rem;
       align-items: start;
     }
     .specs-toc-aside {
@@ -594,7 +594,7 @@
       .specs-layout {
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
-        padding: 1.15rem 0 3.5rem;
+        padding-block: 1.15rem 3.5rem;
       }
       .specs-toc-aside {
         position: static;
@@ -635,6 +635,11 @@
       <nav aria-label="Primary" class="primary-nav">
         <ul role="list">
           <li><a href="/">Home</a></li>
+          <li class="nav-section"><a href="/#design">Design</a></li>
+          <li class="nav-section"><a href="/#features">Features</a></li>
+          <li class="nav-section"><a href="/#benchmarks">Benchmarks</a></li>
+          <li class="nav-section"><a href="/#comparison">Comparisons</a></li>
+          <li class="nav-section"><a href="/#targets">Targets</a></li>
           <li><a href="/tour/">Tour</a></li>
           <li><a href="/specs/" aria-current="page">Specs</a></li>
           <li><a href="/docs/">Docs</a></li>
@@ -646,7 +651,7 @@
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M1 2h5.7L11 7.8 16 2h2.2l-6.1 7.2L19 18h-5.7l-4.7-6.3L3.2 18H1l6.6-7.7L1 2Zm3.1 1.5 10 13H16l-10-13H4.1Z"/></svg>
         </a>
         <a class="nav-ext" href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&nearr;</span></a>
-        <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer">
+        <button type="button" class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16"/>
           </svg>
@@ -662,26 +667,31 @@
         <a href="/" class="brand" aria-label="Apsis Home">
           <img src="/assets/apsis-logo.svg" alt="" width="26" height="26">
           <span class="brand-name">Apsis</span>
-          <span class="brand-tag">specs</span>
         </a>
         <form method="dialog">
-          <button type="submit" class="nav-drawer-close" aria-label="Close navigation menu">&times; Close</button>
+          <button type="submit" class="nav-drawer-close" autofocus aria-label="Close navigation menu">&times; Close</button>
         </form>
       </div>
-      <nav aria-label="Mobile navigation">
-        <div class="nav-drawer-section">Pages</div>
-        <ul class="nav-drawer-list" role="list">
-          <li><a href="/">Home</a></li>
-          <li><a href="/tour/">Language Tour</a></li>
-          <li><a href="/specs/" aria-current="page">Official Specs &amp; Grammar</a></li>
-          <li><a href="/docs/">Reference Docs (37 std.*)</a></li>
-          <li><a href="/playground/">Browser Playground</a></li>
-        </ul>
-      </nav>
-      <div class="nav-drawer-foot">
-        <a href="/playground/" class="btn btn-primary">Open Playground</a>
-        <a href="https://github.com/apsislang/apsis" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">GitHub Repository &nearr;</a>
-        <a href="https://x.com/apsislang" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">X (@apsislang) &nearr;</a>
+      <div class="nav-drawer-body">
+        <nav aria-label="Mobile navigation">
+          <div>
+            <div class="nav-drawer-section">Pages</div>
+            <ul class="nav-drawer-list" id="drawer-pages" role="list"></ul>
+          </div>
+          <div>
+            <div class="nav-drawer-section">Explore Apsis</div>
+            <ul class="nav-drawer-list" id="drawer-sections" role="list">
+              <li><a href="/#live-sim">Live simulation</a></li>
+              <li><a href="/#explorer">Code examples</a></li>
+              <li><a href="/#architecture">Architecture</a></li>
+              <li><a href="/#faq">Roadmap &amp; FAQ</a></li>
+            </ul>
+          </div>
+        </nav>
+        <div class="nav-drawer-foot">
+          <a href="https://github.com/apsislang/apsis" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&nearr;</span></a>
+          <a href="https://x.com/apsislang" target="_blank" rel="noopener noreferrer">X (@apsislang) <span aria-hidden="true">&nearr;</span></a>
+        </div>
       </div>
     </div>
   </dialog>
@@ -778,7 +788,7 @@
     </div>
   </footer>
 
-  <script src="/nav.js?v=20261223a" defer></script>
+  <script src="/nav.js?v=20261223b" defer></script>
   <script type="module" src="/specs/specs.js?v=20261223a"></script>
 </body>
 </html>

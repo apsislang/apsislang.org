@@ -246,6 +246,7 @@ pre code {
 
 html:has(.nav-drawer[open]) {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* Header */
@@ -261,6 +262,7 @@ html:has(.nav-drawer[open]) {
 }
 
 .header-inner {
+  width: min(76rem, calc(100% - 2rem));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -301,17 +303,13 @@ html:has(.nav-drawer[open]) {
 .primary-nav ul {
   display: flex;
   align-items: center;
-  gap: clamp(1.4rem, 2.3vw, 2rem);
+  gap: clamp(1rem, 1.45vw, 1.35rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-nav ul {
-  gap: clamp(1rem, 1.45vw, 1.35rem);
-}
-
-.home-nav li:nth-child(6) {
+.primary-nav .nav-section + li:not(.nav-section) {
   padding-left: clamp(1rem, 1.45vw, 1.35rem);
   border-left: 1px solid var(--border-strong);
 }
@@ -355,7 +353,7 @@ html:has(.nav-drawer[open]) {
   justify-content: center;
   gap: 0.4rem;
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.4rem 0.68rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
@@ -387,7 +385,10 @@ html:has(.nav-drawer[open]) {
 .nav-drawer {
   margin: 0 0 0 auto;
   padding: 0;
-  width: min(86vw, 20.5rem);
+  width: min(89vw, 23rem);
+  overflow: hidden;
+  height: 100vh;
+  max-height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
   max-width: 100vw;
@@ -404,26 +405,56 @@ html:has(.nav-drawer[open]) {
   -webkit-backdrop-filter: blur(2px);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer[open] {
+    animation: drawer-in 180ms ease-out;
+  }
+
+  @keyframes drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+}
+
 .nav-drawer-sheet {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: calc(0.9rem + env(safe-area-inset-top, 0px))
-    calc(1.1rem + env(safe-area-inset-right, 0px))
-    calc(1.25rem + env(safe-area-inset-bottom, 0px))
-    1.15rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding-right: env(safe-area-inset-right, 0px);
+  touch-action: pan-y pinch-zoom;
 }
 
 .nav-drawer-head {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.85rem;
-  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+  padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
   border-bottom: 1px solid var(--border);
+}
+
+.nav-drawer-head .brand {
+  min-height: 44px;
+}
+
+/* Only the links scroll. Close stays within reach, even in landscape. */
+.nav-drawer-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 1rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  gap: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0.5rem;
+}
+
+.nav-drawer-body nav {
+  display: grid;
+  gap: 1rem;
+  flex: none;
 }
 
 .nav-drawer-close {
@@ -449,7 +480,7 @@ html:has(.nav-drawer[open]) {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.125rem;
 }
 
 .nav-drawer-list a {
@@ -480,7 +511,7 @@ html:has(.nav-drawer[open]) {
 }
 
 .nav-drawer-section {
-  margin: 0.85rem 0 0.3rem 0.75rem;
+  margin: 0 0 0.35rem 0.75rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
@@ -491,11 +522,27 @@ html:has(.nav-drawer[open]) {
 
 .nav-drawer-foot {
   margin-top: auto;
-  padding-top: 1rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--border);
   display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.nav-drawer-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.35rem;
+  padding-inline: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.nav-drawer-foot a:hover {
+  color: var(--accent);
 }
 
 .nav-ext {
@@ -698,7 +745,8 @@ html:has(.nav-drawer[open]) {
 
 .cmd-bar code {
   font-size: 0.82rem;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
   flex: 1;
 }
 
@@ -1952,37 +2000,119 @@ html:has(.nav-drawer[open]) {
 
 }
 
-/* The homepage has four more links than the interior pages. */
-@media (max-width: 68em) {
-  .home-nav {
+/* Tablets keep direct page links and move section and social links into Menu. */
+@media (max-width: 72em) {
+  .primary-nav .nav-section,
+  .header-actions .nav-ext {
     display: none;
   }
-  .home-nav + .header-actions .menu-toggle {
+
+  .primary-nav .nav-section + li:not(.nav-section) {
+    border: 0;
+    padding-left: 0;
+  }
+
+  .primary-nav ul {
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+
+  .drawer-ready .menu-toggle {
     display: inline-flex;
   }
 }
 
-@media (max-width: 57.5em) {
+/* Use the compact bar in portrait and on short landscape phone screens. */
+@media (max-width: 46em), (max-width: 72em) and (max-height: 32em) {
   .primary-nav {
     display: none;
   }
 
-  .menu-toggle {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 640px) {
   .header-inner {
     gap: 0.6rem;
     min-height: 56px;
   }
+}
 
-  .header-actions .nav-ext,
-  .nav-drawer-head .brand-tag {
-    display: none;
+/* Keep the links available if scripting or modal dialogs are unavailable. */
+@media (max-width: 72em) {
+  .site-header:not(.drawer-ready) {
+    position: static;
   }
 
+  .site-header:not(.drawer-ready) .header-inner,
+  .site-header:not(.drawer-ready) .primary-nav ul {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+
+  .site-header:not(.drawer-ready) .primary-nav,
+  .site-header:not(.drawer-ready) .nav-section {
+    display: block;
+  }
+}
+
+@media (max-width: 20em) {
+  .header-inner .brand-tag {
+    display: none;
+  }
+}
+
+/* Shorter links fit in pairs on portrait phones. Keep chapters full-width. */
+@media (min-width: 23em) and (min-height: 33em) {
+  #drawer-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+
+  #drawer-sections li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  #drawer-sections a {
+    height: 100%;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  #drawer-sections a:hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-height: 43em) {
+  .nav-drawer-body {
+    padding-block: 0.65rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.65rem;
+  }
+
+  .nav-drawer-body nav {
+    gap: 0.65rem;
+  }
+
+  .nav-drawer-list {
+    gap: 0;
+  }
+}
+
+@media (min-width: 36em) and (max-height: 32em) {
+  .nav-drawer {
+    width: min(86vw, 34rem);
+  }
+
+  .nav-drawer-body nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-drawer-body nav > :nth-child(n+3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
   .hero {
     padding: 1.9rem 0 2rem;
   }
@@ -2040,7 +2170,7 @@ html:has(.nav-drawer[open]) {
   .tab-btn {
     font-size: 0.74rem;
     padding: 0.36rem 0.58rem;
-    min-height: 38px;
+    min-height: 44px;
   }
 
   .code-window-bar,
@@ -2078,8 +2208,10 @@ html:has(.nav-drawer[open]) {
     flex-wrap: wrap;
     gap: 0.2rem 0.5rem;
   }
+}
 
-  /* Responsive stacked cards for 4-column target table on narrow phones */
+/* Keep the comparison matrix readable before its six columns get squeezed. */
+@media (max-width: 60em) {
   .target-table thead {
     display: none;
   }
@@ -2415,6 +2547,7 @@ html:has(.nav-drawer[open]) {
 
 .sim-slider-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
@@ -2483,6 +2616,7 @@ html:has(.nav-drawer[open]) {
 
 .sim-warp-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
