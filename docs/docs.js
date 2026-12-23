@@ -85,9 +85,9 @@ const CLI_COMMANDS = [
   { cmd: 'apsis check [path] [--json] [-e <code> | --stdin] [--lock | --frozen]', desc: 'Multi-core parallel parse, type/unit/frame/effect check, typed `?hole` (`E0523`), and `omega`/`grind`/`cc`/SMT verification with structured JSON + `help` hints (~3 ms for all 75 examples).' },
   { cmd: 'apsis add <github.com/org/pkg[@rev]> [--rev <r>] [--name <a>] | apsis fetch', desc: 'Zero-server Git package manager: clones into `.apsis/deps/` and pins `{ git, rev, sha3 }` Merkle `SHA3-256` digests in `apsis.toml` (`E0024`).' },
   { cmd: 'apsis test [path] [--json] [-e <code> | --stdin] | apsis bench | apsis fuzz', desc: 'Run `@test` suites in parallel (with `--json` / `-e` inline evaluation), measure `@bench` throughput, or run deterministic SplitMix64 `@fuzz` campaigns.' },
-  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Prove O3 byte-for-byte build determinism, exact prologue stack depth, and multi-input (`@test` + 16-vector `@fuzz`) 9-target semantic equivalence (`ApsisVM`, `x86_64`, `PE32+`, `ARM64`, `RV64`, `solana-sbpf`, `ebpf`, `evm`, `zkvm-rv64`) with a SHA3-256 seal.' },
-  { cmd: 'apsis run [file] [--json] [-e <code> | --stdin] [--native | --target all | --target <isa>]', desc: 'Run inline `-e` snippets or files on ApsisVM, natively (`--native`), or verify bit-exact agreement across all 9 CPU/sBPF/eBPF/EVM/zkVM targets (`--target all`).' },
-  { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Cross-compile to any of the 23 targets with zero LLVM/linker, translation validation, Proof-Carrying Binary cert, and C11/Swift/JNI/EVM-ABI headers.' },
+  { cmd: 'apsis verify-codegen <file.apsis>', desc: 'Check deterministic builds, stack bounds and matching results across up to 11 execution targets. Exercises `main`, `@test` and 16 input vectors per `@fuzz` function.' },
+  { cmd: 'apsis run [file] [--json] [-e <code> | --stdin] [--native | --target all | --target <isa>]', desc: 'Run inline `-e` snippets or files on ApsisVM, natively (`--native`), or compare results across up to 11 execution targets with `--target all`. Floating-point programs skip the integer-only backends.' },
+  { cmd: 'apsis build <file> --target <t> -o <out> [--prove-codegen] [--cert] [--emit-header]', desc: 'Compile for a target listed below without LLVM or an external linker. Optionally verify the output, generate a certificate or emit C11/Swift/JNI/EVM-ABI headers.' },
   { cmd: 'apsis doc <file.apsis> [-o out.md] | apsis doc --std-json [-o out.json]', desc: 'Generate proof-aware Markdown docs for a module or the live JSON reference index for all 37 `std.*` modules.' },
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
@@ -105,6 +105,8 @@ const TARGETS = [
   { name: 'freestanding-arm64', kind: 'Bare Metal', container: 'Raw ARMv8-A binary', notes: 'Reset stub (`bl main; wfi`), verified in built-in AArch64 emulator.' },
   { name: 'linux-x86_64', kind: 'Native CPU', container: 'ELF64 (EM_X86_64)', notes: 'Int + SSE2 FP64 + Linux syscalls, verified in built-in x86_64 emulator.' },
   { name: 'windows-x86_64', kind: 'Native CPU', container: 'PE32+ (.exe)', notes: 'Zero-linker Windows `.exe`, verified in built-in PE32+ emulator.' },
+  { name: 'windows-arm64', kind: 'Native CPU', container: 'ARM64 PE32+ (.exe)', notes: 'Windows console executable. The entry stub calls `main`, restores the caller’s registers and returns the result. Tested in the ARM64 emulator.' },
+  { name: 'freestanding-x86_64', kind: 'Bare Metal', container: 'Raw x86_64 binary (.bin)', notes: 'Enter at byte zero in 64-bit mode at privilege level 0 with a 16-byte-aligned stack. Enable SSE2 for floats. After `main`, the CPU loops on `hlt` with the result in `rax`.' },
   { name: 'linux-riscv64', kind: 'Native CPU', container: 'ELF64 (EM_RISCV)', notes: 'RV64IMFD Linux ELF64 (`ecall`), verified in built-in RV64 emulator.' },
   { name: 'freestanding-riscv64', kind: 'Bare Metal', container: 'Raw RV64IMFD binary', notes: 'Bare-metal RISC-V + hardware FP64, verified in built-in RV64 emulator.' },
   { name: 'solana-sbpf', kind: 'Smart Contract', container: 'ELF64 .so (EM_SBPF 0x0107)', notes: '64-bit sBPF (`r0..r10`), `entrypoint`, Murmur3-32 `sol_log_64_`, static 4,096 B per-frame limit (`E0414`), float-free (`E0433`), verified in CU-accurate sBPF VM.' },
@@ -126,7 +128,7 @@ const TARGETS = [
 const CRATES = [
   { name: 'crates/apsis-core', role: 'Frontend, Type System & Sound Deductive Verification', modules: 'lexer, parser, ast, checker, prove (vcgen, solver, kernel .apc, flow, model concurrent BFS, impact rolling-deploy skew), smt (omega / grind / cc / @lemma / AoRTE), mono (@multimethod), loader (37 std.* modules + Git deps), sha3, literals, fmt, docgen, semdiff, repair, c_import, c_lift, lockfile' },
   { name: 'crates/apsis-ir', role: '16-Byte SoA IR, O3 Optimizer, Autodiff & VM', modules: 'ir, opt (CTFE, inlining, demanded-bits mask elim, 4x diamond loop unrolling, LICM, CSE, DSE, jump-threading), autodiff (1st/2nd-order), crystallize, quantum, vm (hash-chained replay)' },
-  { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64, arm64_emu, macho, x86_64, x86_64_emu, elf, riscv64 (+ zkvm-rv64), rv64_emu, bpf (Solana sBPF + Linux eBPF + VM), evm (Cancun EVM + ABI + gas VM), wasm (wasm32 + wasip1 + wasm-contract), gpu, qasm, r1cs, bin_lift, concurrency' },
+  { name: 'crates/apsis-codegen', role: 'Zero-LLVM Multi-Target Codegen & Emulators', modules: 'regalloc (linear-scan), arm64, arm64_emu, macho, x86_64, x86_64_emu, elf, pe, riscv64 (+ zkvm-rv64), rv64_emu, bpf (Solana sBPF + Linux eBPF + VM), evm (Cancun EVM + ABI + gas VM), wasm (wasm32 + wasip1 + wasm-contract), gpu, qasm, r1cs, bin_lift, concurrency' },
   { name: 'crates/apsis-cli', role: 'Sovereign Toolchain Driver, MCP Server, Package Manager & LSP', modules: 'main (check/add/fetch/test/bench/fuzz/verify-codegen/run/build/context/doc/fmt/lift/repair/snap/audit), mcp (stdio JSON-RPC 2.0 MCP), lsp (JSON-RPC 2.0), repl, playground' },
   { name: 'crates/apsis-wasm', role: 'Zero-Dependency WebAssembly Compiler Bridge', modules: 'lib (`apsis_alloc`, `apsis_free`, `apsis_check_and_run` C-ABI JSON bridge with line diagnostics & On-Chain/BPF inspector)' }
 ];
@@ -198,13 +200,13 @@ function renderOverview() {
       <p class="eyebrow">Generated from apsis-core</p>
       <h1>Apsis Developer Reference</h1>
       <p class="ref-lead">
-        Complete API documentation for all <strong>${s.modules} embedded <code>std.*</code> modules</strong>, built-in types, SPARK AoRTE &amp; SMT diagnostic codes, CLI commands, 23 compilation targets, and compiler crates. Looking for a guided walkthrough first? Start with the <a href="/tour/">Tour of Apsis</a> or try the <a href="/playground/">Web Playground</a>.
+        Complete API documentation for all <strong>${s.modules} embedded <code>std.*</code> modules</strong>, built-in types, SPARK AoRTE &amp; SMT diagnostic codes, CLI commands, ${TARGETS.length} compilation targets, and compiler crates. Looking for a guided walkthrough first? Start with the <a href="/tour/">Tour of Apsis</a> or try the <a href="/playground/">Web Playground</a>.
       </p>
       <div class="ref-stats">
         <div class="ref-stat"><div class="ref-stat-num">${s.modules}</div><div class="ref-stat-lbl">std.* Modules</div></div>
         <div class="ref-stat"><div class="ref-stat-num">${s.functions}</div><div class="ref-stat-lbl">Stdlib Functions</div></div>
         <div class="ref-stat"><div class="ref-stat-num">${s.consts + s.units}</div><div class="ref-stat-lbl">Consts &amp; SI Units</div></div>
-        <div class="ref-stat"><div class="ref-stat-num">23</div><div class="ref-stat-lbl">Compile Targets</div></div>
+        <div class="ref-stat"><div class="ref-stat-num">${TARGETS.length}</div><div class="ref-stat-lbl">Compile Targets</div></div>
       </div>
     </div>
 
@@ -306,16 +308,17 @@ function renderErrors() {
 function renderCli() {
   return `
     <div class="ref-card">
-      <h1>CLI Toolchain &amp; 23 Compilation Targets</h1>
+      <h1>CLI Toolchain &amp; ${TARGETS.length} Compilation Targets</h1>
       <p class="ref-lead">Single zero-dependency binary: <code>apsis &lt;command&gt;</code> (or <code>cargo run -p apsis-cli -- &lt;command&gt;</code>).</p>
       <h3>CLI Commands</h3>
       ${CLI_COMMANDS.map((c) => `<div class="ref-item"><div class="ref-sig"><span class="fn">${esc(c.cmd)}</span></div><div class="ref-meta">${formatInlineCode(c.desc)}</div></div>`).join('')}
-      <h3>23 Compilation Targets (Zero-LLVM)</h3>
-      <div class="ref-table-wrap" tabindex="0" role="region" aria-label="23 compilation targets">
+      <h3 id="targets" tabindex="-1">${TARGETS.length} Compilation Targets (Zero-LLVM)</h3>
+      <p>Build with <code>apsis build main.apsis --target &lt;name&gt;</code>. For <code>windows-arm64</code> and <code>freestanding-x86_64</code>, use <code>fn main() -&gt; i64</code> without printing, filesystem calls or command-line arguments. Open the <a href="/playground/#contracts">throttle example</a> and select <strong>Native ISA</strong> to see both emulators return 100.</p>
+      <div class="ref-table-wrap" tabindex="0" role="region" aria-label="${TARGETS.length} compilation targets">
         <table class="ref-table">
           <thead><tr><th>Target</th><th>Class</th><th>Container</th><th>Capabilities</th></tr></thead>
           <tbody>
-            ${TARGETS.map((t) => `<tr><td><code>${esc(t.name)}</code></td><td data-label="Class">${esc(t.kind)}</td><td data-label="Container">${esc(t.container)}</td><td data-label="Capabilities">${formatInlineCode(t.notes)}</td></tr>`).join('')}
+            ${TARGETS.map((t) => `<tr id="${entryKey('target', t.name)}" tabindex="-1"><td><code>${esc(t.name)}</code></td><td data-label="Class">${esc(t.kind)}</td><td data-label="Container">${esc(t.container)}</td><td data-label="Capabilities">${formatInlineCode(t.notes)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -361,6 +364,11 @@ function renderSearchResults(q) {
       }
     }
   }
+  for (const t of TARGETS) {
+    if ([t.name, t.container, t.kind].some((value) => value.toLowerCase().includes(needle))) {
+      hits.push({ kind: 'target', title: t.name, sig: t.name, meta: `${t.kind} · ${t.container}`, jump: 'cli/' + entryKey('target', t.name) });
+    }
+  }
   for (const e of ERROR_CODES) {
     if (e.code.toLowerCase().includes(needle) || e.summary.toLowerCase().includes(needle) || e.cat.toLowerCase().includes(needle)) {
       hits.push({ kind: 'error', title: e.code, sig: `${e.code} (${e.cat})`, meta: e.summary, jump: 'errors/' + entryKey('error', e.code) });
@@ -383,7 +391,7 @@ function renderSearchResults(q) {
       <h2>Search results for <code>${esc(q)}</code> (${hits.length > 60 ? "first 60 of " : ""}${hits.length})</h2>
       ${
         hits.length === 0
-          ? '<p class="ref-lead">No matching modules, functions, types, or error codes found.</p>'
+          ? '<p class="ref-lead">No matching modules, functions, types, targets or error codes found.</p>'
           : hits
               .slice(0, 60)
               .map(

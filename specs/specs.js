@@ -1,4 +1,4 @@
-import '/diagrams.js?v=20261223a';
+import '/diagrams.js?v=20261223c';
 
 // Official Apsis Markdown & EBNF Specification Reader (`/specs/specs.js`)
 // Zero external dependencies; HTML-escapes all raw source text prior to token formatting.
@@ -458,7 +458,7 @@ function indexDocumentForSearch(doc, rawText, toc) {
 async function preloadAllDocs() {
   await Promise.all(
     DOCS.map(async (doc) => {
-      const res = await fetch(`/specs/content/${doc.file}`);
+      const res = await fetch(`/specs/content/${doc.file}?v=20261223c`);
       if (!res.ok) throw new Error(`HTTP ${res.status} loading ${doc.file}`);
       const rawText = await res.text();
       const rendered =

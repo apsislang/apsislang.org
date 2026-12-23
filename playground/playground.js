@@ -370,7 +370,7 @@ fn main() -> i64 {
     file: 'examples/71_agent_native_workflow.apsis',
     code: `/* Agent-Native Polyglot Ergonomics:
    Rust/TS/Go muscle-memory forms (pub, struct, use, ::, #[total], let, &self/&mut self, /* ... */)
-   + implicit tail-expression returns compile identically across all 23 targets! */
+   + implicit tail-expression returns share one parser across all 25 targets. */
 use std::chain::{lamports_mint, lamports_split, lamports_settle}
 
 pub enum AgentStage { Sketch, Verify, Ship }
@@ -1084,7 +1084,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261222a');
+    const resp = await fetch('/assets/apsis.wasm?v=20261223c');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -1234,11 +1234,11 @@ function runClientFallback(src) {
   // Known preset exact results or simple main() arithmetic evaluation
   let resultLine = '';
   if (src.includes('apply_ledger_transfer') && src.includes('safe_accel(120, 4, 9999)')) {
-    resultLine = '\n$ apsis run --target all\n  ✓ vm / x86_64 / win64 / arm64 / riscv64 -> 63 (bit-exact)';
+    resultLine = '\nExpected example result: 63';
   } else if (src.includes('factorial(5)') && src.includes('classify_temp(25)')) {
-    resultLine = '\n$ apsis run --target all\n  ✓ vm / x86_64 / win64 / arm64 / riscv64 -> 125 (bit-exact)';
+    resultLine = '\nExpected example result: 125';
   } else if (src.includes('11520 << 1')) {
-    resultLine = '\n$ apsis run --target all\n  ✓ vm / x86_64 / win64 / arm64 / riscv64 -> 285185 (bit-exact)';
+    resultLine = '\nExpected example result: 285185';
   }
 
   const fns = (src.match(/\bfn\s+\w+/g) || []).length;
@@ -1461,7 +1461,7 @@ function initPlayground() {
           `✓ Verified (${res.types} types, ${res.functions} fns, ${res.contracts} contracts, ${res.units} units, ${res.spaces} spaces) in ${dt} ms\n` +
           (res.stdout ? `\nstdout:\n${res.stdout}\n` : '') +
           `\nmain() -> ${res.result}\n\n` +
-          `Tip: switch tabs above to inspect live O3 ApsisIR, ARM64/x86_64/RV64 machine code, Solana sBPF / Linux eBPF / Ethereum EVM / PolkaVM bytecode, WebGPU WGSL / NVIDIA PTX 8.0, OpenQASM 3.0 / R1CS, and SMT-LIB2 proofs.`;
+          `Tip: switch tabs above to inspect live O3 ApsisIR, native code including Windows ARM64 and bare-metal x86_64, Solana sBPF / Linux eBPF / Ethereum EVM / PolkaVM bytecode, WebGPU WGSL / NVIDIA PTX 8.0, OpenQASM 3.0 / R1CS, and SMT-LIB2 proofs.`;
         lastViews = {
           run: runText,
           ir: res.ir || runText,

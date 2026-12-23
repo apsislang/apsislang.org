@@ -7,14 +7,14 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
   <title>Tour of Apsis | Quickstart, Syntax, Omega/SPARK Proofs, Units &amp; Comptime</title>
-  <meta name="description" content="Guided Tour of Apsis: quickstart, syntax, Mutable Value Semantics, SI units, 3D Pose frames, automated omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx &amp; ~Lamports conservation, comptime CTFE, and 23 native/On-Chain/eBPF/GPU/Wasm/QPU/ZK targets.">
+  <meta name="description" content="Guided Tour of Apsis: quickstart, syntax, Mutable Value Semantics, SI units, 3D Pose frames, automated omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx &amp; ~Lamports conservation, comptime CTFE, and 25 native/On-Chain/eBPF/GPU/Wasm/QPU/ZK targets.">
   <link rel="canonical" href="https://apsislang.org/tour/">
   <link rel="icon" type="image/svg+xml" href="/assets/apsis-logo.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://apsislang.org/tour/">
   <meta property="og:title" content="Tour of Apsis | Guided Language Walkthrough">
-  <meta property="og:description" content="Learn Apsis: zero-GC, zero-LLVM systems &amp; intelligence language with static units, 3D frames, omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx / ~Lamports, and 23 targets.">
+  <meta property="og:description" content="Learn Apsis: zero-GC, zero-LLVM systems &amp; intelligence language with static units, 3D frames, omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx / ~Lamports, and 25 targets.">
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
@@ -367,7 +367,7 @@
           <li><a href="#tx">6. Linear ~Tx Transactions</a></li>
           <li><a href="#physics">7. Units, Frames &amp; Epistemic AI</a></li>
           <li><a href="#transducers">8. Transducers, Bitstrings &amp; calc</a></li>
-          <li><a href="#targets">9. 23 Targets &amp; Stdlib</a></li>
+          <li><a href="#targets">9. 25 Targets &amp; Stdlib</a></li>
         </ul>
       </details>
     </aside>
@@ -377,7 +377,7 @@
         <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 76 GOLDEN EXAMPLES</p>
         <h1>Tour of Apsis</h1>
         <p>
-          <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 23 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
+          <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 25 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
         </p>
 <pre><code># Install prebuilt binary in one line (macOS ARM64 / Linux x86_64 &amp; ARM64) or via Homebrew
 curl -fsSL https://apsislang.org/install.sh | sh
@@ -387,7 +387,7 @@ git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
 cargo run -p apsis-cli -- check examples --lock
 cargo run -p apsis-cli -- test examples
 
-# Prove O3 byte-determinism &amp; 9-target machine-code equivalence (CPU + Solana sBPF + Linux eBPF + EVM + zkVM)
+# Prove O3 byte-determinism &amp; 11-target machine-code equivalence (CPU + Solana sBPF + Linux eBPF + EVM + zkVM)
 cargo run -p apsis-cli -- verify-codegen examples/70_solana_ebpf_evm_and_chain.apsis</code></pre>
       </section>
 
@@ -536,13 +536,16 @@ pkt := &lt;&lt;4:4, 5:4, 0:8, 60:16&gt;&gt;
       </section>
 
       <section id="targets" class="docs-section">
-        <h2>9. 23 Compilation Targets &amp; 37 Standard Library Modules</h2>
+        <h2>9. 25 Compilation Targets &amp; 37 Standard Library Modules</h2>
         <p>
           <strong>O3 Optimizer &amp; Codegen:</strong> CTFE, leaf + multi-block inlining, demanded-bits recurrence mask elimination, Known-Zero-Bits &amp; 64-bit ARMv8-A <code>DecodeBitMasks</code> immediates, 4-wide Kogge-Stone affine ring parallelization, 4&times; diamond loop unrolling, exact-dominance LICM, store-to-load forwarding, CSE, DSE, batched <code>~Arena</code> coalescing, and Poletto&ndash;Sarkar linear-scan register allocation.
         </p>
         <p>
-          <strong>23 Targets:</strong> <code>macos-arm64</code>, <code>ios-arm64</code>, <code>linux-arm64</code>, <code>android-arm64</code>, <code>freestanding-arm64</code>, <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>linux-riscv64</code>, <code>freestanding-riscv64</code>, <code>solana-sbpf</code>, <code>ebpf</code>, <code>evm</code>, <code>zkvm-rv64</code>, <code>wasm-contract</code>, <code>wasm32</code>, <code>wasip1</code>, <code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code>, <code>qasm3</code>, <code>qir</code>, <code>r1cs</code>.
+          <strong>25 Targets:</strong> <code>macos-arm64</code>, <code>ios-arm64</code>, <code>linux-arm64</code>, <code>android-arm64</code>, <code>freestanding-arm64</code>, <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>windows-arm64</code>, <code>freestanding-x86_64</code>, <code>linux-riscv64</code>, <code>freestanding-riscv64</code>, <code>solana-sbpf</code>, <code>ebpf</code>, <code>evm</code>, <code>zkvm-rv64</code>, <code>wasm-contract</code>, <code>wasm32</code>, <code>wasip1</code>, <code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code>, <code>qasm3</code>, <code>qir</code>, <code>r1cs</code>.
         </p>
+        <p>Compile the same program for Windows ARM64 and bare-metal x86_64. Both targets accept a parameterless <code>main</code> without host I/O. Check the <a href="/docs/#cli/targets">target reference</a> for loader requirements.</p>
+<pre><code>apsis build examples/47_selfhost_stage2_and_simd.apsis --target windows-arm64 -o simd.exe
+apsis build examples/47_selfhost_stage2_and_simd.apsis --target freestanding-x86_64 -o simd.bin</code></pre>
         <p>
           <strong>37 Embedded <code>std.*</code> Modules:</strong> <code>std.core</code>, <code>std.math</code>, <code>std.bits</code>, <code>std.simd</code>, <code>std.text</code>, <code>std.vec</code>, <code>std.arena</code>, <code>std.units</code>, <code>std.space</code>, <code>std.orbit</code>, <code>std.safety</code>, <code>std.control</code>, <code>std.aviation</code>, <code>std.launch</code>, <code>std.rail</code>, <code>std.medical</code>, <code>std.enterprise</code>, <code>std.crypto</code>, <code>std.quantum</code>, <code>std.tx</code>, <code>std.chain</code>, <code>std.bpf</code>, <code>std.os</code>, <code>std.sync</code>, <code>std.io</code>, <code>std.net</code>, <code>std.dsp</code>, <code>std.optim</code>, <code>std.nn</code>, <code>std.world</code>, <code>std.db</code>, <code>std.arrow</code>, <code>std.dist</code>, <code>std.ui</code>, <code>std.fin</code>, <code>std.bio</code>, <code>std.chem</code>.
         </p>

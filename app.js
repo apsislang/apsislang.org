@@ -27,15 +27,7 @@ fn configure_uart(div: u16) -> UartControlReg {
     output: `$ apsis check examples/01_uart_mmio.apsis
 ✓ Layout verified: UartControlReg (32 bits, 0 overlap, align 4)
 ✓ Profile verified: @profile(freestanding) (0 OS runtime bytes)
-✓ Envelope verified: wcet <= 25_us, max_heap == 0_B
-
-$ apsis run examples/01_uart_mmio.apsis --target all
-  ✓ vm                   -> 262401 (0.04 ms)
-  ✓ linux-x86_64         -> 262401 (0.00 ms)
-  ✓ windows-x86_64       -> 262401 (0.00 ms)
-  ✓ freestanding-arm64   -> 262401 (0.00 ms)
-  ✓ freestanding-riscv64 -> 262401 (0.00 ms)
-✓ Bit-exact agreement across all 5 targets`
+✓ Envelope verified: wcet <= 25_us, max_heap == 0_B`
   },
   epistemic: {
     filename: 'examples/02_epistemic_triage.apsis',
@@ -145,12 +137,15 @@ $ apsis build examples/08_gpu_shader_kernel.apsis --target wgsl  -o spring.wgsl
 ✓ Termination variant verified: decreases n - i
 
 $ apsis run examples/40_match_guards_loop_invariants_ghost_blocks.apsis --target all
-  ✓ vm / linux-x86_64 / windows-x86_64 / arm64 / riscv64 -> 82 (3.9 ms)`
+  ✓ vm / linux-x86_64 / windows-x86_64 / windows-arm64 -> 82
+  ✓ freestanding-arm64 / freestanding-x86_64 / freestanding-riscv64 -> 82
+  ✓ solana-sbpf / linux-ebpf / evm / zkvm-rv64 -> 82
+✓ Bit-exact agreement across all 11 targets: 82`
   },
   orbit: {
     filename: 'examples/33_satellite_orbit_ccsds.apsis',
     badge: 'NASA Class A · ECSS Cat B',
-    note: 'Real orbital vis-viva LEO→GEO Hohmann transfer, B-dot detumbling, CCSDS 133.0-B-2 telemetry framing + CRC-16, and radiation-hardened TMR star-tracker voting — verified identically across 5 ISAs.',
+    note: 'Real orbital vis-viva LEO→GEO Hohmann transfer, B-dot detumbling, CCSDS 133.0-B-2 telemetry framing + CRC-16, and radiation-hardened TMR star-tracker voting — verified across seven execution targets.',
     code: `import std.orbit
 import std.safety
 
@@ -177,17 +172,19 @@ fn pack_ccsds_telemetry_frame(apid: i64, seq: i64, payload: i64) -> i64 {
 ✓ Zero-heap, acyclic call graph, strict determinism verified
 
 $ apsis run examples/33_satellite_orbit_ccsds.apsis --target all
-  ✓ vm                   -> 18585 (0.06 ms)
-  ✓ linux-x86_64         -> 18585 (0.00 ms)
-  ✓ windows-x86_64       -> 18585 (0.00 ms)
-  ✓ freestanding-arm64   -> 18585 (0.00 ms)
-  ✓ freestanding-riscv64 -> 18585 (0.00 ms)
-✓ Bit-exact agreement across all 5 targets`
+  ✓ vm                     -> 18585
+  ✓ linux-x86_64           -> 18585
+  ✓ windows-x86_64         -> 18585
+  ✓ freestanding-arm64     -> 18585
+  ✓ freestanding-riscv64   -> 18585
+  ✓ windows-arm64          -> 18585
+  ✓ freestanding-x86_64    -> 18585
+✓ Bit-exact agreement across all 7 targets: 18585`
   },
   comptime: {
     filename: 'examples/47_selfhost_stage2_and_simd.apsis',
     badge: 'CTFE · Linear-Scan ARM64 · std.simd',
-    note: 'const fn and comptime blocks fold at compile time via ApsisIR CTFE; hot locals allocate to ARM64 x19..x26 registers with exact-dominance LICM and bit-exact 5-ISA agreement.',
+    note: 'const fn and comptime blocks fold at compile time via ApsisIR CTFE; hot locals allocate to ARM64 x19..x26 registers with exact-dominance LICM and identical results across seven execution targets.',
     code: `import std.simd
 
 const fn arm64_movz(rd: i64, imm16: i64) -> i64 {
@@ -214,12 +211,14 @@ fn main() -> i64 {
 ✓ Executed natively on macos-arm64 (native Mach-O) (33292 bytes) -> exit 91
 
 $ apsis run examples/47_selfhost_stage2_and_simd.apsis --target all
-  ✓ vm                   -> 91 (0.16 ms)
-  ✓ linux-x86_64         -> 91 (0.00 ms)
-  ✓ windows-x86_64       -> 91 (0.00 ms)
-  ✓ freestanding-arm64   -> 91 (0.00 ms)
-  ✓ freestanding-riscv64 -> 91 (0.00 ms)
-✓ Bit-exact agreement across all 5 targets: 91`
+  ✓ vm                     -> 91
+  ✓ linux-x86_64           -> 91
+  ✓ windows-x86_64         -> 91
+  ✓ freestanding-arm64     -> 91
+  ✓ freestanding-riscv64   -> 91
+  ✓ windows-arm64          -> 91
+  ✓ freestanding-x86_64    -> 91
+✓ Bit-exact agreement across all 7 targets: 91`
   },
   prove: {
     filename: 'examples/75_beyond_spark_dafny_blood_dovy.apsis',
