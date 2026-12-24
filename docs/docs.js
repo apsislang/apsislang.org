@@ -93,6 +93,10 @@ const CLI_COMMANDS = [
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
   { cmd: 'apsis bindgen <header.h | record.cpy> [-I dir] [--encoding code] [--lrecl 80] [-o record.apsis]', desc: 'Import C11 declarations or flat COBOL copybooks. The Apsis record holds decoded values. Comments describe source byte offsets and decimal scales.' },
+  { cmd: 'apsis job <job.jcl | main.cbl | main.apsis> [--program NAME=file] [--load module.cbl:OUTPUT] [--catalog path]', desc: 'Run a local job. Bind EXEC programs and dynamic CALL targets explicitly. JCL DD names identify local datasets. Indexed COBOL, CICS file requests and a numeric SQL subset share a temporary or persistent catalog.' },
+  { cmd: 'apsis ksds <import | export> NAME file --catalog path [--lrecl N --key-width K]', desc: 'Import fixed-length logical records with a leading numeric key, or export them in key order. Preserve packed fields and EBCDIC bytes.' },
+  { cmd: 'apsis job main.cbl --db2 ALIAS', desc: 'Opt in to a real Db2 CLP connection for SQL-only jobs. This may commit changes. Requires a configured client and existing tables.' },
+  { cmd: 'apsis job --submit-zowe job.jcl', desc: 'Submit the original deck to JES with the configured Zowe CLI profile. This is a live operation. Check the job output for step results.' },
   { cmd: 'apsis transcode <in> --from 500 --to utf8 -o <out>', desc: 'Convert text between UTF-8 and IBM 037, 500, 1047, 1140 and 1148. Keep COMP-3 bytes out of text conversion.' },
   { cmd: 'apsis lift <file.c | file.cob | file.cbl | binary> [--result FIELD] [--verify] [--link file.cbl:OUTPUT] [--data-encoding code] [-o out.apsis]', desc: 'Translate C11, supported binaries or scalar numeric COBOL. For COBOL, select one output and compare the Apsis VM with a decimal evaluator on sample inputs. Use -I for COPY directories and --link for static CALL. Fixed sequential file jobs use OPEN, READ, WRITE and CLOSE. Test file jobs on fixtures without --verify.' },
   { cmd: 'apsis build <file> --board qemu-virt [--rom weights.bin] [--require-proof] -o apsis-virt.bin', desc: 'Build bootable RV64 firmware with optional embedded model data up to 96 MiB. Use fn main() -> i64 without host I/O. Boot with qemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin. The firmware prints the result over serial and shuts down.' },
@@ -496,7 +500,7 @@ function bindMainActions() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const resp = await fetch('/docs/std-reference.json?v=20261224h');
+    const resp = await fetch('/docs/std-reference.json?v=20261224i');
     if (!resp.ok) throw new Error('Reference unavailable');
     REF_DATA = await resp.json();
   } catch {

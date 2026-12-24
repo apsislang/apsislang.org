@@ -261,7 +261,7 @@
         content: none;
       }
     }
-    #story-form:not([hidden]) {
+    :is(#story-form, #job-form):not([hidden]) {
       display: flex;
       align-items: end;
       flex-wrap: wrap;
@@ -271,9 +271,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
-    #story-form label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
-    #story-form label:first-child { flex: 1 1 15rem; }
-    #story-form input {
+    :is(#story-form, #job-form) label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
+    :is(#story-form, #job-form) label:first-child { flex: 1 1 15rem; }
+    :is(#story-form, #job-form) :is(input, select) {
       min-width: 0;
       border: 1px solid var(--border);
       border-radius: .45rem;
@@ -282,9 +282,11 @@
       color: var(--text);
       background: var(--bg);
     }
-    #story-form output { flex-basis: 100%; }
-    #story-form output:empty { display: none; }
-    #tinystories, #cobol { scroll-margin-top: 6rem; }
+    :is(#story-form, #job-form) output { flex-basis: 100%; }
+    :is(#story-form, #job-form) output:empty { display: none; }
+    #tinystories, #cobol, #mainframe { scroll-margin-top: 6rem; }
+    #job-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #job-form select { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -605,7 +607,26 @@ apsis lift examples/cobol/settle.cbl --result CLOSING-CHF --verify -o settle.aps
         <pre><code>apsis lift examples/cobol/monthly.cbl --link examples/cobol/settle.cbl:closing-chf --result closing-chf --verify -o monthly.apsis
 apsis run monthly.apsis</code></pre>
         <p>The <a href="https://github.com/apsislang/apsis/blob/main/examples/cobol/batch.cbl">batch job</a> reads fixed-length records, checks packed decimals and writes balances. Use <code>--data-encoding 1148</code> for EBCDIC digits. For 80-byte IBM 500 source records, use <code>--encoding 500 --lrecl 80</code>. Convert text separately with <code>apsis transcode</code> using IBM 037, 500, 1047, 1140 or 1148. Never transcode a whole record containing packed binary amounts.</p>
-        <p>These are source migration tools. Dynamic linkage, VSAM, CICS, Db2 and JCL require separate integration. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#batch-files-and-ebcdic">record layout and file limits</a>.</p>
+        <h3 id="mainframe">Run a COBOL payment job</h3>
+        <p>Start with CHF 500.00 and choose a debit. The job charges CHF 0.50 for a positive debit. It reads a keyed account, calls a settlement module chosen at runtime, writes a posting and compares the two balances. Try a duplicate posting to see the second payment roll back.</p>
+        <form id="job-form" hidden>
+          <label>Debit in CHF<input type="number" name="debit" value="125.00" step="0.01" min="0" max="499.50" required></label>
+          <label>Scenario<select name="scenario">
+            <option value="0">Normal payment</option>
+            <option value="1">Missing module</option>
+            <option value="2">Duplicate posting</option>
+          </select></label>
+          <button type="submit" class="btn btn-primary">Run job</button>
+        </form>
+        <pre id="job-output" aria-live="polite" hidden></pre>
+        <p>The WebAssembly compiler translates and runs the <a href="https://github.com/apsislang/apsis/blob/main/examples/cobol/accounts.jcl">JCL example</a> locally. Each run gets a fresh in-memory catalog. The demo uses a subset of VSAM keyed records, CICS file commands and Db2 SQL. No banking system or mainframe receives your input.</p>
+        <p>To reproduce the normal payment from the compiler repository, run the following command.</p>
+        <pre><code>apsis job examples/cobol/accounts.jcl \
+  --program INIT=examples/cobol/init.cbl \
+  --program PAYMENT=examples/cobol/pay.cbl \
+  --program CHECKBAL=examples/cobol/audit.cbl \
+  --load examples/cobol/settle.cbl:closing-chf</code></pre>
+        <p>See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#mainframe-jobs">job guide</a> for supported syntax, KSDS unload files, local transaction boundaries and optional Db2 CLP and Zowe connections. Apsis does not emulate a full z/OS installation.</p>
         <h3>Standard library tests</h3>
         <p>Every one of the 483 library functions has a named unit test. Open the tests from any <a href="/docs/">module page</a> or try <a href="/playground/#std.bank">bank limits</a>, <a href="/playground/#std.qrbill">Swiss QR references</a>, <a href="/playground/#std.security">access decisions</a> and <a href="/playground/#std.inference">inference budgets</a>. Run all 64 suites locally with <code>apsis test std</code>.</p>
         <p>
@@ -635,6 +656,7 @@ apsis run monthly.apsis</code></pre>
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
+  <script type="module" src="/tour/job.mjs?v=20261224i"></script>
   <script type="module" src="/tour/story.mjs?v=20261224h"></script>
 </body>
 </html>
