@@ -33,7 +33,7 @@ if (typeof document !== 'undefined') {
     button.disabled = true;
     out.textContent = 'Compiling and running locally…';
     try {
-      engines ??= await Promise.all([load('/assets/apsis.wasm?v=20261224l'), load('/assets/zlab.wasm?v=20261224m')]);
+      engines ??= await Promise.all([load('/assets/apsis.wasm?v=20261224l'), load('/assets/zlab.wasm?v=20261224n')]);
       const { mode, amount, scenario } = form.elements;
       out.textContent = simulate(...engines, Number(mode.value), amount.value.trim(), Number(scenario.value));
     } catch (error) {
