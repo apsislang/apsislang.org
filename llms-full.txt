@@ -1,6 +1,6 @@
 # Apsis Programming Language — Full Coding Agent Reference (`llms-full.txt`, v0.4.0)
 
-> Self-contained grammar, type system, sound deductive verification (`apsis prove` / `model` / `impact`), 64-module `std.*` index, 25-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
+> Self-contained grammar, type system, sound deductive verification (`apsis prove` / `model` / `impact`), 64-module `std.*` index, 26-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
 
 ---
 
@@ -47,8 +47,9 @@ apsis shard file.apsis --link ib-ndr --simulate --json         # @shard(tp, dp) 
 apsis daemon serve --load file.apsis --metrics 127.0.0.1:9464  # apsisd: RCU @crystallize hot-swap + conformal drift telemetry
 ```
 
-### 25 compilation targets
+### 26 compilation targets
 
+- Experimental IBM Z [object builder](https://apsislang.org/tour/#zos) — `zos-s390x` emits AMODE 31 GOFF for integer programs in the Rust compiler. IBM binder required. Host validation pending.
 - Desktop and mobile: `macos-arm64`, `ios-arm64`, `android-arm64`, `linux-arm64`, `linux-x86_64`, `linux-riscv64`, `windows-x86_64`, `windows-arm64`
 - Bare metal: `freestanding-arm64`, `freestanding-x86_64`, `freestanding-riscv64`
 - Web and WASI: `wasm32`, `wasip1`

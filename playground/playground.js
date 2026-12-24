@@ -529,6 +529,37 @@ fn main() -> i64 {
     return percent(105)
 }`
   },
+  zos: {
+    file: 'examples/88_zos_reconcile.apsis',
+    code: `// AMODE 31 batch smoke test. Return a job step status, not a balance.
+// Monetary inputs and the control total are in rappen.
+fn reconcile(opening: i64, payment: i64, count: i64, expected: i64) -> i64 {
+    if count < 0 || count > 1000 || payment < 0 { return 12 }
+    mut balance := opening
+    for i in 0..count {
+        if payment > balance { return 8 }
+        balance -= payment
+    }
+    if balance != expected { return 4 }
+    return 0
+}
+
+fn main() -> i64 {
+    return reconcile(50000, 12550, 3, 12350)
+}
+
+@test
+fn test_batch_status() -> bool {
+    return main() == 0 && reconcile(50000, 12550, 3, 12351) == 4 &&
+        reconcile(50000, 12550, 4, 0) == 8
+}
+
+@test
+fn test_batch_limits() -> bool {
+    return reconcile(1, 0, 1000, 1) == 0 &&
+        reconcile(1, 0, 1001, 1) == 12 && reconcile(1, -1, 1, 2) == 12
+}`
+  },
   monthly: {
     file: 'examples/87_monthly_payments.apsis',
     code: `// Lifted from MONTHLY. Numeric values are scaled integers.
@@ -1022,7 +1053,7 @@ fn main() -> i64 {
     file: 'examples/71_agent_native_workflow.apsis',
     code: `/* Agent-Native Polyglot Ergonomics:
    Rust/TS/Go muscle-memory forms (pub, struct, use, ::, #[total], let, &self/&mut self, /* ... */)
-   + implicit tail-expression returns share one parser across all 25 targets. */
+   + implicit tail-expression returns share one parser across all 26 targets. */
 use std::chain::{lamports_mint, lamports_split, lamports_settle}
 
 pub enum AgentStage { Sketch, Verify, Ship }
@@ -1736,7 +1767,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224i');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224j');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});

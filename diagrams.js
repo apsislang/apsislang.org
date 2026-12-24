@@ -39,7 +39,7 @@ const diagrams = {
       { title: 'Parse', code: 'apsis-core', text: 'Read Apsis source, resolve imports and validate literals. Import C declarations without Clang.' },
       { title: 'Verify', code: 'apsis-core · prove', text: 'Check types, ownership and effects. Prove contracts and check memory and execution limits.' },
       { title: 'Optimize', code: 'apsis-ir', text: 'Lower the program to 16-byte ApsisIR instructions, optimize loops and generate derivatives.' },
-      { title: 'Emit', code: 'apsis-codegen', text: 'Generate code directly for 25 targets, including CPUs, WebAssembly, GPUs and blockchains, without LLVM.' },
+      { title: 'Emit', code: 'apsis-codegen', text: 'Generate code directly for 26 targets, including CPUs, WebAssembly, GPUs and blockchains, without LLVM.' },
     ],
   },
 };

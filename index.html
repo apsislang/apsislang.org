@@ -74,7 +74,7 @@
           "codeRepository": "https://github.com/apsislang/apsis",
           "programmingLanguage": ["Apsis", "Rust"],
           "publisher": { "@id": "https://apsislang.org/#organization" },
-          "description": "Experimental zero-GC, zero-LLVM systems language with Ada/SPARK-style contracts and automated proofs. Its 25 compilation targets include Windows ARM64 and x86_64, bare-metal ARM64, x86_64 and RISC-V, Solana sBPF, Linux Kernel eBPF, Ethereum EVM, PolkaVM/zkVM-RV64, WebAssembly/Soroban/CosmWasm, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, QIR 1.0, and BN254 R1CS."
+          "description": "Experimental zero-GC, zero-LLVM systems language with Ada/SPARK-style contracts and automated proofs. Its 26 compilation targets include Windows ARM64 and x86_64, bare-metal ARM64, x86_64 and RISC-V, Solana sBPF, Linux Kernel eBPF, Ethereum EVM, PolkaVM/zkVM-RV64, WebAssembly/Soroban/CosmWasm, NVIDIA PTX, Apple Metal, Vulkan SPIR-V, WebGPU WGSL, OpenQASM 3, QIR 1.0, and BN254 R1CS."
         }
       ]
     }
@@ -235,15 +235,15 @@
           </div>
           <div class="fact">
             <dt>Direct codegen targets</dt>
-            <dd class="fact-accent-amber">25 targets</dd>
+            <dd class="fact-accent-amber">26 targets</dd>
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">87 examples verified</dd>
+            <dd class="fact-accent-emerald">88 examples verified</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">349 Rust + 603 @test</dd>
+            <dd class="fact-accent-violet">352 Rust + 605 @test</dd>
           </div>
         </dl>
       </div>
@@ -695,7 +695,7 @@ return proposal.verify_or(
         <header class="section-head">
           <h2>Complete Feature Atlas &mdash; Everything in Apsis</h2>
           <p>
-            Explore the language, proof engine, Stage-3 runtime and 25 compilation targets in the current compiler source.
+            Explore the language, proof engine, Stage-3 runtime and 26 compilation targets in the current compiler source.
           </p>
         </header>
 
@@ -775,10 +775,10 @@ return proposal.verify_or(
           </article>
 
           <article class="atlas-card">
-            <div class="card-head"><span class="card-chip chip-amber">06 &middot; 25 Targets, Silicon DMA &amp; Stage-3</span></div>
+            <div class="card-head"><span class="card-chip chip-amber">06 &middot; 26 Targets, Silicon DMA &amp; Stage-3</span></div>
             <h3>Zero-LLVM Sovereignty, RDMA, Agent MCP &amp; Self-Hosting</h3>
             <ul class="atlas-list">
-              <li><strong>25 Direct Targets &amp; Envelopes:</strong> Native ARM64/x86_64/RV64 (Mach-O, ELF64, PE32+, bare-metal), Wasm/WASI/Soroban, Solana sBPF, Linux eBPF, EVM, zkVM-RV64, PTX/Metal/SPIR-V/WGSL, QASM3/QIR, and BN254 R1CS—with exact prologue <code>@envelope(max_stack)</code> (<code>E0414</code>) &amp; WCET (<code>E0416</code>).</li>
+              <li><strong>26 Direct Targets &amp; Envelopes:</strong> Native ARM64/x86_64/RV64 (Mach-O, ELF64, PE32+, bare-metal), Wasm/WASI/Soroban, Solana sBPF, Linux eBPF, EVM, zkVM-RV64, PTX/Metal/SPIR-V/WGSL, QASM3/QIR, and BN254 R1CS—with exact prologue <code>@envelope(max_stack)</code> (<code>E0414</code>) &amp; WCET (<code>E0416</code>).</li>
               <li><strong>Stage-3 Silicon &amp; Cluster Runtime:</strong> <code>@perceive</code> CSI-2/V4L2/VLP-16 zero-copy DMA rings, <code>@shard(tp, dp)</code> RoCEv2/InfiniBand RC RDMA collectives, and <code>apsisd</code> <code>@crystallize</code> conformal RCU hot-swap.</li>
               <li><strong>COBOL, C &amp; Binary Lifting:</strong> <a href="/tour/#mainframe">Run a COBOL payment job</a>, <a href="/tour/#cobol">EBCDIC conversion</a>, JCL, keyed files, CICS and embedded SQL, C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, cross-target <code>apsis verify-codegen</code>, 9-tool <code>apsis mcp</code>, typed <code>?hole</code> (<code>E0523</code>), and <code>apsis repair --apply</code>.</li>
               <li><strong>Pure-Apsis Self-Hosting:</strong> ~19.5K LOC in <code>selfhost/*.apsis</code> with <code>SHA-256(stage2) == SHA-256(stage3)</code> and 10 safety/enterprise <code>@profile</code>s.</li>
@@ -813,15 +813,15 @@ return proposal.verify_or(
     <section id="targets" class="section">
       <div class="container">
         <header class="section-head">
-          <h2>25 Compilation Targets &amp; Verification</h2>
+          <h2>26 Compilation Targets &amp; Verification</h2>
           <p>
-            Both the Rust and self-hosted Apsis compilers support all 25 targets without LLVM, an external assembler, or a linker. Use <code>apsis build main.apsis --target &lt;name&gt;</code>. See the <a href="/docs/#cli/targets">target reference</a> for output formats and requirements.
+            The Rust compiler supports 26 targets without LLVM. The self-hosted compiler covers 25 targets. The experimental <a href="/tour/#zos">z/OS target</a> produces an object deck for the IBM binder. Use <code>apsis build main.apsis --target &lt;name&gt;</code>. See the <a href="/docs/#cli/targets">target reference</a> for output formats and requirements.
           </p>
         </header>
 
         <div class="table-wrap" tabindex="0" role="region" aria-label="Compilation targets and verification">
           <table class="target-table">
-            <caption>Apsis Stage-3 self-hosted code generation targets and how each is tested</caption>
+            <caption>Apsis compilation targets and how each is tested</caption>
             <thead>
               <tr>
                 <th scope="col">Category</th>
@@ -831,6 +831,12 @@ return proposal.verify_or(
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td><span class="cat-tag cat-amber">IBM Z</span></td>
+                <td data-label="Targets"><code>zos-s390x</code></td>
+                <td data-label="Verification">GOFF records and local QEMU instruction tests. Host validation pending.</td>
+                <td data-label="Notes"><a href="/tour/#zos">Build a batch or COBOL-callable object</a> with binder JCL. Experimental AMODE 31, integer code only.</td>
+              </tr>
               <tr>
                 <td><span class="cat-tag cat-amber">Native CPU</span></td>
                 <td data-label="Targets"><code>macos-arm64</code></td>
@@ -939,7 +945,7 @@ return proposal.verify_or(
                   <span class="rm-kpi-sub">Pure Apsis &middot; 0 crates &middot; 0 LLVM</span>
                 </li>
                 <li class="rm-kpi">
-                  <span class="rm-kpi-val rm-cobalt-txt">25 / 25</span>
+                  <span class="rm-kpi-val rm-cobalt-txt">26</span>
                   <span class="rm-kpi-lbl">Targets in Source</span>
                   <span class="rm-kpi-sub">CPU &middot; Chain/BPF &middot; GPU &middot; QPU &middot; ZK</span>
                 </li>
@@ -966,7 +972,7 @@ return proposal.verify_or(
                     <div class="rm-card-head">
                       <div class="rm-title-group">
                         <span class="rm-eyebrow rm-eyebrow-done">STAGE 0 &middot; PURE-RUST SEED</span>
-                        <h3 id="rm-s0-title" class="rm-title">Sovereign Zero-LLVM Compiler, Prover &amp; 25 Backends</h3>
+                        <h3 id="rm-s0-title" class="rm-title">Sovereign Zero-LLVM Compiler, Prover &amp; 26 Backends</h3>
                       </div>
                       <span class="rm-pill rm-pill-done">&#x2713; Shipped &middot; 100%</span>
                     </div>
@@ -982,8 +988,8 @@ return proposal.verify_or(
                         <p>Sound <code>apsis prove</code> + dual <code>.apc</code> proof kernels, <code>forall</code>/<code>exists</code>, recursive <code>decreases</code>, <code>@multimethod</code>, <code>apsis model</code> concurrent retry BFS, <code>apsis impact</code> rolling-deploy skew, <code>@total</code> &amp; <code>specs.IsAt</code>, SPARK AoRTE (<code>E0508</code>&ndash;<code>E0526</code>), <code>Claim[T]</code> gates, constant-time <code>Secret[T]</code>, exact prologue <code>@envelope(max_stack)</code> &amp; WCET, and 10 cert profiles.</p>
                       </li>
                       <li class="rm-subcard">
-                        <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 25 Backends</span>
-                        <p>O3 optimizer (4-wide affine ring, LICM, CSE, DSE, 4&times; diamond unroll), 1st/2nd-order <code>value_and_grad</code> &amp; quantum <code>adjoint</code>/<code>with_ancilla</code>, FlashAttention/MXFP4, Mach-O/ELF64/PE32+, Solana sBPF (<code>.so</code>), Linux Kernel eBPF (<code>.o</code>), Ethereum EVM (<code>.bin</code> + ABI), PolkaVM/SP1 <code>zkvm-rv64</code>, <code>wasm32</code>/<code>wasip1</code>/<code>wasm-contract</code>, PTX/Metal/SPIR-V/WGSL, QASM3/QIR 1.0, and BN254 R1CS.</p>
+                        <span class="rm-subhead">16-Byte <code>ApsisIR</code> &amp; 26 Backends</span>
+                        <p>O3 optimizer (4-wide affine ring, LICM, CSE, DSE, 4&times; diamond unroll), 1st/2nd-order <code>value_and_grad</code> &amp; quantum <code>adjoint</code>/<code>with_ancilla</code>, FlashAttention/MXFP4, experimental z/OS GOFF, Mach-O/ELF64/PE32+, Solana sBPF (<code>.so</code>), Linux Kernel eBPF (<code>.o</code>), Ethereum EVM (<code>.bin</code> + ABI), PolkaVM/SP1 <code>zkvm-rv64</code>, <code>wasm32</code>/<code>wasip1</code>/<code>wasm-contract</code>, PTX/Metal/SPIR-V/WGSL, QASM3/QIR 1.0, and BN254 R1CS.</p>
                       </li>
                       <li class="rm-subcard">
                         <span class="rm-subhead">Agent-Native MCP, Packages &amp; Proofs</span>
@@ -1022,7 +1028,7 @@ return proposal.verify_or(
                         <p><code>selfhost/smt.apsis</code> runs a 36-vertex weighted-DBM <code>omega</code> solver interleaved with congruence closure (<code>cc</code>), path-sensitive <code>grind</code> splits, <code>@lemma</code>s, <code>ghost calc</code> chains (<code>E0519</code>), <code>@total</code> <code>decreases</code> (<code>E0512</code>), and SPARK AoRTE.</p>
                       </li>
                       <li class="rm-subcard">
-                        <span class="rm-subhead">All 25 Emitters &amp; Stage-2 == Stage-3 Fixed Point</span>
+                        <span class="rm-subhead">25 Self-hosted Emitters &amp; Stage-2 == Stage-3 Fixed Point</span>
                         <p><code>selfhost/ir.apsis</code> + <code>selfhost/codegen_*.apsis</code> support all 25 targets, including Mach-O (<code>SHA-256</code> <code>LC_CODE_SIGNATURE</code>), ELF64, PE32+, Wasm/<code>contractmetav0</code> (<code>SHA3-256</code>), sBPF, eBPF, EVM (Keccak-256), GPU, QPU, and R1CS targets with <code>SHA-256(stage2) == SHA-256(stage3)</code>.</p>
                       </li>
                     </ul>
@@ -1096,7 +1102,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and 25-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 87 examples in parallel.
+              optimizer, and 25-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 88 examples in parallel.
             </p>
           </details>
 
@@ -1182,7 +1188,7 @@ return proposal.verify_or(
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
-  <script type="module" src="/diagrams.js?v=20261223c"></script>
+  <script type="module" src="/diagrams.js?v=20261224j"></script>
   <script type="module" src="/app.js?v=20261223c"></script>
 </body>
 </html>

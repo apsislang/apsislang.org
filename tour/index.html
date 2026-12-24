@@ -7,14 +7,14 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115">
   <title>Tour of Apsis | Quickstart, Syntax, Omega/SPARK Proofs, Units &amp; Comptime</title>
-  <meta name="description" content="Guided Tour of Apsis: quickstart, syntax, Mutable Value Semantics, SI units, 3D Pose frames, automated omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx &amp; ~Lamports conservation, comptime CTFE, and 25 native/On-Chain/eBPF/GPU/Wasm/QPU/ZK targets.">
+  <meta name="description" content="Guided Tour of Apsis: quickstart, syntax, Mutable Value Semantics, SI units, 3D Pose frames, automated omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx &amp; ~Lamports conservation, comptime CTFE, and 26 native/On-Chain/eBPF/GPU/Wasm/QPU/ZK targets.">
   <link rel="canonical" href="https://apsislang.org/tour/">
   <link rel="icon" type="image/svg+xml" href="/assets/apsis-logo.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://apsislang.org/tour/">
   <meta property="og:title" content="Tour of Apsis | Guided Language Walkthrough">
-  <meta property="og:description" content="Learn Apsis: zero-GC, zero-LLVM systems &amp; intelligence language with static units, 3D frames, omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx / ~Lamports, and 25 targets.">
+  <meta property="og:description" content="Learn Apsis: zero-GC, zero-LLVM systems &amp; intelligence language with static units, 3D frames, omega/grind/cc &amp; SPARK AoRTE proofs, linear ~Tx / ~Lamports, and 26 targets.">
   <meta property="og:image" content="https://apsislang.org/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://apsislang.org/assets/og-card.png">
@@ -261,7 +261,7 @@
         content: none;
       }
     }
-    :is(#story-form, #job-form):not([hidden]) {
+    :is(#story-form, #job-form, #zos-form):not([hidden]) {
       display: flex;
       align-items: end;
       flex-wrap: wrap;
@@ -271,9 +271,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
-    :is(#story-form, #job-form) label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
-    :is(#story-form, #job-form) label:first-child { flex: 1 1 15rem; }
-    :is(#story-form, #job-form) :is(input, select) {
+    :is(#story-form, #job-form, #zos-form) label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
+    :is(#story-form, #job-form, #zos-form) label:first-child { flex: 1 1 15rem; }
+    :is(#story-form, #job-form, #zos-form) :is(input, select) {
       min-width: 0;
       border: 1px solid var(--border);
       border-radius: .45rem;
@@ -282,11 +282,13 @@
       color: var(--text);
       background: var(--bg);
     }
-    :is(#story-form, #job-form) output { flex-basis: 100%; }
-    :is(#story-form, #job-form) output:empty { display: none; }
-    #tinystories, #cobol, #mainframe { scroll-margin-top: 6rem; }
+    :is(#story-form, #job-form, #zos-form) output { flex-basis: 100%; }
+    :is(#story-form, #job-form, #zos-form) output:empty { display: none; }
+    #tinystories, #cobol, #mainframe, #zos { scroll-margin-top: 6rem; }
     #job-output { white-space: pre-wrap; overflow-wrap: anywhere; }
-    #job-form select { max-width: 100%; }
+    #zos-files { display: flex; flex-wrap: wrap; gap: .75rem; }
+    #zos-files a { text-decoration: underline; }
+    :is(#job-form, #zos-form) select { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -393,22 +395,22 @@
           <li><a href="#tx">6. Linear ~Tx Transactions</a></li>
           <li><a href="#physics">7. Units, Frames &amp; Epistemic AI</a></li>
           <li><a href="#transducers">8. Transducers, Bitstrings &amp; calc</a></li>
-          <li><a href="#targets">9. 25 Targets &amp; Stdlib</a></li>
+          <li><a href="#targets">9. 26 Targets &amp; Stdlib</a></li>
         </ul>
       </details>
     </aside>
 
     <div class="docs-content">
       <section id="quickstart" tabindex="-1" class="docs-section">
-        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 87 GOLDEN EXAMPLES</p>
+        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 88 GOLDEN EXAMPLES</p>
         <h1>Tour of Apsis</h1>
         <p>
-          <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 25 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
+          <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 26 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
         </p>
 <pre><code># Install prebuilt binary in one line (macOS ARM64 / Linux x86_64 &amp; ARM64) or via Homebrew
 curl -fsSL https://apsislang.org/install.sh | sh
 
-# Or clone &amp; verify all 87 golden examples in parallel
+# Or clone &amp; verify all 88 golden examples in parallel
 git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
 cargo run -p apsis-cli -- check examples --lock
 cargo run -p apsis-cli -- test examples
@@ -562,12 +564,12 @@ pkt := &lt;&lt;4:4, 5:4, 0:8, 60:16&gt;&gt;
       </section>
 
       <section id="targets" class="docs-section">
-        <h2>9. 25 Compilation Targets &amp; 64 Standard Library Modules</h2>
+        <h2>9. 26 Compilation Targets &amp; 64 Standard Library Modules</h2>
         <p>
           <strong>O3 Optimizer &amp; Codegen:</strong> CTFE, leaf + multi-block inlining, demanded-bits recurrence mask elimination, Known-Zero-Bits &amp; 64-bit ARMv8-A <code>DecodeBitMasks</code> immediates, 4-wide Kogge-Stone affine ring parallelization, 4&times; diamond loop unrolling, exact-dominance LICM, store-to-load forwarding, CSE, DSE, batched <code>~Arena</code> coalescing, and Poletto&ndash;Sarkar linear-scan register allocation.
         </p>
         <p>
-          <strong>25 Targets:</strong> <code>macos-arm64</code>, <code>ios-arm64</code>, <code>linux-arm64</code>, <code>android-arm64</code>, <code>freestanding-arm64</code>, <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>windows-arm64</code>, <code>freestanding-x86_64</code>, <code>linux-riscv64</code>, <code>freestanding-riscv64</code>, <code>solana-sbpf</code>, <code>ebpf</code>, <code>evm</code>, <code>zkvm-rv64</code>, <code>wasm-contract</code>, <code>wasm32</code>, <code>wasip1</code>, <code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code>, <code>qasm3</code>, <code>qir</code>, <code>r1cs</code>.
+          <strong>26 Targets:</strong> <a href="#zos"><code>zos-s390x</code></a>, <code>macos-arm64</code>, <code>ios-arm64</code>, <code>linux-arm64</code>, <code>android-arm64</code>, <code>freestanding-arm64</code>, <code>linux-x86_64</code>, <code>windows-x86_64</code>, <code>windows-arm64</code>, <code>freestanding-x86_64</code>, <code>linux-riscv64</code>, <code>freestanding-riscv64</code>, <code>solana-sbpf</code>, <code>ebpf</code>, <code>evm</code>, <code>zkvm-rv64</code>, <code>wasm-contract</code>, <code>wasm32</code>, <code>wasip1</code>, <code>ptx</code>, <code>metal</code>, <code>spirv</code>, <code>wgsl</code>, <code>qasm3</code>, <code>qir</code>, <code>r1cs</code>.
         </p>
         <p>Compile the same program for Windows ARM64 and bare-metal x86_64. Both targets accept a parameterless <code>main</code> without host I/O. Check the <a href="/docs/#cli/targets">target reference</a> for loader requirements.</p>
 <pre><code>apsis build examples/47_selfhost_stage2_and_simd.apsis --target windows-arm64 -o simd.exe
@@ -607,6 +609,20 @@ apsis lift examples/cobol/settle.cbl --result CLOSING-CHF --verify -o settle.aps
         <pre><code>apsis lift examples/cobol/monthly.cbl --link examples/cobol/settle.cbl:closing-chf --result closing-chf --verify -o monthly.apsis
 apsis run monthly.apsis</code></pre>
         <p>The <a href="https://github.com/apsislang/apsis/blob/main/examples/cobol/batch.cbl">batch job</a> reads fixed-length records, checks packed decimals and writes balances. Use <code>--data-encoding 1148</code> for EBCDIC digits. For 80-byte IBM 500 source records, use <code>--encoding 500 --lrecl 80</code>. Convert text separately with <code>apsis transcode</code> using IBM 037, 500, 1047, 1140 or 1148. Never transcode a whole record containing packed binary amounts.</p>
+        <h3 id="zos">Compile a z/OS object deck</h3>
+        <p>Choose <a href="/playground/#zos">batch reconciliation</a> to check three payments against a control total, or build a <a href="/playground/#cobol">settlement routine</a> for a COBOL caller. The compiler runs in this tab. The data set prefix goes into the JCL. Nothing is submitted.</p>
+        <form id="zos-form" hidden>
+          <label>Program<select name="example">
+            <option value="0">APSBATCH · Batch reconciliation</option>
+            <option value="1">APSSETTL · COBOL subroutine</option>
+          </select></label>
+          <label>Data set prefix<input name="prefix" value="USER.APSIS" maxlength="39" spellcheck="false" required></label>
+          <button type="submit" class="btn btn-primary">Build files</button>
+          <output id="zos-files" aria-live="polite"></output>
+        </form>
+        <p><strong>Experimental AMODE 31.</strong> Transfer the GOFF object as binary with 80-byte fixed records. Transfer the JCL and optional copybook as text. Review the job card and libraries before binding in a test environment. The batch job runs after a successful bind. The callable version needs a <a href="https://github.com/apsislang/apsis/blob/main/examples/zos/driver.cbl">COBOL caller</a>.</p>
+        <p>The <code>zos-s390x</code> target handles integer calculations. Local tests cover the instructions under QEMU. The IBM binder, Language Environment and host services still need validation on z/OS. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#native-zos-objects">build and linkage guide</a> and a <a href="https://github.com/apsislang/apsis/blob/main/examples/zos/apsquote.cbl">read-only COBOL adapter</a> that compares VSAM and Db2 balances under CICS.</p>
+
         <h3 id="mainframe">Run a COBOL payment job</h3>
         <p>Start with CHF 500.00 and choose a debit. The job charges CHF 0.50 for a positive debit. It reads a keyed account, calls a settlement module chosen at runtime, writes a posting and compares the two balances. Try a duplicate posting to see the second payment roll back.</p>
         <form id="job-form" hidden>
@@ -656,7 +672,8 @@ apsis run monthly.apsis</code></pre>
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
-  <script type="module" src="/tour/job.mjs?v=20261224i"></script>
+  <script type="module" src="/tour/zos.mjs?v=20261224j"></script>
+  <script type="module" src="/tour/job.mjs?v=20261224j"></script>
   <script type="module" src="/tour/story.mjs?v=20261224h"></script>
 </body>
 </html>
