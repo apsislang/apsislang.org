@@ -261,7 +261,7 @@
         content: none;
       }
     }
-    :is(#story-form, #job-form, #zos-form):not([hidden]) {
+    :is(#story-form, #job-form, #zos-form, #zlab-form):not([hidden]) {
       display: flex;
       align-items: end;
       flex-wrap: wrap;
@@ -271,9 +271,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
     }
-    :is(#story-form, #job-form, #zos-form) label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
-    :is(#story-form, #job-form, #zos-form) label:first-child { flex: 1 1 15rem; }
-    :is(#story-form, #job-form, #zos-form) :is(input, select) {
+    :is(#story-form, #job-form, #zos-form, #zlab-form) label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
+    :is(#story-form, #job-form, #zos-form, #zlab-form) label:first-child { flex: 1 1 15rem; }
+    :is(#story-form, #job-form, #zos-form, #zlab-form) :is(input, select) {
       min-width: 0;
       border: 1px solid var(--border);
       border-radius: .45rem;
@@ -282,13 +282,14 @@
       color: var(--text);
       background: var(--bg);
     }
-    :is(#story-form, #job-form, #zos-form) output { flex-basis: 100%; }
-    :is(#story-form, #job-form, #zos-form) output:empty { display: none; }
-    #tinystories, #cobol, #mainframe, #zos, #zos-lab { scroll-margin-top: 6rem; }
-    #job-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+    :is(#story-form, #job-form, #zos-form, #zlab-form) output { flex-basis: 100%; }
+    :is(#story-form, #job-form, #zos-form, #zlab-form) output:empty { display: none; }
+    #tinystories, #cobol, #mainframe, #zos, #zlab, #zos-lab { scroll-margin-top: 6rem; }
+    #zlab-output { font: .9rem/1.6 var(--font-mono); min-width: 0; }
+    #job-output, #zlab-output { white-space: pre-wrap; overflow-wrap: anywhere; }
     #zos-files { display: flex; flex-wrap: wrap; gap: .75rem; }
     #zos-files a { text-decoration: underline; }
-    :is(#job-form, #zos-form) select { max-width: 100%; }
+    :is(#job-form, #zos-form, #zlab-form) select { max-width: 100%; }
   </style>
 </head>
 <body>
@@ -630,6 +631,28 @@ apsis run monthly.apsis</code></pre>
         </ul>
         <p>QEMU and Hercules exercised the 64-bit instructions. The IBM binder, Language Environment and host transactions still need z/OS validation. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#native-zos-objects">build guide and emulator options</a>.</p>
 
+        <h3 id="zlab">Run a payment in Apsis ZLab</h3>
+        <p>Start with CHF 500.00 and a CHF 0.50 fee. Post CHF 125.00 to see the balance fall to CHF 374.50. Then try a failed syncpoint and watch both balances roll back. Each run starts fresh.</p>
+        <form id="zlab-form" hidden>
+          <label>Calling convention<select name="mode">
+            <option value="1">OS · 31-bit</option>
+            <option value="3">OS · 64-bit</option>
+            <option value="2">XPLINK · 64-bit</option>
+          </select></label>
+          <label>Debit (CHF)<input name="amount" value="125.00" inputmode="decimal" maxlength="12" size="12" required></label>
+          <label>Scenario<select name="scenario">
+            <option value="0">Post payment</option>
+            <option value="1">Quote only</option>
+            <option value="2">Duplicate request</option>
+            <option value="3">Stale Db2 balance</option>
+            <option value="4">VSAM write failure</option>
+            <option value="5">Failed syncpoint</option>
+          </select></label>
+          <button type="submit" class="btn btn-primary">Run locally</button>
+          <output id="zlab-output" aria-live="polite"></output>
+        </form>
+        <p>The browser compiles a GOFF object and interprets its instructions. <a href="https://github.com/apsislang/apsis-zlab">Apsis ZLab</a> models the binder, linkage, CICS, VSAM and Db2 locally. The trace uses rappen (100 per CHF). The CLI also runs sample JCL and can compare results with Hercules. IBM host validation is still pending.</p>
+
         <h3 id="zos-lab">Test on an IBM host</h3>
         <p>Start with one text file. <code>APSTEST.jcl</code> reconstructs the batch object from 28 fixed records, binds it in a temporary library and runs the reconciliation. Review the JOB card and submit only on an authorized test system. Expect <code>MAKE</code>, <code>DECODE</code>, <code>BIND</code> and <code>RUN</code> each to return 0000.</p>
         <p><a class="btn btn-primary" download href="/assets/zos/APSTEST.jcl">Download batch JCL</a>
@@ -686,6 +709,7 @@ apsis run monthly.apsis</code></pre>
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
+  <script type="module" src="/tour/zlab.mjs?v=20261224m"></script>
   <script type="module" src="/tour/zos.mjs?v=20261224l"></script>
   <script type="module" src="/tour/job.mjs?v=20261224l"></script>
   <script type="module" src="/tour/story.mjs?v=20261224h"></script>
