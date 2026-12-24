@@ -28,7 +28,7 @@
 - Stage-3 runtime: `apsis perceive file.apsis --frames 8 --json` (`@perceive` → CSI-2 / V4L2 / VLP-16 zero-copy DMA rings → `Claim[Frame]`), `apsis shard file.apsis --simulate --json` (`@shard(tp, dp)` → RoCEv2/IB RDMA all-reduce plan + execution), `apsis daemon serve --load file.apsis` (`apsisd` RCU `@crystallize` hot-swap + conformal drift telemetry)
 
 ## 26 Zero-LLVM Compilation Targets
-- Experimental IBM Z [object builder](https://apsislang.org/tour/#zos) — `zos-s390x` emits AMODE 31 GOFF for integer programs in the Rust compiler. IBM binder required. Host validation pending.
+- Experimental IBM Z [object builder](https://apsislang.org/tour/#zos) — `zos-s390x` emits AMODE 31 or 64 GOFF in the Rust compiler. Add `--amode 64 --xplink --entry fn --emit-header` for the LP64 C interface. Native CICS/VSAM/Db2 examples use an AMODE 31 COBOL host. IBM binder required. Host validation pending.
 - Native / Mobile / Bare-Metal CPU: `macos-arm64`, `ios-arm64`, `linux-arm64`, `android-arm64`, `freestanding-arm64`, `linux-x86_64`, `windows-x86_64`, `windows-arm64`, `freestanding-x86_64`, `linux-riscv64`, `freestanding-riscv64`
 - Verifiable Smart Contracts & Linux Kernel VMs (float-free `E0433` — use `i64` / `Fixed[32, 16]`): `solana-sbpf` (`.so`, 4 KB frame `E0414`), `ebpf` (`.o`, 512 B stack `E0414`), `evm` (`.bin` + `--emit-header` Keccak-256 `.abi.json`), `zkvm-rv64` (PolkaVM / SP1 / RISC Zero), `wasm-contract` (Soroban / CosmWasm / NEAR)
 - Web / WASI, GPU, Quantum & ZK: `wasm32`, `wasip1`, `ptx`, `metal`, `spirv`, `wgsl`, `qasm3`, `qir`, `r1cs`

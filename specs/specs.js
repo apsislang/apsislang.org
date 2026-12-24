@@ -458,7 +458,7 @@ function indexDocumentForSearch(doc, rawText, toc) {
 async function preloadAllDocs() {
   await Promise.all(
     DOCS.map(async (doc) => {
-      const res = await fetch(`/specs/content/${doc.file}?v=20261224j`);
+      const res = await fetch(`/specs/content/${doc.file}?v=20261224k`);
       if (!res.ok) throw new Error(`HTTP ${res.status} loading ${doc.file}`);
       const rawText = await res.text();
       const rendered =

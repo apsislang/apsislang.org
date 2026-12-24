@@ -610,18 +610,25 @@ apsis lift examples/cobol/settle.cbl --result CLOSING-CHF --verify -o settle.aps
 apsis run monthly.apsis</code></pre>
         <p>The <a href="https://github.com/apsislang/apsis/blob/main/examples/cobol/batch.cbl">batch job</a> reads fixed-length records, checks packed decimals and writes balances. Use <code>--data-encoding 1148</code> for EBCDIC digits. For 80-byte IBM 500 source records, use <code>--encoding 500 --lrecl 80</code>. Convert text separately with <code>apsis transcode</code> using IBM 037, 500, 1047, 1140 or 1148. Never transcode a whole record containing packed binary amounts.</p>
         <h3 id="zos">Compile a z/OS object deck</h3>
-        <p>Choose <a href="/playground/#zos">batch reconciliation</a> to check three payments against a control total, or build a <a href="/playground/#cobol">settlement routine</a> for a COBOL caller. The compiler runs in this tab. The data set prefix goes into the JCL. Nothing is submitted.</p>
+        <p>Choose <a href="/playground/#zos">batch reconciliation</a> to check three payments against a control total, or build a <a href="/playground/#cobol">settlement routine</a> for COBOL, assembler or C. The compiler runs in this tab. The data set prefix goes into the JCL. Nothing is submitted.</p>
         <form id="zos-form" hidden>
           <label>Program<select name="example">
             <option value="0">APSBATCH · Batch reconciliation</option>
-            <option value="1">APSSETTL · COBOL subroutine</option>
+            <option value="1">APSSETTL · COBOL, 31-bit</option>
+            <option value="2">APSXP64 · XPLINK C, 64-bit</option>
+            <option value="3">APSOS64 · Assembler, 64-bit</option>
           </select></label>
           <label>Data set prefix<input name="prefix" value="USER.APSIS" maxlength="39" spellcheck="false" required></label>
           <button type="submit" class="btn btn-primary">Build files</button>
           <output id="zos-files" aria-live="polite"></output>
         </form>
-        <p><strong>Experimental AMODE 31.</strong> Transfer the GOFF object as binary with 80-byte fixed records. Transfer the JCL and optional copybook as text. Review the job card and libraries before binding in a test environment. The batch job runs after a successful bind. The callable version needs a <a href="https://github.com/apsislang/apsis/blob/main/examples/zos/driver.cbl">COBOL caller</a>.</p>
-        <p>The <code>zos-s390x</code> target handles integer calculations. Local tests cover the instructions under QEMU. The IBM binder, Language Environment and host services still need validation on z/OS. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#native-zos-objects">build and linkage guide</a> and a <a href="https://github.com/apsislang/apsis/blob/main/examples/zos/apsquote.cbl">read-only COBOL adapter</a> that compares VSAM and Db2 balances under CICS.</p>
+        <p><strong>Experimental AMODE 31 and 64.</strong> Send the object as binary with 80-byte fixed records. Transfer the other files as text. Review the job card and libraries in a test environment. Only the batch job runs after binding.</p>
+        <ul>
+          <li><a href="https://github.com/apsislang/apsis/blob/main/examples/zos/driver.cbl">COBOL</a> uses the 31-bit copybook. The <a href="https://github.com/apsislang/apsis/blob/main/examples/zos/apspost.cbl">posting example</a> uses CICS to coordinate a recoverable VSAM file and Db2.</li>
+          <li><a href="https://github.com/apsislang/apsis/blob/main/examples/zos/apsdrv64.c">XPLINK C</a> uses the generated header. Compile the LP64 caller as <code>APSDRV64</code> before binding.</li>
+          <li>Assembler callers use the generated DSECT and a 64-bit address list.</li>
+        </ul>
+        <p>QEMU and Hercules exercised the 64-bit instructions. The IBM binder, Language Environment and host transactions still need z/OS validation. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#native-zos-objects">build guide and emulator options</a>.</p>
 
         <h3 id="mainframe">Run a COBOL payment job</h3>
         <p>Start with CHF 500.00 and choose a debit. The job charges CHF 0.50 for a positive debit. It reads a keyed account, calls a settlement module chosen at runtime, writes a posting and compares the two balances. Try a duplicate posting to see the second payment roll back.</p>
@@ -672,8 +679,8 @@ apsis run monthly.apsis</code></pre>
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
-  <script type="module" src="/tour/zos.mjs?v=20261224j"></script>
-  <script type="module" src="/tour/job.mjs?v=20261224j"></script>
+  <script type="module" src="/tour/zos.mjs?v=20261224k"></script>
+  <script type="module" src="/tour/job.mjs?v=20261224k"></script>
   <script type="module" src="/tour/story.mjs?v=20261224h"></script>
 </body>
 </html>

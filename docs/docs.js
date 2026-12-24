@@ -78,7 +78,7 @@ const ERROR_CODES = [
 ];
 
 const CLI_COMMANDS = [
-  { cmd: 'apsis build <file> --target zos-s390x [--member NAME] [--entry fn --emit-header] [--zos-hlq PREFIX]', desc: 'Emit a batch GOFF deck or select a callable integer function with --entry. Use --emit-header for its COBOL copybook and --zos-hlq to generate binder JCL. Review the job card and data sets. The CLI does not submit it.' },
+  { cmd: 'apsis build <file> --target zos-s390x [--amode 31|64] [--xplink] [--member NAME] [--entry fn --emit-header] [--zos-hlq PREFIX]', desc: 'Emit a GOFF object. Select --entry for a callable function. Its header is a COBOL copybook for AMODE 31, a HLASM DSECT for 64-bit OS linkage, or an LP64 C header with --amode 64 --xplink. The optional XPLINK binder job needs a separate APSDRV64 C main. No jobs are submitted.' },
   { cmd: 'apsis prove <file.apsis> [--strict] [--cert <out.apc>] [--check-cert <in.apc>] [--cache <dir>] [--compliance] [--sarif]', desc: 'Sound, certificate-producing deductive verifier (`forall`/`exists`, recursive `decreases`, `calc`, `@lemma`, `@idempotent`, `@depends` flow) with whole-function `ca:<sha256>` proof caching and dual zero-solver `.apc` kernels (Rust + pure-Apsis `selfhost/proof_kernel.apsis`).' },
   { cmd: 'apsis model <file.apsis> [--actors <N>] [--faults <K>] [--json]', desc: 'Exhaustive multi-actor concurrent retry & `@fault` interleaving BFS model checker (`E0524`): verifies what happens when another service retries an operation while the first attempt is still in-flight.' },
   { cmd: 'apsis impact <base.apsis> <head.apsis> [--fleet <dir>] [--mermaid] [--json]', desc: 'Cross-service PR blast-radius & rolling-deploy version-skew verifier (`E0525`): proves Liskov `requires` contravariance & `ensures` covariance across mixed `v1 <-> v2` pods and computes consumer-first rollout waves.' },
@@ -106,7 +106,7 @@ const CLI_COMMANDS = [
 ];
 
 const TARGETS = [
-  { name: 'zos-s390x', kind: 'IBM Z', container: 'GOFF (.obj, FB 80)', notes: 'Experimental AMODE 31 integer code for batch or COBOL callers. Requires the IBM binder. Local tests cover object records and QEMU execution. No native CICS, Db2 or VSAM runtime.' },
+  { name: 'zos-s390x', kind: 'IBM Z', container: 'GOFF (.obj, FB 80)', notes: 'Experimental integer backend. AMODE 31 and 64 OS linkage, plus a 64-bit XPLINK leaf interface. The IBM binder and native subsystem examples need a z/OS test environment.' },
   { name: 'macos-arm64', kind: 'Native CPU', container: 'Ad-hoc signed Mach-O', notes: 'Linear-scan regalloc (`x19..=x26`), FP64, `_write` stdout, native host execution.' },
   { name: 'ios-arm64', kind: 'Mobile CPU', container: 'Mach-O (PLATFORM_IOS)', notes: 'Apple iOS 17+ Mach-O + Swift/UIKit `--emit-header`.' },
   { name: 'linux-arm64', kind: 'Native CPU', container: 'ELF64 (EM_AARCH64)', notes: 'Zero-libc Linux syscalls (`SYS_write`/`SYS_exit`).' },
@@ -502,7 +502,7 @@ function bindMainActions() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const resp = await fetch('/docs/std-reference.json?v=20261224j');
+    const resp = await fetch('/docs/std-reference.json?v=20261224k');
     if (!resp.ok) throw new Error('Reference unavailable');
     REF_DATA = await resp.json();
   } catch {
