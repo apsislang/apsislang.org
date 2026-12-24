@@ -136,6 +136,7 @@ fn sum_slice(xs: Slice[i64]) -> i64 {
 
 - **Core, SWAR Text & Generational Memory:** `std.core`, `std.math`, `std.bits`, `std.simd`, `std.text` (64-bit SWAR parallel NDJSON/ASCII scanners), `std.vec`, `std.arena` (linear `~Arena` + zero-ABA generational handles `gen_pack`/`gen_is_alive`/`gen_retire_epoch`/`gen_pool_*`)
 - [Daily readings](https://apsislang.org/playground/#readings) combines `std.calendar` (Gregorian date validation), `std.interval` (half-open ranges), `std.csv` (streaming quote and boundary tracking), `std.decimal` (checked unsigned parsing and formatting) and `std.stats` (median, mean and spread of three samples).
+- [Encoder packet](https://apsislang.org/playground/#encoder) uses `ccsds_seq_count`, `ccsds_next_seq`, `read_be16`, `tmr_vote_or` and `encoder_delta16` to handle wrapping counters and conflicting readings. [Search all 420 functions](https://apsislang.org/docs/).
 - [Selective imports and telemetry](https://apsislang.org/playground/#telemetry) demonstrates `import std.bytes.{read_le32}`, `sign_extend24`, `ticks_elapsed32`, and `heading_delta_mdeg`. Repeated selections combine and helper functions remain internal.
 - `std.vec` offers stable in-place `vec_sort` for small arenas, `vec_is_sorted`, `vec_binary_search`, `vec_lower_bound` and `vec_upper_bound`. Search and bounds require ascending order.
 - [Streaming text codecs](https://apsislang.org/playground/#codecs) combine `std.ascii` (case conversion and classification), `std.hex` (digit and byte conversion) and `std.utf8` (scalar widths and incremental validation).

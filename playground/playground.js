@@ -414,6 +414,52 @@ fn test_daily_record() -> bool {
     return main() == 23 && reading(50, 49, 44, true) == -1 && reading(50, 49, 10, false) == -1
 }`
   },
+  encoder: {
+    file: 'examples/81_encoder_packet.apsis',
+    code: `// A simulated telemetry packet carries a big-endian 16-bit encoder reading.
+// Both the packet sequence number and the encoder can wrap independently.
+import std.bytes.{read_be16}
+import std.orbit.{ccsds_seq_count, ccsds_next_seq}
+import std.robotics.{encoder_delta16}
+import std.safety.{tmr_has_majority, tmr_vote_or}
+
+/// Compare only the 14-bit sequence counts, ignoring the two segmentation bits.
+@verified
+fn consecutive(previous: i64 in 0..=65535, current: i64 in 0..=65535) -> bool
+    ensures |ok| ok == (ccsds_next_seq(ccsds_seq_count(previous)) == ccsds_seq_count(current))
+{
+    return ccsds_next_seq(ccsds_seq_count(previous)) == ccsds_seq_count(current)
+}
+
+@test
+fn test_packet_wrap() {
+    assert(consecutive(65535, 49152))
+    assert(consecutive(3, 49156))
+    assert(!consecutive(65535, 49153))
+    assert(!consecutive(7, 7))
+}
+
+@test
+fn test_encoder_wrap() {
+    assert(encoder_delta16(65534, 1) == 3)
+    assert(encoder_delta16(1, 65534) == -3)
+    assert(encoder_delta16(0, 32768) == -32768)
+    assert(!tmr_has_majority(1, 2, 3))
+    assert(tmr_vote_or(1, 2, 3, -1) == -1)
+}
+
+fn main() -> i64 {
+    // Reject a gap or three different readings with a sentinel outside the delta range.
+    if !consecutive(65535, 49152) { return -32769 }
+    previous := read_be16(255, 254)
+    a := read_be16(0, 1)
+    b := read_be16(0, 99)
+    c := read_be16(0, 1)
+    current := tmr_vote_or(a, b, c, -1)
+    if current < 0 || current > 65535 { return -32769 }
+    return encoder_delta16(previous, current)
+}`
+  },
   retry: {
     file: 'examples/76_universal_retry_space_atc_rail_medical.apsis',
     code: `// Universal Retry, Anti-Replay & Mid-Flight Fencing (Space + ATC + SIL-4 Rail + Medical):
@@ -1408,7 +1454,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224c');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224d');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
