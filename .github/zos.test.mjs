@@ -35,3 +35,17 @@ test('invalid qualifiers and command text never produce a job', () => {
   }
   assert.throws(() => buildKit(wasm, 'USER', 4));
 });
+
+test('lab job reconstructs the browser batch deck and has no permanent DSN', () => {
+  const job = readFileSync(new URL('../assets/zos/APSTEST.jcl', import.meta.url), 'ascii');
+  const cards = job.split('//CARDS DD *\n')[1].split('\n/*')[0].split('\n');
+  assert.ok(cards.every((line, i) => /^[0-9A-F]+$/.test(line) &&
+    line.length === (i % 3 === 2 ? 32 : 64)));
+  const deck = Buffer.from(cards.join(''), 'hex');
+  assert.deepEqual(deck, Buffer.from(buildKit(wasm, 'USER.APSIS', 0).object));
+  const check = deck.reduce((v, b) => (v * 257 + b) % 1000000007, 0);
+  assert.ok(job.includes('if sig <> ' + check + ' then exit 12'));
+  assert.ok(job.split('\n').every(line => line.length <= 71));
+  for (const [,dsn] of job.matchAll(/DSN=([^,]+)/g)) assert.ok(dsn.startsWith('&&'));
+  assert.ok(buildKit(wasm, 'USER.APSIS', 2).header.split('\n').every(l => l.length <= 72));
+});

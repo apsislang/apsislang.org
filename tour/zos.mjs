@@ -51,7 +51,7 @@ if (typeof document !== 'undefined') {
     output.textContent = 'Compiling locally…';
     try {
       if (!wasm) {
-        const response = await fetch('/assets/apsis.wasm?v=20261224k');
+        const response = await fetch('/assets/apsis.wasm?v=20261224l');
         if (!response.ok) throw Error('Could not load the compiler. Please retry.');
         wasm = (await WebAssembly.instantiate(await response.arrayBuffer(), {})).instance.exports;
       }

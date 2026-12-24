@@ -502,7 +502,7 @@ function bindMainActions() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const resp = await fetch('/docs/std-reference.json?v=20261224k');
+    const resp = await fetch('/docs/std-reference.json?v=20261224l');
     if (!resp.ok) throw new Error('Reference unavailable');
     REF_DATA = await resp.json();
   } catch {

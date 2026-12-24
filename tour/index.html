@@ -284,7 +284,7 @@
     }
     :is(#story-form, #job-form, #zos-form) output { flex-basis: 100%; }
     :is(#story-form, #job-form, #zos-form) output:empty { display: none; }
-    #tinystories, #cobol, #mainframe, #zos { scroll-margin-top: 6rem; }
+    #tinystories, #cobol, #mainframe, #zos, #zos-lab { scroll-margin-top: 6rem; }
     #job-output { white-space: pre-wrap; overflow-wrap: anywhere; }
     #zos-files { display: flex; flex-wrap: wrap; gap: .75rem; }
     #zos-files a { text-decoration: underline; }
@@ -630,6 +630,13 @@ apsis run monthly.apsis</code></pre>
         </ul>
         <p>QEMU and Hercules exercised the 64-bit instructions. The IBM binder, Language Environment and host transactions still need z/OS validation. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#native-zos-objects">build guide and emulator options</a>.</p>
 
+        <h3 id="zos-lab">Test on an IBM host</h3>
+        <p>Start with one text file. <code>APSTEST.jcl</code> reconstructs the batch object from 28 fixed records, binds it in a temporary library and runs the reconciliation. Review the JOB card and submit only on an authorized test system. Expect <code>MAKE</code>, <code>DECODE</code>, <code>BIND</code> and <code>RUN</code> each to return 0000.</p>
+        <p><a class="btn btn-primary" download href="/assets/zos/APSTEST.jcl">Download batch JCL</a>
+          <a class="btn btn-secondary" download href="/assets/zos/apsis-zos-lab.zip">Full test kit (.zip)</a></p>
+        <p>The kit includes Language Environment callers and a read-only CICS transaction that compares a synthetic account in VSAM and Db2. The setup creates test data. Follow the <a href="https://github.com/apsislang/apsis/blob/main/examples/zos/HOST.md">host instructions</a> in a separate test region.</p>
+        <p>IBM offers a <a href="https://early-access.ibm.com/software/support/trial/cst/welcomepage.wss?siteId=1179&amp;tabId=3094&amp;w=1">free three-day ZD&amp;T trial</a> and a <a href="https://zlpn.ibm.com/docs/validation/program-description/">partner validation program</a>. Confirm that the environment permits custom objects and has the services you need.</p>
+
         <h3 id="mainframe">Run a COBOL payment job</h3>
         <p>Start with CHF 500.00 and choose a debit. The job charges CHF 0.50 for a positive debit. It reads a keyed account, calls a settlement module chosen at runtime, writes a posting and compares the two balances. Try a duplicate posting to see the second payment roll back.</p>
         <form id="job-form" hidden>
@@ -679,8 +686,8 @@ apsis run monthly.apsis</code></pre>
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
-  <script type="module" src="/tour/zos.mjs?v=20261224k"></script>
-  <script type="module" src="/tour/job.mjs?v=20261224k"></script>
+  <script type="module" src="/tour/zos.mjs?v=20261224l"></script>
+  <script type="module" src="/tour/job.mjs?v=20261224l"></script>
   <script type="module" src="/tour/story.mjs?v=20261224h"></script>
 </body>
 </html>
