@@ -346,9 +346,7 @@
         min-width: 0;
         text-overflow: ellipsis;
       }
-      .pg-btn-run {
-        grid-column: 1 / -1;
-      }
+
     }
   </style>
 </head>
@@ -441,6 +439,7 @@
           <option value="codecs">ASCII, hex &amp; streaming UTF-8</option>
           <option value="telemetry">Selective imports &amp; sensor telemetry</option>
           <option value="readings">Daily readings, CSV &amp; statistics</option>
+          <option value="testing">Unit tests with std.testing</option>
           <option value="encoder">Encoder wraparound &amp; packet voting</option>
           <option value="retry">Retry and fencing models</option>
           <option value="enterprise">EFT, aviation &amp; rail</option>
@@ -461,6 +460,7 @@
           <option value="pose">SI Units &amp; 3D Pose[A -&gt; B]</option>
         </select>
         <button type="button" id="pg-run" class="pg-btn pg-btn-run">&#9654; Verify &amp; Run</button>
+        <button type="button" id="pg-test" class="pg-btn" disabled>Run tests</button>
         <button type="button" id="pg-break" class="pg-btn pg-btn-danger">Inject Bug</button>
         <button type="button" id="pg-share" class="pg-btn">Copy Link</button>
       </div>
@@ -524,6 +524,6 @@
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
-  <script src="/playground/playground.js?v=20261224d" defer></script>
+  <script src="/playground/playground.js?v=20261224e" defer></script>
 </body>
 </html>

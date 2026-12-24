@@ -460,6 +460,75 @@ fn main() -> i64 {
     return encoder_delta16(previous, current)
 }`
   },
+  testing: {
+    file: 'examples/82_unit_tests.apsis',
+    code: `// Run with apsis test examples/82_unit_tests.apsis or choose Run tests in the playground.
+import std.testing.{assert_eq_i64, assert_in_range_i64, assert_near_f64, assert_eq_str}
+
+@verified
+fn percent(reading: i64) -> i64
+    ensures |n| n >= 0 && n <= 100
+{
+    if reading < 0 { return 0 }
+    if reading > 100 { return 100 }
+    return reading
+}
+
+@test
+fn test_limits() {
+    assert_eq_i64(percent(-1), 0)
+    assert_eq_i64(percent(101), 100)
+    assert_in_range_i64(percent(50), 0, 100)
+}
+
+@test
+fn test_tolerance() {
+    assert_near_f64(0.1 + 0.2, 0.3, 0.000001)
+}
+
+@test
+fn test_label() {
+    label := "charge"
+    assert_eq_str(label, "charge")
+}
+
+fn main() -> i64 {
+    return percent(105)
+}`,
+    broken: `// Run with apsis test examples/82_unit_tests.apsis or choose Run tests in the playground.
+import std.testing.{assert_eq_i64, assert_in_range_i64, assert_near_f64, assert_eq_str}
+
+@verified
+fn percent(reading: i64) -> i64
+    ensures |n| n >= 0 && n <= 100
+{
+    if reading < 0 { return 0 }
+    if reading > 100 { return 99 }
+    return reading
+}
+
+@test
+fn test_limits() {
+    assert_eq_i64(percent(-1), 0)
+    assert_eq_i64(percent(101), 100)
+    assert_in_range_i64(percent(50), 0, 100)
+}
+
+@test
+fn test_tolerance() {
+    assert_near_f64(0.1 + 0.2, 0.3, 0.000001)
+}
+
+@test
+fn test_label() {
+    label := "charge"
+    assert_eq_str(label, "charge")
+}
+
+fn main() -> i64 {
+    return percent(105)
+}`
+  },
   retry: {
     file: 'examples/76_universal_retry_space_atc_rail_medical.apsis',
     code: `// Universal Retry, Anti-Replay & Mid-Flight Fencing (Space + ATC + SIL-4 Rail + Medical):
@@ -1454,7 +1523,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224d');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224e');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -1470,14 +1539,19 @@ async function tryLoadWasm() {
   badge.textContent = 'Preview only (WebAssembly unavailable)';
 }
 
-function runWasm(src) {
+function runWasm(src, testsOnly = false) {
   const enc = new TextEncoder();
   const dec = new TextDecoder();
   const bytes = enc.encode(src);
   const ptr = wasmExports.apsis_alloc(bytes.length);
   new Uint8Array(wasmExports.memory.buffer, ptr, bytes.length).set(bytes);
-  const packed = wasmExports.apsis_check_and_run(ptr, bytes.length);
-  wasmExports.apsis_free(ptr, bytes.length);
+  const run = testsOnly ? wasmExports.apsis_test : wasmExports.apsis_check_and_run;
+  let packed;
+  try {
+    packed = run(ptr, bytes.length);
+  } finally {
+    wasmExports.apsis_free(ptr, bytes.length);
+  }
   const outPtr = Number(packed >> 32n);
   const outLen = Number(packed & 0xffffffffn);
   const json = dec.decode(new Uint8Array(wasmExports.memory.buffer, outPtr, outLen));
@@ -1661,6 +1735,9 @@ function initPlayground() {
   const fileLbl = document.getElementById('pg-filename');
   const statusBadge = document.getElementById('pg-status');
   const runBtn = document.getElementById('pg-run');
+  const testBtn = document.getElementById('pg-test');
+  testBtn.disabled = !wasmExports?.apsis_test;
+  if (testBtn.disabled) testBtn.title = 'Tests require the WebAssembly compiler';
   const breakBtn = document.getElementById('pg-break');
   const shareBtn = document.getElementById('pg-share');
 
@@ -1800,17 +1877,18 @@ function initPlayground() {
     editor.value = p.code;
     editor.scrollTop = editor.scrollLeft = 0;
     fileLbl.textContent = p.file;
+    breakBtn.disabled = !p.broken;
     execute();
   }
 
-  function execute() {
+  function execute(testsOnly = false) {
     dirty = false;
     const src = editor.value;
     if (wasmExports) {
       const t0 = performance.now();
       let res;
       try {
-        res = runWasm(src);
+        res = runWasm(src, testsOnly);
       } catch (err) {
         lastOk = false;
         lastDiagnostics = [];
@@ -1822,7 +1900,18 @@ function initPlayground() {
         return;
       }
       const dt = (performance.now() - t0).toFixed(2);
-      if (res.ok) {
+      if (testsOnly && Array.isArray(res.tests)) {
+        const summary = res.tests.length
+          ? `${res.passed} passed, ${res.failed} failed`
+          : 'No @test functions found';
+        const lines = res.tests.map(t => t.ok ? `✓ ${t.name}` : `✗ ${t.name}\n  ${t.error}`);
+        if (!lines.length) lines.push('Try the “Unit tests with std.testing” example.');
+        lastDiagnostics = [];
+        lastOk = res.ok;
+        statusBadge.textContent = summary;
+        statusBadge.className = 'pg-badge' + (res.tests.length ? (res.ok ? ' ok' : ' err') : '');
+        lastViews = { run: [summary, '', ...lines].join('\n') };
+      } else if (res.ok) {
         lastOk = true;
         lastDiagnostics = [];
         statusBadge.textContent = `Verified & Executed (${dt} ms)`;
@@ -1880,13 +1969,20 @@ function initPlayground() {
     execute();
     scrollOutputOnMobile();
   });
+  testBtn.addEventListener('click', () => {
+    setActiveTab('run');
+    execute(true);
+    scrollOutputOnMobile();
+  });
   breakBtn.addEventListener('click', () => {
     const p = PRESETS[presetSel.value] || PRESETS.solana;
+    if (!p.broken) return;
     editor.value = p.broken;
     editor.scrollTop = editor.scrollLeft = 0;
     presetSel.value = 'custom';
     breakBtn.disabled = true;
-    execute();
+    setActiveTab('run');
+    execute(p === PRESETS.testing && !testBtn.disabled);
     scrollOutputOnMobile();
   });
   shareBtn.addEventListener('click', async () => {
