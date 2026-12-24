@@ -529,6 +529,54 @@ fn main() -> i64 {
     return percent(105)
 }`
   },
+  monthly: {
+    file: 'examples/87_monthly_payments.apsis',
+    code: `// Lifted from MONTHLY. Numeric values are scaled integers.
+// cob_closing_chf = CLOSING-CHF, PIC S9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_debit_chf = DEBIT-CHF, PIC 9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_fee_chf = FEE-CHF, PIC 9(5)V99 COMP-3, 4 bytes, scale 2
+// cob_opening_chf = OPENING-CHF, PIC S9(9)V99 COMP-3, 6 bytes, scale 2
+// Result: CLOSING-CHF, scale 2
+fn main() -> i64 {
+    mut cob_closing_chf: i64 in -99999999999..=99999999999 = 0
+    mut cob_debit_chf: i64 = 12500
+    mut cob_fee_chf: i64 = 50
+    mut cob_opening_chf: i64 in -99999999999..=99999999999 = 50000
+    for iteration_4 in 0..(3) {
+        cob_closing_chf = settle_chf(cob_opening_chf, cob_debit_chf, cob_fee_chf)
+        cob_opening_chf = cob_closing_chf
+    }
+    return cob_closing_chf
+}
+
+// Lifted from SETTLE-CHF. Numeric values are scaled integers.
+// cob_balance_chf = BALANCE-CHF, PIC S9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_closing_chf = CLOSING-CHF, PIC S9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_debit_chf = DEBIT-CHF, PIC 9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_fee_chf = FEE-CHF, PIC 9(5)V99 COMP-3, 4 bytes, scale 2
+// Result: CLOSING-CHF, scale 2
+fn settle_chf(cob_balance_chf: i64 in -99999999999..=99999999999, cob_debit_chf: i64 in 0..=99999999999, cob_fee_chf: i64 in 0..=9999999) -> i64 {
+    mut cob_closing_chf: i64 = 0
+    cob_closing_chf = cob_balance_chf
+    if cob_debit_chf > (0 * 100) {
+        cob_closing_chf = ((cob_closing_chf - cob_debit_chf) % 100000000000)
+        cob_closing_chf = ((cob_closing_chf - cob_fee_chf) % 100000000000)
+    }
+    return cob_closing_chf
+}
+
+// Three payments of CHF 125.50 each from a balance of CHF 500.
+@test
+fn test_three_instalments() -> bool {
+    return main() == 12350
+}
+
+@test
+fn test_fee_only_on_debit() -> bool {
+    return settle_chf(50000, 0, 50) == 50000 &&
+        settle_chf(50000, 1, 50) == 49949
+}`
+  },
   boot: {
     file: 'examples/85_boot_inference.apsis',
     code: `// A tiny integer next-token model. Two features score three possible tokens.
@@ -1688,7 +1736,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224g');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224h');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});

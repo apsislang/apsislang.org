@@ -92,9 +92,10 @@ const CLI_COMMANDS = [
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
-  { cmd: 'apsis bindgen <header.h | record.cpy> [-o record.apsis]', desc: 'Import C11 declarations or flat COBOL copybooks. The Apsis record holds decoded values. Comments describe source byte offsets and decimal scales.' },
-  { cmd: 'apsis lift <file.c | file.cob | file.cbl | binary> [--result FIELD] [--verify] [-o out.apsis]', desc: 'Translate C11, supported binaries or scalar numeric COBOL. For COBOL, select one output and compare the Apsis VM with a decimal evaluator on sample inputs. Expand COPY before lifting.' },
-  { cmd: 'apsis build <file> --board qemu-virt [--require-proof] -o apsis-virt.bin', desc: 'Build bootable RV64 firmware. Use fn main() -> i64 without host I/O. Boot with qemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin. The firmware prints the result over serial and shuts down.' },
+  { cmd: 'apsis bindgen <header.h | record.cpy> [-I dir] [--encoding code] [--lrecl 80] [-o record.apsis]', desc: 'Import C11 declarations or flat COBOL copybooks. The Apsis record holds decoded values. Comments describe source byte offsets and decimal scales.' },
+  { cmd: 'apsis transcode <in> --from 500 --to utf8 -o <out>', desc: 'Convert text between UTF-8 and IBM 037, 500, 1047, 1140 and 1148. Keep COMP-3 bytes out of text conversion.' },
+  { cmd: 'apsis lift <file.c | file.cob | file.cbl | binary> [--result FIELD] [--verify] [--link file.cbl:OUTPUT] [--data-encoding code] [-o out.apsis]', desc: 'Translate C11, supported binaries or scalar numeric COBOL. For COBOL, select one output and compare the Apsis VM with a decimal evaluator on sample inputs. Use -I for COPY directories and --link for static CALL. Fixed sequential file jobs use OPEN, READ, WRITE and CLOSE. Test file jobs on fixtures without --verify.' },
+  { cmd: 'apsis build <file> --board qemu-virt [--rom weights.bin] [--require-proof] -o apsis-virt.bin', desc: 'Build bootable RV64 firmware with optional embedded model data up to 96 MiB. Use fn main() -> i64 without host I/O. Boot with qemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin. The firmware prints the result over serial and shuts down.' },
   { cmd: 'apsis repair <file.apsis> [--apply] [--json] [-e <code> | --stdin]', desc: 'Multi-pass self-healing repair: auto-inserts missing `import std.*` (`E0215`), call-site `inout`/`take` (`E0305`/`E0303`), and `clamp_*` `ensures` bounds (`E0501`).' },
   { cmd: 'apsis snap / diff / audit [--tcb] [--json] / repl', desc: 'Merkle-tree AST proof snapshots, semantic diffs, Trusted Computing Base (`--tcb`) & compliance audits, and interactive REPL.' }
 ];
@@ -495,7 +496,7 @@ function bindMainActions() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const resp = await fetch('/docs/std-reference.json?v=20261224g');
+    const resp = await fetch('/docs/std-reference.json?v=20261224h');
     if (!resp.ok) throw new Error('Reference unavailable');
     REF_DATA = await resp.json();
   } catch {

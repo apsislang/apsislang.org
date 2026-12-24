@@ -261,6 +261,30 @@
         content: none;
       }
     }
+    #story-form:not([hidden]) {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: .85rem;
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    #story-form label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
+    #story-form label:first-child { flex: 1 1 15rem; }
+    #story-form input {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: .45rem;
+      padding: .65rem;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+    }
+    #story-form output { flex-basis: 100%; }
+    #story-form output:empty { display: none; }
+    #tinystories, #cobol { scroll-margin-top: 6rem; }
   </style>
 </head>
 <body>
@@ -374,7 +398,7 @@
 
     <div class="docs-content">
       <section id="quickstart" tabindex="-1" class="docs-section">
-        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 86 GOLDEN EXAMPLES</p>
+        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 87 GOLDEN EXAMPLES</p>
         <h1>Tour of Apsis</h1>
         <p>
           <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 25 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
@@ -382,7 +406,7 @@
 <pre><code># Install prebuilt binary in one line (macOS ARM64 / Linux x86_64 &amp; ARM64) or via Homebrew
 curl -fsSL https://apsislang.org/install.sh | sh
 
-# Or clone &amp; verify all 86 golden examples in parallel
+# Or clone &amp; verify all 87 golden examples in parallel
 git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
 cargo run -p apsis-cli -- check examples --lock
 cargo run -p apsis-cli -- test examples
@@ -557,6 +581,17 @@ apsis build examples/47_selfhost_stage2_and_simd.apsis --target freestanding-x86
         <p><a href="/playground/#testing">Open example 82</a> and choose <strong>Run tests</strong> to check three cases with <a href="/docs/#std.testing"><code>std.testing</code></a>. Choose <strong>Inject Bug</strong> to see which value differs. Locally, <code>apsis test</code> discovers package tests in <code>src/</code> and <code>tests/</code>. Run <code>apsis test std</code> for all 64 embedded suites or <code>apsis test std.math</code> for one module.</p>
         <p><a href="/playground/#banking">Run example 83</a> to review a simulated CHF payment. In <code>main</code>, change the checker ID from 9 to 7. The maker cannot approve their own payment. The helpers check supplied values and leave authentication and settlement to the application.</p>
         <p><a href="/playground/#meter">Run example 84</a> to check a meter rollover and pack three samples into a CAN FD frame. Increase the sample count to five in <code>batch_fits</code> to see the gateway reject the oversized batch.</p>
+        <h3 id="tinystories">Boot a language model without a guest OS</h3>
+        <p>Start a story and let a 260,032-parameter transformer continue it. Your browser adds the prompt to the firmware without sending it to the server. When you boot the image on QEMU’s RISC-V virt board, Apsis runs all five layers and prints the story over serial. The final <code>0</code> means the program finished.</p>
+        <form id="story-form" hidden>
+          <label>Story opening<input name="prompt" maxlength="160" placeholder="Leave blank for the default story" value="A small robot" autocomplete="off"></label>
+          <label>New tokens<input name="steps" type="number" min="1" max="512" value="40" required></label>
+          <button type="submit" class="btn btn-primary">Download RV64 image</button>
+          <output id="story-status" aria-live="polite"></output>
+        </form>
+        <p>Or <a href="/assets/tinystories-rv64.bin" download>download the default image (2.1 MB)</a>. Run this command in the download folder with QEMU installed.</p>
+        <pre><code>qemu-system-riscv64 -machine virt -m 128M -nographic -bios tinystories-rv64.bin</code></pre>
+        <p>The <a href="https://huggingface.co/karpathy/tinyllamas/tree/main/stories260K">TinyStories 260K model</a> generates short English continuations and may repeat itself. The prompt and output share 512 tokens. See the <a href="https://github.com/apsislang/apsis/tree/main/firmware/tinystories">Apsis source, build instructions and MIT model license</a>.</p>
         <h3 id="firmware">Boot an integer model without a guest OS</h3>
         <p><a href="/playground/#boot">Example 85</a> embeds a tiny model with two features and three token choices. It generates six tokens. Choose <strong>Download RV64 firmware</strong> in the playground or build the image from the repository. The QEMU virt board initializes the CPU and the Apsis firmware sets up the stack, prints <code>102102</code> over serial and shuts down.</p>
         <pre><code>apsis build examples/85_boot_inference.apsis --board qemu-virt --require-proof -o apsis-virt.bin
@@ -566,6 +601,11 @@ qemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin</code>
         <pre><code>apsis bindgen examples/cobol/payment.cpy -o payment.apsis
 apsis lift examples/cobol/settle.cbl --result CLOSING-CHF --verify -o settle.apsis</code></pre>
         <p>The copybook describes decoded fields and their source offsets. The translator supports a scalar numeric subset with one output. It preserves decimal scaling and truncation on store. Verification compares sample inputs. Read the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#translating-a-cobol-calculation">supported constructs and migration checks</a> before adapting a module.</p>
+        <p><a href="/playground/#monthly">Example 87</a> makes three payments from CHF 500.00. The translator expands <code>COPY</code>, repeats a paragraph with <code>PERFORM</code> and resolves the external <code>CALL</code> to a supplied COBOL source file. The result is 12,350 rappen.</p>
+        <pre><code>apsis lift examples/cobol/monthly.cbl --link examples/cobol/settle.cbl:closing-chf --result closing-chf --verify -o monthly.apsis
+apsis run monthly.apsis</code></pre>
+        <p>The <a href="https://github.com/apsislang/apsis/blob/main/examples/cobol/batch.cbl">batch job</a> reads fixed-length records, checks packed decimals and writes balances. Use <code>--data-encoding 1148</code> for EBCDIC digits. For 80-byte IBM 500 source records, use <code>--encoding 500 --lrecl 80</code>. Convert text separately with <code>apsis transcode</code> using IBM 037, 500, 1047, 1140 or 1148. Never transcode a whole record containing packed binary amounts.</p>
+        <p>These are source migration tools. Dynamic linkage, VSAM, CICS, Db2 and JCL require separate integration. See the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#batch-files-and-ebcdic">record layout and file limits</a>.</p>
         <h3>Standard library tests</h3>
         <p>Every one of the 483 library functions has a named unit test. Open the tests from any <a href="/docs/">module page</a> or try <a href="/playground/#std.bank">bank limits</a>, <a href="/playground/#std.qrbill">Swiss QR references</a>, <a href="/playground/#std.security">access decisions</a> and <a href="/playground/#std.inference">inference budgets</a>. Run all 64 suites locally with <code>apsis test std</code>.</p>
         <p>
@@ -595,5 +635,6 @@ apsis lift examples/cobol/settle.cbl --result CLOSING-CHF --verify -o settle.aps
   </footer>
 
   <script src="/nav.js?v=20261223b" defer></script>
+  <script type="module" src="/tour/story.mjs?v=20261224h"></script>
 </body>
 </html>

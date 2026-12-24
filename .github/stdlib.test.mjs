@@ -33,7 +33,7 @@ for (const mod of reference.modules) {
   });
 }
 
-for (const [preset, expected] of [['boot', '102102'], ['cobol', '37450']]) {
+for (const [preset, expected] of [['boot', '102102'], ['cobol', '37450'], ['monthly', '12350']]) {
   test(preset + ' runs and builds a QEMU virt image', () => {
     context.source = runInContext('PRESETS.' + preset + '.code', context);
     assert.equal(runInContext('runWasm(source)', context).result, expected);

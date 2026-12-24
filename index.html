@@ -239,11 +239,11 @@
           </div>
           <div class="fact">
             <dt>Golden examples</dt>
-            <dd class="fact-accent-emerald">86 examples verified</dd>
+            <dd class="fact-accent-emerald">87 examples verified</dd>
           </div>
           <div class="fact">
             <dt>Automated tests</dt>
-            <dd class="fact-accent-violet">331 Rust + 601 @test</dd>
+            <dd class="fact-accent-violet">339 Rust + 603 @test</dd>
           </div>
         </dl>
       </div>
@@ -780,7 +780,7 @@ return proposal.verify_or(
             <ul class="atlas-list">
               <li><strong>25 Direct Targets &amp; Envelopes:</strong> Native ARM64/x86_64/RV64 (Mach-O, ELF64, PE32+, bare-metal), Wasm/WASI/Soroban, Solana sBPF, Linux eBPF, EVM, zkVM-RV64, PTX/Metal/SPIR-V/WGSL, QASM3/QIR, and BN254 R1CS—with exact prologue <code>@envelope(max_stack)</code> (<code>E0414</code>) &amp; WCET (<code>E0416</code>).</li>
               <li><strong>Stage-3 Silicon &amp; Cluster Runtime:</strong> <code>@perceive</code> CSI-2/V4L2/VLP-16 zero-copy DMA rings, <code>@shard(tp, dp)</code> RoCEv2/InfiniBand RC RDMA collectives, and <code>apsisd</code> <code>@crystallize</code> conformal RCU hot-swap.</li>
-              <li><strong>COBOL, C &amp; Binary Lifting:</strong> <a href="/playground/#cobol">COBOL settlement</a>, copybook declarations, C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, cross-target <code>apsis verify-codegen</code>, 9-tool <code>apsis mcp</code>, typed <code>?hole</code> (<code>E0523</code>), and <code>apsis repair --apply</code>.</li>
+              <li><strong>COBOL, C &amp; Binary Lifting:</strong> <a href="/tour/#cobol">COBOL batch jobs</a>, EBCDIC conversion, <a href="/playground/#monthly">linked payments</a>, C11 &amp; Mach-O/ELF64 <code>apsis lift</code>, cross-target <code>apsis verify-codegen</code>, 9-tool <code>apsis mcp</code>, typed <code>?hole</code> (<code>E0523</code>), and <code>apsis repair --apply</code>.</li>
               <li><strong>Pure-Apsis Self-Hosting:</strong> ~19.5K LOC in <code>selfhost/*.apsis</code> with <code>SHA-256(stage2) == SHA-256(stage3)</code> and 10 safety/enterprise <code>@profile</code>s.</li>
             </ul>
             <div class="atlas-links">
@@ -853,7 +853,7 @@ return proposal.verify_or(
                 <td><span class="cat-tag cat-amber">Bare-Metal</span></td>
                 <td data-label="Targets"><code>freestanding-arm64</code>, <code>freestanding-x86_64</code>, <code>freestanding-riscv64</code></td>
                 <td data-label="Verification"><span class="verify-ok">&#x2713; ARM64, x86_64 and RV64 emulators</span></td>
-                <td data-label="Notes"><a href="/playground/#boot">Boot RV64 firmware</a> on QEMU virt without a guest OS. The x86_64 payload starts in 64-bit mode and halts with the result in <code>rax</code>.</td>
+                <td data-label="Notes"><a href="/tour/#tinystories">Boot TinyStories</a> on QEMU’s RV64 virt board without a guest OS. The x86_64 payload starts in 64-bit mode and halts with the result in <code>rax</code>.</td>
               </tr>
               <tr>
                 <td><span class="cat-tag cat-cobalt">Web &amp; Mobile</span></td>
@@ -1096,7 +1096,7 @@ return proposal.verify_or(
             <p>
               LLVM, MLIR, and Clang represent millions of lines of C++ designed around C's pointer-aliasing semantics.
               Because Apsis enforces non-aliasing Mutable Value Semantics by construction, the entire compiler, verifier,
-              optimizer, and 25-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 86 examples in parallel.
+              optimizer, and 25-target linker are self-hosted in pure Apsis (alongside a zero-dependency Rust seed) and check all 87 examples in parallel.
             </p>
           </details>
 
