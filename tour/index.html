@@ -374,7 +374,7 @@
 
     <div class="docs-content">
       <section id="quickstart" tabindex="-1" class="docs-section">
-        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 84 GOLDEN EXAMPLES</p>
+        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 86 GOLDEN EXAMPLES</p>
         <h1>Tour of Apsis</h1>
         <p>
           <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 25 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
@@ -382,7 +382,7 @@
 <pre><code># Install prebuilt binary in one line (macOS ARM64 / Linux x86_64 &amp; ARM64) or via Homebrew
 curl -fsSL https://apsislang.org/install.sh | sh
 
-# Or clone &amp; verify all 84 golden examples in parallel
+# Or clone &amp; verify all 86 golden examples in parallel
 git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
 cargo run -p apsis-cli -- check examples --lock
 cargo run -p apsis-cli -- test examples
@@ -557,6 +557,16 @@ apsis build examples/47_selfhost_stage2_and_simd.apsis --target freestanding-x86
         <p><a href="/playground/#testing">Open example 82</a> and choose <strong>Run tests</strong> to check three cases with <a href="/docs/#std.testing"><code>std.testing</code></a>. Choose <strong>Inject Bug</strong> to see which value differs. Locally, <code>apsis test</code> discovers package tests in <code>src/</code> and <code>tests/</code>. Run <code>apsis test std</code> for all 64 embedded suites or <code>apsis test std.math</code> for one module.</p>
         <p><a href="/playground/#banking">Run example 83</a> to review a simulated CHF payment. In <code>main</code>, change the checker ID from 9 to 7. The maker cannot approve their own payment. The helpers check supplied values and leave authentication and settlement to the application.</p>
         <p><a href="/playground/#meter">Run example 84</a> to check a meter rollover and pack three samples into a CAN FD frame. Increase the sample count to five in <code>batch_fits</code> to see the gateway reject the oversized batch.</p>
+        <h3 id="firmware">Boot an integer model without a guest OS</h3>
+        <p><a href="/playground/#boot">Example 85</a> embeds a tiny model with two features and three token choices. It generates six tokens. Choose <strong>Download RV64 firmware</strong> in the playground or build the image from the repository. The QEMU virt board initializes the CPU and the Apsis firmware sets up the stack, prints <code>102102</code> over serial and shuts down.</p>
+        <pre><code>apsis build examples/85_boot_inference.apsis --board qemu-virt --require-proof -o apsis-virt.bin
+qemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin</code></pre>
+        <h3 id="cobol">Translate a COBOL settlement module</h3>
+        <p><a href="/playground/#cobol">Example 86</a> translates a <a href="https://github.com/apsislang/apsis/blob/main/examples/cobol/settle.cbl">CHF calculation</a> into a function that takes rappen. Try a zero debit or a negative balance. Choose <strong>Run tests</strong> to check four cases against results from GnuCOBOL.</p>
+        <pre><code>apsis bindgen examples/cobol/payment.cpy -o payment.apsis
+apsis lift examples/cobol/settle.cbl --result CLOSING-CHF --verify -o settle.apsis</code></pre>
+        <p>The copybook describes decoded fields and their source offsets. The translator supports a scalar numeric subset with one output. It preserves decimal scaling and truncation on store. Verification compares sample inputs. Read the <a href="https://github.com/apsislang/apsis/blob/main/docs/TOUR.md#translating-a-cobol-calculation">supported constructs and migration checks</a> before adapting a module.</p>
+        <h3>Standard library tests</h3>
         <p>Every one of the 483 library functions has a named unit test. Open the tests from any <a href="/docs/">module page</a> or try <a href="/playground/#std.bank">bank limits</a>, <a href="/playground/#std.qrbill">Swiss QR references</a>, <a href="/playground/#std.security">access decisions</a> and <a href="/playground/#std.inference">inference budgets</a>. Run all 64 suites locally with <code>apsis test std</code>.</p>
         <p>
           Full specification on GitHub: <a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">SPECIFICATION.md</a> &middot; <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md</a> &middot; <a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">VS Code Extension</a>.

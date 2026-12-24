@@ -92,7 +92,9 @@ const CLI_COMMANDS = [
   { cmd: 'apsis fmt <path> [--check]', desc: 'Format Apsis source files deterministically.' },
   { cmd: 'apsis lsp', desc: 'Launch the built-in JSON-RPC 2.0 Language Server (diagnostics, std.* doc hover, inlay hints, go-to-def, symbols, completions, formatting).' },
   { cmd: 'apsis ir <file> | apsis smt <file>', desc: 'Dump O3-optimized `ApsisIR` or export SMT-LIB2 verification obligations.' },
-  { cmd: 'apsis lift <file.c | binary> [--verify]', desc: 'Lift C11 source or Mach-O ARM64 / ELF64 binaries into `.apsis` without Clang/LLVM and prove semantic equivalence.' },
+  { cmd: 'apsis bindgen <header.h | record.cpy> [-o record.apsis]', desc: 'Import C11 declarations or flat COBOL copybooks. The Apsis record holds decoded values. Comments describe source byte offsets and decimal scales.' },
+  { cmd: 'apsis lift <file.c | file.cob | file.cbl | binary> [--result FIELD] [--verify] [-o out.apsis]', desc: 'Translate C11, supported binaries or scalar numeric COBOL. For COBOL, select one output and compare the Apsis VM with a decimal evaluator on sample inputs. Expand COPY before lifting.' },
+  { cmd: 'apsis build <file> --board qemu-virt [--require-proof] -o apsis-virt.bin', desc: 'Build bootable RV64 firmware. Use fn main() -> i64 without host I/O. Boot with qemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin. The firmware prints the result over serial and shuts down.' },
   { cmd: 'apsis repair <file.apsis> [--apply] [--json] [-e <code> | --stdin]', desc: 'Multi-pass self-healing repair: auto-inserts missing `import std.*` (`E0215`), call-site `inout`/`take` (`E0305`/`E0303`), and `clamp_*` `ensures` bounds (`E0501`).' },
   { cmd: 'apsis snap / diff / audit [--tcb] [--json] / repl', desc: 'Merkle-tree AST proof snapshots, semantic diffs, Trusted Computing Base (`--tcb`) & compliance audits, and interactive REPL.' }
 ];
@@ -108,7 +110,7 @@ const TARGETS = [
   { name: 'windows-arm64', kind: 'Native CPU', container: 'ARM64 PE32+ (.exe)', notes: 'Windows console executable. The entry stub calls `main`, restores the caller’s registers and returns the result. Tested in the ARM64 emulator.' },
   { name: 'freestanding-x86_64', kind: 'Bare Metal', container: 'Raw x86_64 binary (.bin)', notes: 'Enter at byte zero in 64-bit mode at privilege level 0 with a 16-byte-aligned stack. Enable SSE2 for floats. After `main`, the CPU loops on `hlt` with the result in `rax`.' },
   { name: 'linux-riscv64', kind: 'Native CPU', container: 'ELF64 (EM_RISCV)', notes: 'RV64IMFD Linux ELF64 (`ecall`), verified in built-in RV64 emulator.' },
-  { name: 'freestanding-riscv64', kind: 'Bare Metal', container: 'Raw RV64IMFD binary', notes: 'Bare-metal RISC-V + hardware FP64, verified in built-in RV64 emulator.' },
+  { name: 'freestanding-riscv64', kind: 'Bare Metal', container: 'Raw RV64IMFD binary', notes: 'The default payload expects a loader. Use `--board qemu-virt` to include stack setup, floating-point enablement, UART output and shutdown for QEMU.' },
   { name: 'solana-sbpf', kind: 'Smart Contract', container: 'ELF64 .so (EM_SBPF 0x0107)', notes: '64-bit sBPF (`r0..r10`), `entrypoint`, Murmur3-32 `sol_log_64_`, static 4,096 B per-frame limit (`E0414`), float-free (`E0433`), verified in CU-accurate sBPF VM.' },
   { name: 'ebpf', kind: 'Linux Kernel', container: 'ELF64 .o (EM_BPF 247)', notes: 'Relocatable Linux eBPF (`xdp` section, `.symtab`), static 512 B transitive stack limit (`E0414`), read-only `r10` verifier, verified in built-in eBPF VM.' },
   { name: 'evm', kind: 'Smart Contract', container: 'EVM .bin + .abi.json', notes: 'Cancun/Shanghai 256-bit stack bytecode (`PUSH0`), Keccak-256 4-byte ABI selector dispatcher, `--emit-header` JSON ABI, verified in gas-metered EVM.' },
@@ -493,7 +495,7 @@ function bindMainActions() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const resp = await fetch('/docs/std-reference.json?v=20261224f');
+    const resp = await fetch('/docs/std-reference.json?v=20261224g');
     if (!resp.ok) throw new Error('Reference unavailable');
     REF_DATA = await resp.json();
   } catch {

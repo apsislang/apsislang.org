@@ -32,3 +32,23 @@ for (const mod of reference.modules) {
     }
   });
 }
+
+for (const [preset, expected] of [['boot', '102102'], ['cobol', '37450']]) {
+  test(preset + ' runs and builds a QEMU virt image', () => {
+    context.source = runInContext('PRESETS.' + preset + '.code', context);
+    assert.equal(runInContext('runWasm(source)', context).result, expected);
+    assert.equal(runInContext('runWasm(source, true)', context).passed, 2);
+    const image = runInContext('invokeCompiler(source, wasmExports.apsis_qemu_virt)', context);
+    assert.ok(image.ok, image.error);
+    assert.match(image.hex, /^f32240f1[0-9a-f]+$/);
+    assert.equal(image.hex.length % 8, 0);
+  });
+}
+
+test('firmware rejects a main function with parameters', () => {
+  context.source = 'fn main(x: i64) -> i64 { return x }';
+  const image = runInContext('invokeCompiler(source, wasmExports.apsis_qemu_virt)', context);
+  assert.equal(image.ok, false);
+  assert.match(image.error, /parameterless/);
+  assert.equal(image.hex, undefined);
+});

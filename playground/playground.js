@@ -529,6 +529,88 @@ fn main() -> i64 {
     return percent(105)
 }`
   },
+  boot: {
+    file: 'examples/85_boot_inference.apsis',
+    code: `// A tiny integer next-token model. Two features score three possible tokens.
+// The weights are illustrative constants embedded in the firmware.
+@profile(freestanding)
+import std.inference.{context_fits}
+
+@verified
+fn next_token(x: i64 in -127..=127, y: i64 in -127..=127) -> i64
+    ensures |token| token >= 0 && token <= 2
+{
+    a := 3 * x - y
+    b := x + 2 * y
+    c := -2 * x + y
+    if a >= b && a >= c { return 0 }
+    if b >= c { return 1 }
+    return 2
+}
+
+@test
+fn test_projection() -> bool {
+    return next_token(1, 0) == 0 && next_token(0, 1) == 1 && next_token(-1, 0) == 2
+}
+
+@test
+fn test_tie_and_budget() -> bool {
+    return next_token(0, 0) == 0 && !context_fits(4, 2, 1, 2)
+}
+
+@envelope(max_heap: 0_B, max_stack: 4096_B)
+fn main() -> i64 {
+    mut output: i64 = 0
+    mut previous: i64 = 2
+    for step in 0..6 {
+        if !context_fits(7, 1, step, 1) { return -1 }
+        if output < 0 || output > 99999 { return -1 }
+        // Look up the two features of the previous token.
+        x := if previous == 1 { 1 } else { -1 }
+        y := if previous == 2 { 4 } else { 0 }
+        token := next_token(x, y)
+        previous = token
+        output = output * 10 + token
+    }
+    return output
+}`
+  },
+  cobol: {
+    file: 'examples/86_cobol_settlement.apsis',
+    code: `// Lifted from SETTLE-CHF. Numeric values are scaled integers.
+// cob_balance_chf = BALANCE-CHF, PIC S9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_closing_chf = CLOSING-CHF, PIC S9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_debit_chf = DEBIT-CHF, PIC 9(9)V99 COMP-3, 6 bytes, scale 2
+// cob_fee_chf = FEE-CHF, PIC 9(5)V99 COMP-3, 4 bytes, scale 2
+// Result: CLOSING-CHF, scale 2
+fn settle_chf(cob_balance_chf: i64 in -99999999999..=99999999999, cob_debit_chf: i64 in 0..=99999999999, cob_fee_chf: i64 in 0..=9999999) -> i64 {
+    mut cob_closing_chf: i64 = 0
+    cob_closing_chf = cob_balance_chf
+    if cob_debit_chf > (0 * 100) {
+        cob_closing_chf = ((cob_closing_chf - cob_debit_chf) % 100000000000)
+        cob_closing_chf = ((cob_closing_chf - cob_fee_chf) % 100000000000)
+    }
+    return cob_closing_chf
+}
+
+// GnuCOBOL comparison cases, expressed in rappen.
+@test
+fn test_settlement() -> bool {
+    return settle_chf(50000, 12500, 50) == 37450 &&
+        settle_chf(50000, 0, 50) == 50000
+}
+
+@test
+fn test_signed_pic() -> bool {
+    // The second case loses high digits on store, as in the original PIC.
+    return settle_chf(0, 1, 50) == -51 &&
+        settle_chf(-99999999999, 1, 50) == -50
+}
+
+fn main() -> i64 {
+    return settle_chf(50000, 12500, 50)
+}`
+  },
   banking: {
     file: 'examples/83_swiss_payment.apsis',
     code: `// Simulated CHF payment review. Amounts are in rappen.
@@ -1606,7 +1688,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224f');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224g');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -1623,11 +1705,14 @@ async function tryLoadWasm() {
 }
 
 function runWasm(src, testsOnly = false) {
+  return invokeCompiler(src, testsOnly ? wasmExports.apsis_test : wasmExports.apsis_check_and_run);
+}
+
+function invokeCompiler(src, run) {
   const enc = new TextEncoder();
   const bytes = enc.encode(src);
   const ptr = wasmExports.apsis_alloc(bytes.length);
   new Uint8Array(wasmExports.memory.buffer, ptr, bytes.length).set(bytes);
-  const run = testsOnly ? wasmExports.apsis_test : wasmExports.apsis_check_and_run;
   let packed;
   try {
     packed = run(ptr, bytes.length);
@@ -2074,6 +2159,40 @@ function initPlayground() {
   testBtn.addEventListener('click', () => {
     setActiveTab('run');
     execute(true);
+    scrollOutputOnMobile();
+  });
+  const firmwareBtn = document.getElementById('pg-firmware');
+  firmwareBtn.disabled = !wasmExports?.apsis_qemu_virt;
+  firmwareBtn.addEventListener('click', () => {
+    dirty = false;
+    lastDiagnostics = [];
+    try {
+      const result = invokeCompiler(editor.value, wasmExports.apsis_qemu_virt);
+      if (!result.ok) {
+        lastDiagnostics = result.diagnostics || [];
+        throw new Error(result.error || 'Cannot build firmware for this source.');
+      }
+      const bytes = new Uint8Array(result.hex.length / 2);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = parseInt(result.hex.slice(2 * i, 2 * i + 2), 16);
+      }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+      link.download = 'apsis-virt.bin';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      lastOk = true;
+      statusBadge.textContent = 'Firmware built';
+      statusBadge.className = 'pg-badge ok';
+      lastViews = { run: `Built apsis-virt.bin (${bytes.length} bytes).\n\nBoot on a QEMU RISC-V virt machine with no guest OS\n\nqemu-system-riscv64 -machine virt -m 128M -nographic -bios apsis-virt.bin\n\nThe firmware prints the signed result of main() over serial and shuts down. This download has not been executed.` };
+    } catch (err) {
+      lastOk = false;
+      statusBadge.textContent = 'Firmware build failed';
+      statusBadge.className = 'pg-badge err';
+      lastViews = { run: err.message };
+    }
+    setActiveTab('run');
+    renderGutterAndDiagnostics();
     scrollOutputOnMobile();
   });
   breakBtn.addEventListener('click', () => {
