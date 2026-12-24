@@ -12,3 +12,7 @@ Official website for the **Apsis** programming language ([https://apsislang.org]
 python3 -m http.server 8080
 # Open http://localhost:8080
 ```
+
+## Standard library checks
+
+Run `node --test .github/stdlib.test.mjs` to execute the embedded Apsis tests with the playground compiler. The check compares the suites with `docs/std-reference.json` and requires a passing named test for every documented function. Refresh the JSON and `assets/apsis.wasm` from the same compiler revision.

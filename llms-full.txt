@@ -1,6 +1,6 @@
 # Apsis Programming Language — Full Coding Agent Reference (`llms-full.txt`, v0.4.0)
 
-> Self-contained grammar, type system, sound deductive verification (`apsis prove` / `model` / `impact`), 51-module `std.*` index, 25-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
+> Self-contained grammar, type system, sound deductive verification (`apsis prove` / `model` / `impact`), 64-module `std.*` index, 25-target codegen, and MCP/CLI workflow reference designed so AI coding agents can write formally verified `.apsis` programs on the first turn.
 
 ---
 
@@ -26,12 +26,12 @@ Exposed MCP tools:
 - `apsis_run({ source?, path?, target?: "vm" | "all" | "windows-arm64" | "freestanding-x86_64" })` -> `{ ok, result, stdout, targets }`
 - `apsis_test({ source?, path? })` -> `{ ok, passed, failed, tests }`
 - `apsis_repair({ source?, path?, apply? })` -> `{ ok, verified, patches, patched_source }` (auto-heals missing `import std.*`, `inout`/`take` call modes, and `ensures` bounds)
-- `apsis_search_std({ query, limit? })` -> fuzzy search across all 51 `std.*` modules
+- `apsis_search_std({ query, limit? })` -> fuzzy search across all 64 `std.*` modules
 - `apsis_context({ include_std? })` -> token-dense syntax & workspace summary
 
 ### Non-Interactive JSON CLI Commands
 ```bash
-apsis context                                                  # Print syntax, contract & 51-stdlib cheat-sheet
+apsis context                                                  # Print syntax, contract & 64-stdlib cheat-sheet
 apsis context --search payment --json                          # Search std.* functions, types & constants
 apsis check -e 'fn main() -> i64 { 42 }' --json                # Inline check (no temp file)
 apsis prove file.apsis --strict --cert out.apc --json          # Sound deductive proof + kernel-verified .apc certificate
@@ -132,12 +132,15 @@ fn sum_slice(xs: Slice[i64]) -> i64 {
 
 ---
 
-## 5. All 51 Embedded `std.*` Modules (`import std.<name>`)
+## 5. All 64 Embedded `std.*` Modules (`import std.<name>`)
 
 - **Core, SWAR Text & Generational Memory:** `std.core`, `std.math`, `std.bits`, `std.simd`, `std.text` (64-bit SWAR parallel NDJSON/ASCII scanners), `std.vec`, `std.arena` (linear `~Arena` + zero-ABA generational handles `gen_pack`/`gen_is_alive`/`gen_retire_epoch`/`gen_pool_*`)
 - [Daily readings](https://apsislang.org/playground/#readings) combines `std.calendar` (Gregorian date validation), `std.interval` (half-open ranges), `std.csv` (streaming quote and boundary tracking), `std.decimal` (checked unsigned parsing and formatting) and `std.stats` (median, mean and spread of three samples).
-- [Encoder packet](https://apsislang.org/playground/#encoder) uses `ccsds_seq_count`, `ccsds_next_seq`, `read_be16`, `tmr_vote_or` and `encoder_delta16` to handle wrapping counters and conflicting readings. [Search all 430 functions](https://apsislang.org/docs/).
+- [Encoder packet](https://apsislang.org/playground/#encoder) uses `ccsds_seq_count`, `ccsds_next_seq`, `read_be16`, `tmr_vote_or` and `encoder_delta16` to handle wrapping counters and conflicting readings. [Search all 483 functions](https://apsislang.org/docs/).
 - [Unit tests](https://apsislang.org/playground/#testing) use [`std.testing`](https://apsislang.org/docs/#std.testing) for equality, range and absolute-tolerance assertions. Run `apsis test` for package unit and integration tests, `apsis test std` for embedded suites or `apsis test std.math --json` for one module. Filter test names with `--filter`.
+- [Swiss payment review](https://apsislang.org/playground/#banking) combines `std.bank`, `std.qrbill`, `std.ledger`, `std.security` and `std.audit`. Helpers evaluate supplied data. Authentication, settlement and regulatory compliance remain application responsibilities. See `std.fx` for integer conversion and `std.risk` for exposure and collateral.
+- [Meter gateway](https://apsislang.org/playground/#meter) combines `std.energy`, `std.telemetry`, `std.can`, `std.modbus` and `std.plc`. [Inference tests](https://apsislang.org/playground/#std.inference) exercise `std.inference` token budgets and cache sizing.
+- Run all 483 standard library tests with `apsis test std`. Select a module with `apsis test std.bank` or open its [unit tests in the playground](https://apsislang.org/playground/#std.bank).
 - [Selective imports and telemetry](https://apsislang.org/playground/#telemetry) demonstrates `import std.bytes.{read_le32}`, `sign_extend24`, `ticks_elapsed32`, and `heading_delta_mdeg`. Repeated selections combine and helper functions remain internal.
 - `std.vec` offers stable in-place `vec_sort` for small arenas, `vec_is_sorted`, `vec_binary_search`, `vec_lower_bound` and `vec_upper_bound`. Search and bounds require ascending order.
 - [Streaming text codecs](https://apsislang.org/playground/#codecs) combine `std.ascii` (case conversion and classification), `std.hex` (digit and byte conversion) and `std.utf8` (scalar widths and incremental validation).

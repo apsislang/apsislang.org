@@ -374,7 +374,7 @@
 
     <div class="docs-content">
       <section id="quickstart" tabindex="-1" class="docs-section">
-        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 82 GOLDEN EXAMPLES</p>
+        <p class="eyebrow">APSIS LANGUAGE WALKTHROUGH &middot; 84 GOLDEN EXAMPLES</p>
         <h1>Tour of Apsis</h1>
         <p>
           <strong>Apsis</strong> (<code>.apsis</code>) is a statically typed, zero-garbage-collection, formally verified systems and intelligence language that compiles directly to 25 CPU, On-Chain (Solana sBPF, Ethereum EVM, PolkaVM/zkVM, Soroban/CosmWasm), Linux Kernel eBPF, GPU, WebAssembly/WASI, Quantum, and Zero-Knowledge targets with <strong>zero LLVM, zero C++, and zero external crate dependencies</strong>.
@@ -382,7 +382,7 @@
 <pre><code># Install prebuilt binary in one line (macOS ARM64 / Linux x86_64 &amp; ARM64) or via Homebrew
 curl -fsSL https://apsislang.org/install.sh | sh
 
-# Or clone &amp; verify all 82 golden examples in parallel
+# Or clone &amp; verify all 84 golden examples in parallel
 git clone https://github.com/apsislang/apsis.git &amp;&amp; cd apsis
 cargo run -p apsis-cli -- check examples --lock
 cargo run -p apsis-cli -- test examples
@@ -536,7 +536,7 @@ pkt := &lt;&lt;4:4, 5:4, 0:8, 60:16&gt;&gt;
       </section>
 
       <section id="targets" class="docs-section">
-        <h2>9. 25 Compilation Targets &amp; 51 Standard Library Modules</h2>
+        <h2>9. 25 Compilation Targets &amp; 64 Standard Library Modules</h2>
         <p>
           <strong>O3 Optimizer &amp; Codegen:</strong> CTFE, leaf + multi-block inlining, demanded-bits recurrence mask elimination, Known-Zero-Bits &amp; 64-bit ARMv8-A <code>DecodeBitMasks</code> immediates, 4-wide Kogge-Stone affine ring parallelization, 4&times; diamond loop unrolling, exact-dominance LICM, store-to-load forwarding, CSE, DSE, batched <code>~Arena</code> coalescing, and Poletto&ndash;Sarkar linear-scan register allocation.
         </p>
@@ -547,14 +547,17 @@ pkt := &lt;&lt;4:4, 5:4, 0:8, 60:16&gt;&gt;
 <pre><code>apsis build examples/47_selfhost_stage2_and_simd.apsis --target windows-arm64 -o simd.exe
 apsis build examples/47_selfhost_stage2_and_simd.apsis --target freestanding-x86_64 -o simd.bin</code></pre>
         <p>
-          <strong>51 Embedded <code>std.*</code> Modules:</strong> <code>std.core</code>, <code>std.testing</code>, <code>std.stats</code>, <code>std.interval</code>, <code>std.math</code>, <code>std.bits</code>, <code>std.simd</code>, <code>std.ascii</code>, <code>std.hex</code>, <code>std.utf8</code>, <code>std.csv</code>, <code>std.decimal</code>, <code>std.text</code>, <code>std.vec</code>, <code>std.arena</code>, <code>std.units</code>, <code>std.space</code>, <code>std.orbit</code>, <code>std.safety</code>, <code>std.control</code>, <code>std.aviation</code>, <code>std.launch</code>, <code>std.recovery</code>, <code>std.ev</code>, <code>std.robotics</code>, <code>std.rail</code>, <code>std.medical</code>, <code>std.enterprise</code>, <code>std.crypto</code>, <code>std.quantum</code>, <code>std.tx</code>, <code>std.chain</code>, <code>std.bpf</code>, <code>std.os</code>, <code>std.sync</code>, <code>std.bytes</code>, <code>std.calendar</code>, <code>std.time</code>, <code>std.io</code>, <code>std.net</code>, <code>std.dsp</code>, <code>std.optim</code>, <code>std.nn</code>, <code>std.world</code>, <code>std.db</code>, <code>std.arrow</code>, <code>std.dist</code>, <code>std.ui</code>, <code>std.fin</code>, <code>std.bio</code>, <code>std.chem</code>.
+          <strong>64 Embedded <code>std.*</code> Modules:</strong> <code>std.core</code>, <code>std.testing</code>, <code>std.bank</code>, <code>std.qrbill</code>, <code>std.ledger</code>, <code>std.fx</code>, <code>std.risk</code>, <code>std.security</code>, <code>std.audit</code>, <code>std.can</code>, <code>std.modbus</code>, <code>std.plc</code>, <code>std.energy</code>, <code>std.telemetry</code>, <code>std.inference</code>, <code>std.stats</code>, <code>std.interval</code>, <code>std.math</code>, <code>std.bits</code>, <code>std.simd</code>, <code>std.ascii</code>, <code>std.hex</code>, <code>std.utf8</code>, <code>std.csv</code>, <code>std.decimal</code>, <code>std.text</code>, <code>std.vec</code>, <code>std.arena</code>, <code>std.units</code>, <code>std.space</code>, <code>std.orbit</code>, <code>std.safety</code>, <code>std.control</code>, <code>std.aviation</code>, <code>std.launch</code>, <code>std.recovery</code>, <code>std.ev</code>, <code>std.robotics</code>, <code>std.rail</code>, <code>std.medical</code>, <code>std.enterprise</code>, <code>std.crypto</code>, <code>std.quantum</code>, <code>std.tx</code>, <code>std.chain</code>, <code>std.bpf</code>, <code>std.os</code>, <code>std.sync</code>, <code>std.bytes</code>, <code>std.calendar</code>, <code>std.time</code>, <code>std.io</code>, <code>std.net</code>, <code>std.dsp</code>, <code>std.optim</code>, <code>std.nn</code>, <code>std.world</code>, <code>std.db</code>, <code>std.arrow</code>, <code>std.dist</code>, <code>std.ui</code>, <code>std.fin</code>, <code>std.bio</code>, <code>std.chem</code>.
         </p>
         <p><a href="/playground/#mobility">Run example 77 in the playground</a> to explore SpaceX-inspired booster maintenance, Tesla-inspired energy recovery and robot joint limits. Change the timestamp in <code>arm_tick</code> to see the simulated arm hold its position when a command expires.</p>
         <p><a href="/playground/#codecs">Run example 78</a> to decode a UTF-8 character split across chunks of hex input. The validator carries the incomplete character into the next chunk and rejects malformed or truncated sequences.</p>
         <p><a href="/playground/#telemetry">Run example 79</a> to import individual functions, decode signed 24-bit sensor data and measure elapsed time across a 32-bit clock rollover. The compiler resolves helper functions automatically.</p>
         <p><a href="/playground/#readings">Run example 80</a> to check a leap-day recording window and parse a CSV row. In <code>main</code>, change the first two arguments of the middle <code>reading</code> call from <code>57, 57</code> to <code>50, 50</code>. This changes the ASCII digits from 99 to 22 and moves the median from 23 to 22.</p>
         <p><a href="/playground/#encoder">Run example 81</a> to follow a packet sequence and a 16-bit encoder as both wrap to zero. The two matching readings produce a delta of 3. Change <code>c</code> to <code>read_be16(0, 2)</code> to see the disagreement result of −32769. Search all <a href="/docs/">420 standard library functions</a> by name.</p>
-        <p><a href="/playground/#testing">Open example 82</a> and choose <strong>Run tests</strong> to check three cases with <a href="/docs/#std.testing"><code>std.testing</code></a>. Choose <strong>Inject Bug</strong> to see which value differs. Locally, <code>apsis test</code> discovers package tests in <code>src/</code> and <code>tests/</code>. Run <code>apsis test std</code> for all 51 embedded suites or <code>apsis test std.math</code> for one module.</p>
+        <p><a href="/playground/#testing">Open example 82</a> and choose <strong>Run tests</strong> to check three cases with <a href="/docs/#std.testing"><code>std.testing</code></a>. Choose <strong>Inject Bug</strong> to see which value differs. Locally, <code>apsis test</code> discovers package tests in <code>src/</code> and <code>tests/</code>. Run <code>apsis test std</code> for all 64 embedded suites or <code>apsis test std.math</code> for one module.</p>
+        <p><a href="/playground/#banking">Run example 83</a> to review a simulated CHF payment. In <code>main</code>, change the checker ID from 9 to 7. The maker cannot approve their own payment. The helpers check supplied values and leave authentication and settlement to the application.</p>
+        <p><a href="/playground/#meter">Run example 84</a> to check a meter rollover and pack three samples into a CAN FD frame. Increase the sample count to five in <code>batch_fits</code> to see the gateway reject the oversized batch.</p>
+        <p>Every one of the 483 library functions has a named unit test. Open the tests from any <a href="/docs/">module page</a> or try <a href="/playground/#std.bank">bank limits</a>, <a href="/playground/#std.qrbill">Swiss QR references</a>, <a href="/playground/#std.security">access decisions</a> and <a href="/playground/#std.inference">inference budgets</a>. Run all 64 suites locally with <code>apsis test std</code>.</p>
         <p>
           Full specification on GitHub: <a href="https://github.com/apsislang/apsis/blob/main/docs/SPECIFICATION.md" target="_blank" rel="noopener noreferrer">SPECIFICATION.md</a> &middot; <a href="https://github.com/apsislang/apsis/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md</a> &middot; <a href="https://github.com/apsislang/apsis/tree/main/editors/vscode" target="_blank" rel="noopener noreferrer">VS Code Extension</a>.
         </p>

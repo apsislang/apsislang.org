@@ -529,6 +529,89 @@ fn main() -> i64 {
     return percent(105)
 }`
   },
+  banking: {
+    file: 'examples/83_swiss_payment.apsis',
+    code: `// Simulated CHF payment review. Amounts are in rappen.
+// Trusted service inputs are fixtures here. No funds are transferred.
+import std.bank.{available_minor, daily_remaining_minor, debit_allowed, independent_approval}
+import std.qrbill.{qr_currency, qr_reference_shape}
+import std.security.{access_allowed, tenant_matches, grant_active}
+import std.ledger.{journal_balanced, closing_minor}
+import std.audit.{audit_successor}
+
+@verified
+fn review(maker: i64, checker: i64, now: i64, revoked: bool) -> bool
+    ensures |ok| ok == (grant_active(now, 900, 1200, revoked) && independent_approval(maker, checker, true))
+{
+    if !grant_active(now, 900, 1200, revoked) { return false }
+    return independent_approval(maker, checker, true)
+}
+
+@test
+fn test_two_people() {
+    assert(review(7, 9, 900, false))
+    assert(!review(7, 7, 900, false))
+    assert(!review(7, 9, 1200, false))
+    assert(!review(7, 9, 900, true))
+}
+
+@test
+fn test_payment_limits() {
+    assert(debit_allowed(1000, 5, 1005, 1000, false))
+    assert(!debit_allowed(1000, 5, 1004, 1000, false))
+    assert(!debit_allowed(1000, 5, 1005, 1000, true))
+}
+
+fn main() -> i64 {
+    // Check selected fields only. Validate the full QR reference separately.
+    if !qr_currency(67, 72, 70) || !qr_reference_shape(30001, 27) { return -1 }
+    if !access_allowed(true, true, false) || !tenant_matches(42, 42) { return -1 }
+    if !review(7, 9, 950, false) { return -1 }
+
+    available := available_minor(50000, 3000, 2000)
+    remaining := daily_remaining_minor(20000, 4000, 1000)
+    if !debit_allowed(12500, 50, available, remaining, false) { return -1 }
+    if !journal_balanced(12550, 12550, 3) || !audit_successor(41, 42) { return -1 }
+    return closing_minor(50000, 0, 12550)
+}`
+  },
+  meter: {
+    file: 'examples/84_meter_batch.apsis',
+    code: `// Model a meter gateway with a wrapping counter and a CAN FD output queue.
+import std.energy.{meter_delta, tariff_micro_units}
+import std.telemetry.{dropped_samples16, batch_fits}
+import std.modbus.{holding_read_valid, holding_reply_valid}
+import std.can.{can_fd_dlc, can_fd_bytes}
+import std.plc.{rising_edge, on_delay_elapsed}
+
+@test
+fn test_counter_wrap() {
+    assert(meter_delta(9998, 3, 9999) == 5)
+    assert(meter_delta(10000, 0, 9999) == -1)
+    assert(dropped_samples16(65535, 0) == 0)
+    assert(dropped_samples16(65535, 1) == 1)
+}
+
+@test
+fn test_frame_limits() {
+    assert(can_fd_dlc(13) == 10)
+    assert(can_fd_bytes(10) == 16)
+    assert(!batch_fits(4, 5, 3, 16))
+    assert(!holding_read_valid(65535, 2))
+}
+
+fn main() -> i64 {
+    if !rising_edge(false, true) || on_delay_elapsed(true, 8, 2, 10) != 10 { return -1 }
+    if !holding_read_valid(100, 2) || !holding_reply_valid(2, 4, 4) { return -1 }
+    if dropped_samples16(65535, 0) != 0 { return -1 }
+    // A four-byte header and three three-byte samples fit in a padded frame.
+    bytes := can_fd_bytes(can_fd_dlc(13))
+    if !batch_fits(4, 3, 3, bytes) { return -1 }
+    used := meter_delta(9998, 3, 9999)
+    if used < 0 || used > 9999 { return -1 }
+    return tariff_micro_units(used, 250000)
+}`
+  },
   retry: {
     file: 'examples/76_universal_retry_space_atc_rail_medical.apsis',
     code: `// Universal Retry, Anti-Replay & Mid-Flight Fencing (Space + ATC + SIL-4 Rail + Medical):
@@ -1523,7 +1606,7 @@ let wasmExports = null;
 async function tryLoadWasm() {
   const badge = document.getElementById('pg-engine');
   try {
-    const resp = await fetch('/assets/apsis.wasm?v=20261224e');
+    const resp = await fetch('/assets/apsis.wasm?v=20261224f');
     if (!resp.ok) throw new Error('no wasm');
     const bytes = await resp.arrayBuffer();
     const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -1541,7 +1624,6 @@ async function tryLoadWasm() {
 
 function runWasm(src, testsOnly = false) {
   const enc = new TextEncoder();
-  const dec = new TextDecoder();
   const bytes = enc.encode(src);
   const ptr = wasmExports.apsis_alloc(bytes.length);
   new Uint8Array(wasmExports.memory.buffer, ptr, bytes.length).set(bytes);
@@ -1552,6 +1634,11 @@ function runWasm(src, testsOnly = false) {
   } finally {
     wasmExports.apsis_free(ptr, bytes.length);
   }
+  return readPackedJson(packed);
+}
+
+function readPackedJson(packed) {
+  const dec = new TextDecoder();
   const outPtr = Number(packed >> 32n);
   const outLen = Number(packed & 0xffffffffn);
   const json = dec.decode(new Uint8Array(wasmExports.memory.buffer, outPtr, outLen));
@@ -1741,6 +1828,20 @@ function initPlayground() {
   const breakBtn = document.getElementById('pg-break');
   const shareBtn = document.getElementById('pg-share');
 
+  if (wasmExports?.apsis_std_test_sources && !testBtn.disabled) {
+    const sources = readPackedJson(wasmExports.apsis_std_test_sources());
+    const group = document.createElement('optgroup');
+    group.label = 'Standard library tests';
+    for (const key of Object.keys(sources).sort()) {
+      PRESETS[key] = { file: key + ' unit tests', code: sources[key], testsOnly: true };
+      const option = document.createElement('option');
+      option.value = key;
+      option.textContent = key;
+      group.appendChild(option);
+    }
+    presetSel.appendChild(group);
+  }
+
   const tabBtns = Array.from(document.querySelectorAll('.pg-view-tab'));
   let activeTab = 'run';
   let lastViews = { run: '', ir: '', native: '', chain: '', gpu: '', qasm: '', smt: '' };
@@ -1878,7 +1979,8 @@ function initPlayground() {
     editor.scrollTop = editor.scrollLeft = 0;
     fileLbl.textContent = p.file;
     breakBtn.disabled = !p.broken;
-    execute();
+    if (p.testsOnly) setActiveTab('run');
+    execute(!!p.testsOnly);
   }
 
   function execute(testsOnly = false) {
